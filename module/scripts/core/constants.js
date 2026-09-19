@@ -1,0 +1,50 @@
+/** Trovador Assistant — constantes e utilidades de log. */
+
+export const MODULE_ID = "trovador-assistant";
+export const MODULE_TITLE = "Trovador Assistant";
+
+/** Namespace usado em actor.flags[...] e em options de updateWorldTime. */
+export const FLAG_SCOPE = MODULE_ID;
+
+/** Chaves de settings. Uma constante por chave: nada de string solta no código. */
+export const SETTINGS = {
+  ENFORCE_RANGE: "enforceRange",
+  ENFORCE_LINE_OF_EFFECT: "enforceLineOfEffect",
+  PENDING_ACTIVITIES: "pendingActivities",
+  COMBAT_INTERRUPTS_PENDING: "combatInterruptsPending",
+  AUTO_SHIELD_IMMUNITY: "autoShieldImmunity",
+  REFRESH_EFFECTS_DURING_COMBAT: "refreshEffectsDuringCombat",
+  SHOW_INELIGIBLE_TARGETS: "showIneligibleTargets",
+  DEBUG_LOG: "debugLog",
+  /** Estado interno, não aparece na UI. */
+  PENDING_QUEUE: "pendingQueue",
+  CATALOG_OVERRIDES: "catalogOverrides",
+};
+
+/** Chave do socket deste módulo (module.json traz "socket": true). */
+export const SOCKET_NAME = `module.${MODULE_ID}`;
+
+const prefix = `${MODULE_ID} |`;
+
+export const log = {
+  info: (...args) => console.log(prefix, ...args),
+  warn: (...args) => console.warn(prefix, ...args),
+  error: (...args) => console.error(prefix, ...args),
+  /** Só sai com a setting debugLog ligada; nunca quebra se a setting não existir. */
+  debug: (...args) => {
+    try {
+      if (game.settings.get(MODULE_ID, SETTINGS.DEBUG_LOG)) console.debug(prefix, ...args);
+    } catch { /* settings ainda não registradas */ }
+  },
+};
+
+/** Atalho de i18n com o prefixo do módulo. */
+export const t = (key, data) => {
+  const full = `TROVADOR-ASSISTANT.${key}`;
+  return data ? game.i18n.format(full, data) : game.i18n.localize(full);
+};
+
+/** Lê uma setting sem explodir se ela ainda não foi registrada. */
+export const setting = (key, fallback = undefined) => {
+  try { return game.settings.get(MODULE_ID, key); } catch { return fallback; }
+};

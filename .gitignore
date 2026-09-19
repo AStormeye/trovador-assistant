@@ -1,0 +1,18 @@
+# gerados a partir de module/ — não versionar
+_instalar/
+*.zip
+
+# lixo de sistema operacional / sincronização
+.tmp.driveupload/
+.write_test
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# dependências, se um dia houver build
+node_modules/
+
+# quarentena: arquivos que esta sessao nao tem permissao para apagar
+_to_delete/
+# sobras de ferramentas (zip/unzip) que aparecem na raiz
+zi??????

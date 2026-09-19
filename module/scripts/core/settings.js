@@ -1,0 +1,53 @@
+/** Registro das settings do módulo. Chamado no hook `init`. */
+
+import { MODULE_ID, SETTINGS, t } from "./constants.js";
+
+/** Settings visíveis na janela de configuração, em ordem de exibição. */
+const WORLD_SETTINGS = [
+  { key: SETTINGS.ENFORCE_RANGE, default: true },
+  { key: SETTINGS.ENFORCE_LINE_OF_EFFECT, default: false },
+  { key: SETTINGS.PENDING_ACTIVITIES, default: true },
+  { key: SETTINGS.COMBAT_INTERRUPTS_PENDING, default: true },
+  { key: SETTINGS.AUTO_SHIELD_IMMUNITY, default: true },
+  { key: SETTINGS.REFRESH_EFFECTS_DURING_COMBAT, default: true },
+];
+
+const CLIENT_SETTINGS = [
+  { key: SETTINGS.SHOW_INELIGIBLE_TARGETS, default: true },
+  { key: SETTINGS.DEBUG_LOG, default: false },
+];
+
+export function registerSettings() {
+  for (const { key, default: def } of WORLD_SETTINGS) {
+    game.settings.register(MODULE_ID, key, {
+      name: t(`Settings.${key}.Name`),
+      hint: t(`Settings.${key}.Hint`),
+      scope: "world",
+      config: true,
+      type: Boolean,
+      default: def,
+    });
+  }
+
+  for (const { key, default: def } of CLIENT_SETTINGS) {
+    game.settings.register(MODULE_ID, key, {
+      name: t(`Settings.${key}.Name`),
+      hint: t(`Settings.${key}.Hint`),
+      scope: "client",
+      config: true,
+      type: Boolean,
+      default: def,
+    });
+  }
+
+  // --- estado interno (não aparece na UI) -----------------------------------
+  // FASE 6: a fila de atividades pendentes vive aqui, com timestamps ABSOLUTOS.
+  game.settings.register(MODULE_ID, SETTINGS.PENDING_QUEUE, {
+    scope: "world", config: false, type: Object, default: {},
+  });
+
+  // FASE 7: o Will pode desligar entradas do catálogo ou sobrescrever valores.
+  game.settings.register(MODULE_ID, SETTINGS.CATALOG_OVERRIDES, {
+    scope: "world", config: false, type: Object, default: {},
+  });
+}

@@ -1,0 +1,50 @@
+{
+  "TROVADOR-ASSISTANT": {
+    "Module": {
+      "Title": "Trovador Assistant"
+    },
+    "Settings": {
+      "enforceRange": {
+        "Name": "Enforce range",
+        "Hint": "Block out-of-range targets instead of merely warning about them."
+      },
+      "enforceLineOfEffect": {
+        "Name": "Enforce line of effect",
+        "Hint": "Test for solid barriers between origin and target. In PF2e visibility is irrelevant: only a solid barrier blocks, and a one-foot gap is enough to keep the line."
+      },
+      "pendingActivities": {
+        "Name": "Suspended activities",
+        "Hint": "Exploration activities (Treat Wounds, Refocus) are declared and stay pending until the clock advances the time they cost. Turn off to resolve immediately and advance the clock automatically."
+      },
+      "combatInterruptsPending": {
+        "Name": "Combat interrupts pending activities",
+        "Hint": "Starting an encounter cancels exploration activities that have not finished."
+      },
+      "autoShieldImmunity": {
+        "Name": "Automatic Shield cooldown",
+        "Hint": "Using Shield Block with the Shield cantrip ends the spell and applies the 10-minute cooldown. A cantrip that merely expires produces no cooldown at all."
+      },
+      "refreshEffectsDuringCombat": {
+        "Name": "Expire effects during combat",
+        "Hint": "Pathfinder 2e only expires effects by elapsed time outside combat; during an encounter only turn changes end them. With this on, advancing the clock by minutes or hours mid-combat also expires what is due. Round advances are left alone."
+      },
+      "showIneligibleTargets": {
+        "Name": "Show ineligible targets",
+        "Hint": "Also list allies who are out of range or immune, with the reason, instead of hiding them."
+      },
+      "debugLog": {
+        "Name": "Verbose logging",
+        "Hint": "Write the module's decisions to the console. Useful when reporting a problem."
+      }
+    },
+    "Conflict": {
+      "Notice": "Trovador Assistant: detected modules covering the same ground ({modules}). Check the settings so the same effect is not applied twice.",
+      "Automations": "applies effects per action — may duplicate application",
+      "ActionSupport": "applies effects per roll outcome — may duplicate application",
+      "Toolbelt": "Target Helper changes the chat card targeting flow",
+      "Workbench": "aura system and basic action macros",
+      "TimesUp": "keeps a parallel expiry queue",
+      "AboutTime": "keeps a parallel time queue"
+    }
+  }
+}

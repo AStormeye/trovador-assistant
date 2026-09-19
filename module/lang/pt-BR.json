@@ -1,0 +1,50 @@
+{
+  "TROVADOR-ASSISTANT": {
+    "Module": {
+      "Title": "Trovador Assistant"
+    },
+    "Settings": {
+      "enforceRange": {
+        "Name": "Impor alcance",
+        "Hint": "Bloqueia alvos fora do alcance em vez de apenas avisar."
+      },
+      "enforceLineOfEffect": {
+        "Name": "Impor linha de efeito",
+        "Hint": "Testa barreiras sólidas entre origem e alvo. No PF2e, visibilidade é irrelevante: só parede sólida bloqueia, e uma fresta de 30 cm já basta para manter a linha."
+      },
+      "pendingActivities": {
+        "Name": "Atividades suspensas",
+        "Hint": "Ações de exploração (Tratar Ferimentos, Refocar) ficam declaradas e pendentes até o relógio avançar o tempo que elas custam. Desligue para resolver na hora e adiantar o relógio automaticamente."
+      },
+      "combatInterruptsPending": {
+        "Name": "Combate interrompe atividades pendentes",
+        "Hint": "Iniciar um encontro cancela as atividades de exploração que ainda não concluíram."
+      },
+      "autoShieldImmunity": {
+        "Name": "Imunidade automática do Shield",
+        "Hint": "Ao usar Shield Block com o cantrip Shield, encerra a magia e aplica a recarga de 10 minutos. O cantrip que apenas expira não gera recarga nenhuma."
+      },
+      "refreshEffectsDuringCombat": {
+        "Name": "Expirar efeitos durante o combate",
+        "Hint": "O Pathfinder 2e só expira efeitos por tempo fora de combate; durante um encontro, apenas a passagem de turno os encerra. Com esta opção, adiantar o relógio em minutos ou horas no meio de um combate também expira o que venceu. Avanços de rodada não são afetados."
+      },
+      "showIneligibleTargets": {
+        "Name": "Mostrar alvos inelegíveis",
+        "Hint": "Lista também quem está fora de alcance ou imune, com o motivo, em vez de escondê-los."
+      },
+      "debugLog": {
+        "Name": "Log detalhado",
+        "Hint": "Escreve no console o que o módulo está decidindo. Útil para reportar problemas."
+      }
+    },
+    "Conflict": {
+      "Notice": "Trovador Assistant: detectei módulos que fazem parte do mesmo trabalho ({modules}). Confira as settings para não aplicar o mesmo efeito duas vezes.",
+      "Automations": "aplica efeitos por ação — pode duplicar a aplicação",
+      "ActionSupport": "aplica efeitos por resultado de rolagem — pode duplicar a aplicação",
+      "Toolbelt": "o Target Helper mexe no fluxo de alvos do card de chat",
+      "Workbench": "sistema de auras e macros de ação básicas",
+      "TimesUp": "mantém uma fila de expiração paralela",
+      "AboutTime": "mantém uma fila de tempo paralela"
+    }
+  }
+}

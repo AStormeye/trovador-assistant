@@ -1,0 +1,49 @@
+/* Trovador Assistant — identidade O Trovador: roxo/vinho + laranja.
+   FASE 1: só os tokens de cor e o básico. A UI chega nas FASES 5 e 6. */
+
+:root {
+  --ta-roxo:        #4a2a5e;
+  --ta-roxo-claro:  #7b4f96;
+  --ta-vinho:       #5e1f35;
+  --ta-laranja:     #e08a2e;
+  --ta-laranja-sub: #b06a1e;
+  --ta-tinta:       #f2ecf5;
+  --ta-apagado:     #b9a8c4;
+
+  /* estados dos candidatos a alvo (FASE 3) */
+  --ta-ok:          #4f9d69;
+  --ta-imune:       #c9772e;
+  --ta-fora:        #8a8a8a;
+  --ta-bloqueado:   #a33a3a;
+}
+
+.trovador-assistant {
+  --color-text-dark-primary: var(--ta-tinta);
+  color: var(--ta-tinta);
+}
+
+.trovador-assistant .ta-titulo {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ta-laranja);
+}
+
+.trovador-assistant .ta-candidato {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border-left: 3px solid var(--ta-fora);
+  border-radius: 3px;
+}
+
+.trovador-assistant .ta-candidato[data-status="eligible"]         { border-left-color: var(--ta-ok); }
+.trovador-assistant .ta-candidato[data-status="immune"]           { border-left-color: var(--ta-imune); }
+.trovador-assistant .ta-candidato[data-status="out-of-range"]     { border-left-color: var(--ta-fora); opacity: 0.65; }
+.trovador-assistant .ta-candidato[data-status="no-line-of-effect"],
+.trovador-assistant .ta-candidato[data-status="unwilling"]        { border-left-color: var(--ta-bloqueado); opacity: 0.65; }
+
+.trovador-assistant .ta-motivo {
+  font-size: 0.85em;
+  color: var(--ta-apagado);
+}
