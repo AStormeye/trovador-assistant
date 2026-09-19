@@ -19,9 +19,11 @@ sistema como motor** (R5), com escopo global vs per-origin correto (A3).
    - checar `actor.isImmuneTo()` **antes**, para poder explicar na UI.
 3. Cooldowns sem efeito de compêndio → flags absolutas
    `actor.flags["trovador-assistant"].cooldowns[]` com `{startedAt, endsAt}`.
-4. Varredura de segurança no `updateWorldTime` (setting `sweepExpiredCooldowns`):
-   remover do ator os efeitos de cooldown **do módulo** que já venceram e que o
-   sistema não removeu. Nunca mexer em efeitos que o módulo não aplicou.
+4. ~~Varredura de segurança~~ — **não existe mais.** A FASE 0 confirmou A17 e a
+   FASE 2 resolveu com `refreshEffectsDuringCombat`, chamando o
+   `effectTracker.refresh()` do próprio sistema. Não varra nem delete efeitos na
+   mão. A regra que sobra: a checagem de cooldown consulta sempre
+   `!e.isExpired`, nunca a mera presença do efeito.
 5. Ligar o status `immune` do `TargetResolver` (stub da FASE 3) com o motivo
    formatado: *"Imune a Treat Wounds até 14:20 (faltam 43 min)"*, usando
    `TimeService.format`.

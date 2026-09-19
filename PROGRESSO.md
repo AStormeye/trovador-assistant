@@ -10,7 +10,7 @@ próximo agente lê.
 | — | Spec e pacote de trabalho | **concluída** | 2026-09-18 | Claude (sessão Will) |
 | 0 | Diagnóstico do ambiente e da ponte de tempo | **concluída** | 2026-09-18 | Claude |
 | 1 | Scaffold (módulo carrega) | **código pronto, aguardando instalação** | 2026-09-18 | Claude |
-| 2 | TimeService + Diagnostics | pendente | | |
+| 2 | TimeService + Diagnostics | **código pronto, aguardando instalação** | 2026-09-18 | Claude |
 | 3 | TargetResolver (pedido 1) | pendente | | |
 | 4 | CooldownRegistry (pedidos 3 e 4) | pendente | | |
 | 5 | ActionCatalog + ResolutionEngine + AssistDialog (pedido 2) | pendente | | |
@@ -47,12 +47,31 @@ próximo agente lê.
   `02_WORKFLOW_AGENTES.md` §4: análise de consistência e checklist de requisitos.
   Reavaliar se o projeto passar a ser desenvolvido por agentes locais num repo.
 
+- **Git iniciado (2026-09-18).** Commit inicial `23d3acb`, 43 arquivos, branch
+  `main`. Instruções de push em `GIT.md`. **Esta sessão não pode apagar arquivos
+  na pasta do Will**, então cada comando git deixa locks e temporários que são
+  movidos para `_to_delete/` — o Will apaga quando puder.
+
 ## Bloqueios / decisões pendentes (aguardando o Will)
 
-- **P4 — Instalar a 0.1.0 no servidor e confirmar o critério de aceite.** O
-  código da FASE 1 está escrito e empacotado em `trovador-assistant.zip`; falta o
-  passo que só o Will pode dar (SFTP + SSH, `INSTALL.md`). A FASE 1 só fecha com
-  o console limpo.
+- **P5 — Publicar no GitHub.** O repo local está pronto; falta criar
+  `AStormeye/trovador-assistant` e dar push (só o Will tem as credenciais).
+  Decidir público vs privado: o repo carrega a spec e a pesquisa inteiras.
+
+- ~~**P4 — instalar e verificar a 0.1.0.**~~ **FEITO (2026-09-18):** adaptador
+  `pf2e`, `inert: false`, e as três settings do sistema corretas. FASE 1 fechada.
+- **P6 — Instalar a 0.2.0 e verificar.** Arraste `_instalar\trovador-assistant`
+  por cima da pasta do módulo, como na 0.1.0, e recarregue o mundo. Depois:
+  1. rodar o **autoteste** (Configurar → Trovador Assistant → *Rodar autoteste*)
+     fora de combate e com um encontro aberto;
+  2. o teste que fecha o pedido 5 — **encontro aberto**, efeito de 1 h num ator,
+     adiantar 1 h no calendário do Eion: o efeito tem de **sumir**. Antes da
+     0.2.0 ele ficava;
+  3. confirmar que uma rodada de combate continua expirando efeitos de 1 rodada
+     no momento certo (a guarda do `roundTime`);
+  4. confirmar que **não** aparece `socketlib | Failed to register socket for
+     module 'trovador-assistant'` — é aqui que o `"socket": true` é exercitado
+     pela primeira vez.
 
 - ~~**P1 — Nome do módulo.**~~ **RESOLVIDO (2026-09-18):** pacote
   "Trovador - Assistant Module", module id `trovador-assistant`, título

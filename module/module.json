@@ -2,33 +2,66 @@
   "id": "trovador-assistant",
   "title": "Trovador Assistant",
   "description": "Agiliza habilidades, magias e atividades que os personagens usam em si mesmos ou em aliados no Pathfinder 2e: quem esta no alcance, quem esta imune, pop-up de resolucao, aplicacao do efeito e da imunidade, e atividades de exploracao que so concluem quando o relogio avanca. Nucleo agnostico de sistema via adaptadores.",
-  "version": "0.1.0",
-  "authors": [{ "name": "O Trovador", "url": "https://github.com/AStormeye" }],
-  "compatibility": { "minimum": "14", "verified": "14" },
-  "esmodules": ["scripts/main.js"],
-  "styles": ["styles/trovador-assistant.css"],
+  "version": "0.2.0",
+  "authors": [
+    {
+      "name": "O Trovador",
+      "url": "https://github.com/AStormeye"
+    }
+  ],
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/trovador-assistant.css"
+  ],
   "languages": [
-    { "lang": "en", "name": "English", "path": "lang/en.json" },
-    { "lang": "pt-BR", "name": "Portugues (Brasil)", "path": "lang/pt-BR.json" }
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
+      "lang": "pt-BR",
+      "name": "Portugues (Brasil)",
+      "path": "lang/pt-BR.json"
+    }
   ],
   "socket": true,
   "relationships": {
     "systems": [
-      { "id": "pf2e", "type": "system",
-        "compatibility": { "minimum": "8.0.0", "verified": "8.5.0" } }
+      {
+        "id": "pf2e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "8.0.0",
+          "verified": "8.5.0"
+        }
+      }
     ],
     "requires": [],
     "recommends": [
-      { "id": "socketlib", "type": "module",
-        "reason": "Roteia as mutacoes para o GM eleito, para que jogadores possam aplicar efeitos em aliados sem permissao de update." }
+      {
+        "id": "socketlib",
+        "type": "module",
+        "reason": "Roteia as mutacoes para o GM eleito, para que jogadores possam aplicar efeitos em aliados sem permissao de update."
+      }
     ]
   },
   "url": "https://github.com/AStormeye/trovador-assistant",
   "manifest": "https://github.com/AStormeye/trovador-assistant/releases/latest/download/module.json",
-  "download": "https://github.com/AStormeye/trovador-assistant/releases/download/v0.1.0/module.zip",
+  "download": "https://github.com/AStormeye/trovador-assistant/releases/download/v0.2.0/module.zip",
   "readme": "https://github.com/AStormeye/trovador-assistant/blob/main/README.md",
   "changelog": "https://github.com/AStormeye/trovador-assistant/blob/main/CHANGELOG.md",
   "bugs": "https://github.com/AStormeye/trovador-assistant/issues",
   "license": "All Rights Reserved - O Trovador",
-  "flags": { "trovador-assistant": { "note": "namespace de flags usado em actor.flags e em world settings" } }
+  "flags": {
+    "trovador-assistant": {
+      "note": "namespace de flags usado em actor.flags e em world settings"
+    }
+  }
 }

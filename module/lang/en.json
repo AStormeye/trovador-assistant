@@ -45,6 +45,58 @@
       "Workbench": "aura system and basic action macros",
       "TimesUp": "keeps a parallel expiry queue",
       "AboutTime": "keeps a parallel time queue"
+    },
+    "Socket": {
+      "NoGM": "No Gamemaster connected — the action could not run. Ask the GM to join the world."
+    },
+    "Diagnostics": {
+      "Title": "Trovador Assistant — self-test",
+      "Copy": "Copy report",
+      "Copied": "Report copied to the clipboard.",
+      "Close": "Close",
+      "SeeConsole": "The report is in the console (F12).",
+      "Registered": "registered",
+      "NotRegistered": "present, but not registered",
+      "Date": "in-world date",
+      "CalendarActive": "active calendar",
+      "NativeOnly": "Foundry's native one only",
+      "Units": "units",
+      "Listener": "time listener",
+      "Subscribers": "subscribers",
+      "CombatActive": "active, started encounter",
+      "Verdict": "verdict",
+      "Yes": "yes",
+      "No": "no",
+      "A17Covered": "advancing the clock in combat expires what is due",
+      "A17Exposed": "advancing the clock in combat will NOT expire anything",
+      "Menu": {
+        "Name": "Self-test",
+        "Hint": "Checks whether the module, the system and the calendar are set up so that durations are actually consumed.",
+        "Label": "Run self-test"
+      },
+      "Section": {
+        "Env": "Environment",
+        "Settings": "System settings",
+        "Time": "Time and calendar",
+        "A17": "Effect expiry during combat"
+      },
+      "Summary": {
+        "ok": "All good.",
+        "warn": "Working, but some things need attention.",
+        "fail": "There are failures preventing the module from working properly."
+      },
+      "Hint": {
+        "Inert": "No adapter covers this system — the module is inert.",
+        "NoGM": "With no Gamemaster connected, nothing is written to the database.",
+        "Socketlib": "Without socketlib, players cannot apply effects to allies they do not own.",
+        "RemoveExpired": "Turn this Pathfinder 2e setting on. Without it, expired effects stay on actors.",
+        "Iwr": "Turn this Pathfinder 2e setting on so the system refuses applications against immune targets.",
+        "RoundTime": "Expected 6 seconds per round. Otherwise rounds do not advance the clock and round-based durations are never consumed.",
+        "Calendar": "No calendar module answered; dates come from the native calendar ({nativo}), which may not be your setting's.",
+        "Units": "The calendar reported no units; falling back to 60s/min, 60min/h, 24h/day.",
+        "CombatActive": "An encounter is under way. Without the fix below, Pathfinder 2e does not expire effects by elapsed time here — only turn changes end them.",
+        "A17Off": "With this off, advancing the clock during an encounter will not end immunities such as Treat Wounds."
+      }
     }
   }
 }

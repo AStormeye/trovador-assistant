@@ -1,6 +1,7 @@
 /** Registro das settings do módulo. Chamado no hook `init`. */
 
 import { MODULE_ID, SETTINGS, t } from "./constants.js";
+import { DiagnosticsMenu } from "../apps/DiagnosticsApp.js";
 
 /** Settings visíveis na janela de configuração, em ordem de exibição. */
 const WORLD_SETTINGS = [
@@ -18,6 +19,16 @@ const CLIENT_SETTINGS = [
 ];
 
 export function registerSettings() {
+  // Botão do autoteste, no topo da tela de configuração do módulo.
+  game.settings.registerMenu(MODULE_ID, "diagnostics", {
+    name: t("Diagnostics.Menu.Name"),
+    hint: t("Diagnostics.Menu.Hint"),
+    label: t("Diagnostics.Menu.Label"),
+    icon: "fa-solid fa-stethoscope",
+    type: DiagnosticsMenu,
+    restricted: false,
+  });
+
   for (const { key, default: def } of WORLD_SETTINGS) {
     game.settings.register(MODULE_ID, key, {
       name: t(`Settings.${key}.Name`),

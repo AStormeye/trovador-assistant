@@ -45,6 +45,58 @@
       "Workbench": "sistema de auras e macros de ação básicas",
       "TimesUp": "mantém uma fila de expiração paralela",
       "AboutTime": "mantém uma fila de tempo paralela"
+    },
+    "Socket": {
+      "NoGM": "Nenhum Mestre conectado — a ação não pôde ser executada. Peça para o GM entrar no mundo."
+    },
+    "Diagnostics": {
+      "Title": "Trovador Assistant — autoteste",
+      "Copy": "Copiar relatório",
+      "Copied": "Relatório copiado para a área de transferência.",
+      "Close": "Fechar",
+      "SeeConsole": "O relatório está no console (F12).",
+      "Registered": "registrado",
+      "NotRegistered": "presente, mas não registrado",
+      "Date": "data in-world",
+      "CalendarActive": "calendário ativo",
+      "NativeOnly": "só o nativo do Foundry",
+      "Units": "unidades",
+      "Listener": "ouvinte de tempo",
+      "Subscribers": "assinantes",
+      "CombatActive": "encontro ativo e iniciado",
+      "Verdict": "veredito",
+      "Yes": "sim",
+      "No": "não",
+      "A17Covered": "adiantar o relógio em combate expira os efeitos vencidos",
+      "A17Exposed": "adiantar o relógio em combate NÃO vai expirar nada",
+      "Menu": {
+        "Name": "Autoteste",
+        "Hint": "Confere se o módulo, o sistema e o calendário estão configurados de forma que as durações sejam consumidas de verdade.",
+        "Label": "Rodar autoteste"
+      },
+      "Section": {
+        "Env": "Ambiente",
+        "Settings": "Settings do sistema",
+        "Time": "Tempo e calendário",
+        "A17": "Expiração de efeitos em combate"
+      },
+      "Summary": {
+        "ok": "Tudo certo.",
+        "warn": "Funciona, mas há pontos de atenção.",
+        "fail": "Há falhas que impedem o módulo de funcionar direito."
+      },
+      "Hint": {
+        "Inert": "Nenhum adaptador cobre este sistema — o módulo está inerte.",
+        "NoGM": "Sem Mestre conectado, nada é escrito no banco.",
+        "Socketlib": "Sem socketlib, jogadores não conseguem aplicar efeitos em aliados de quem não são donos.",
+        "RemoveExpired": "Ligue esta setting do Pathfinder 2e. Sem ela, efeitos vencidos continuam pendurados nos atores.",
+        "Iwr": "Ligue esta setting do Pathfinder 2e para que o sistema recuse aplicações em quem está imune.",
+        "RoundTime": "O esperado é 6 segundos por rodada. Fora disso, rodadas não avançam o relógio e durações em rodadas não são consumidas.",
+        "Calendar": "Nenhum módulo de calendário respondeu; as datas vêm do calendário nativo ({nativo}), que pode não ser o do seu cenário.",
+        "Units": "O calendário não informou as unidades; usando 60s/min, 60min/h, 24h/dia.",
+        "CombatActive": "Há um encontro em andamento. Sem a correção abaixo, o Pathfinder 2e não expira efeitos por tempo nesta situação — só a passagem de turno os encerra.",
+        "A17Off": "Com esta opção desligada, adiantar o relógio durante um encontro não encerra imunidades como a de Tratar Ferimentos."
+      }
     }
   }
 }

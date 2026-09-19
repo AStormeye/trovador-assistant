@@ -45,12 +45,79 @@ calendário do Will avançando 10 min. Todas as linhas verdes, ou falha explicad
 ## O que NÃO fazer
 Não tocar em efeitos, não criar fila. `PendingQueue` é a FASE 6.
 
+## Análise de consistência (§4.1) — feita em 2026-09-18, antes de codar
+
+| achado | tipo | resolução |
+|---|---|---|
+| `sweepExpiredCooldowns` ainda viva na FASE 4 | resíduo | removida; a FASE 4 agora aponta para `refreshEffectsDuringCombat` |
+| `formatWorldTime` com EionDayNight dentro do `PF2eAdapter` | erro de camada | calendário não é assunto de sistema → cascata movida para `core/calendars.js`; o método ficou como ponto de extensão |
+| `calendarShim` citado em 5 arquivos | esperado | todos em contexto de "descartado"; nenhum manda implementar |
+
+## Checklist de requisitos (§4.2)
+
+- [x] "as durações são consumidas" virou critério verificável: efeito de 1 h
+      some ao adiantar 1 h **com encontro aberto**, e efeito de 1 rodada expira
+      no turno certo, nem antes nem depois.
+- [x] O critério cobre o caso de falha: com a setting desligada, o
+      comportamento antigo volta — é testável dos dois lados.
+- [x] Alguém consegue julgar sem abrir o código: o autoteste imprime o veredito.
+- [x] Caso-limite conhecido e coberto: `|dt| <= roundTime` protege a fronteira
+      de turno, onde a expiração depende da iniciativa.
+- [ ] Caso-limite conhecido e **não** coberto: relógio andando para trás durante
+      um encontro. O `refresh` do sistema é idempotente e recalcula pelo
+      `worldTime` absoluto, então deve se comportar — mas não foi testado.
+      Entra no roteiro da FASE 8.
+
 ## HANDOFF — FASE 2
 ```
-- Data / agente:
-- Status final:
+- Data / agente: 2026-09-18 / Claude (sessão com o Will)
+- Status final: CÓDIGO PRONTO — aguardando instalação da 0.2.0 e verificação
+
 - O que foi feito:
+  core/TimeService.js   now, units (do calendário, nunca 3600 fixo), minutos/horas,
+                        advance (GM direto, jogador via socket), format,
+                        formatDuration, subscribe, inspect, init.
+                        UM Hooks.on("updateWorldTime"), com gate de GM eleito,
+                        guarda anti-recursão e marca de retrocesso.
+  core/SocketBridge.js  socketlib com UM despachante ("dispatch") sobre um mapa
+                        local de handlers, para as fases seguintes registrarem a
+                        qualquer momento. Atalho: se EU sou o GM eleito, executa
+                        local em vez de mandar pelo socket para mim mesmo.
+                        Degrada com mensagem clara sem socketlib e sem GM.
+  core/calendars.js     cascata EionDayNight -> Seasons & Stars -> Simple Calendar
+                        -> nativo. O nativo é o ULTIMO (A16).
+  core/Diagnostics.js   4 secoes, veredito por linha, versao texto copiavel.
+  apps/DiagnosticsApp.js  DialogV2 + casca DiagnosticsMenu para o registerMenu.
+  settings.js           registerMenu do autoteste, nao restrito (jogador tambem ve).
+  PF2eAdapter           onWorldTimeChange agora É chamado; formatWorldTime removido.
+  main.js               socketlib.ready no escopo do módulo; TimeService.init no
+                        ready (depois que game.pf2e e o calendário existem).
+  i18n                  64 chaves, paridade pt-BR/en verificada.
+  versao 0.2.0, CHANGELOG, zip regerado.
+
 - O que ficou pendente:
+  Instalar a 0.2.0 e rodar o autoteste em três cenários: fora de combate, com
+  encontro aberto, e com o calendário do Eion avançando. Mais o teste que fecha
+  o pedido 5: encontro aberto + efeito de 1 h + adiantar 1 h -> o efeito some.
+
 - Decisões tomadas (e por quê):
+  * A correção de A17 chama o effectTracker DO SISTEMA em vez de deletar efeitos
+    na mão: herda removeExpiredEffects, primaryUpdater e o desempate por
+    iniciativa, e vale para TODOS os efeitos, não só os do módulo.
+  * Guarda |dt| <= CONFIG.time.roundTime. Sem ela o módulo passaria a expirar
+    efeitos uma rodada cedo. Não remova "para simplificar".
+  * O listener é UM só, no núcleo, e chama o adaptador primeiro. Cada fase que
+    precisar de tempo usa TimeService.subscribe, não um Hooks.on próprio.
+  * TimeService.units() lê do calendário. Nada de 3600: o calendário de Eion tem
+    8 meses e semana de 10 dias, e um dia outro mundo terá 20 h.
+  * Estado absoluto, nunca delta acumulado (R6).
+
 - Próximo agente deve saber:
+  * SocketBridge.register(nome, fn) pode ser chamado a qualquer momento — não
+    precisa esperar socketlib.ready.
+  * Assinantes de tempo recebem { worldTime, dt, avancando, retrocedendo,
+    options } e rodam SÓ no GM eleito. Efeito irreversível (chat, consumo de
+    recurso) só deve agir com `avancando`.
+  * O autoteste é o lugar certo para acrescentar checagem nova de ambiente —
+    é ele que o Will vai rodar quando algo parecer errado em mesa.
 ```

@@ -47,3 +47,40 @@
   font-size: 0.85em;
   color: var(--ta-apagado);
 }
+
+/* --- janela do autoteste (FASE 2) --------------------------------------- */
+
+.trovador-assistant.ta-diagnostico h3 {
+  margin: 0.8rem 0 0.3rem;
+  border-bottom: 1px solid var(--ta-roxo-claro);
+  color: var(--ta-laranja);
+  font-size: 1rem;
+}
+
+.trovador-assistant.ta-diagnostico table {
+  width: 100%;
+  border: none;
+  margin: 0;
+}
+
+.trovador-assistant.ta-diagnostico td {
+  padding: 0.2rem 0.4rem;
+  vertical-align: top;
+  border: none;
+}
+
+.trovador-assistant.ta-diagnostico td:first-child { width: 42%; }
+.trovador-assistant.ta-diagnostico td.ta-veredito { width: 2rem; text-align: center; }
+
+.trovador-assistant.ta-diagnostico tr[data-veredito="fail"] { background: rgba(163, 58, 58, 0.15); }
+.trovador-assistant.ta-diagnostico tr[data-veredito="warn"] { background: rgba(224, 138, 46, 0.12); }
+
+.trovador-assistant.ta-diagnostico code {
+  font-size: 0.85em;
+  background: none;
+  color: inherit;
+}
+
+.trovador-assistant.ta-diagnostico[data-resumo="fail"] .ta-titulo { color: var(--ta-bloqueado); }
+.trovador-assistant.ta-diagnostico[data-resumo="warn"] .ta-titulo { color: var(--ta-imune); }
+.trovador-assistant.ta-diagnostico[data-resumo="ok"]   .ta-titulo { color: var(--ta-ok); }

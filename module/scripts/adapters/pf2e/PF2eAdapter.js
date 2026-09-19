@@ -55,8 +55,8 @@ export class PF2eAdapter extends SystemAdapter {
    * cai nessa fronteira e não deve ser tocado; saltos de minutos ou horas estão
    * muito além dela.
    *
-   * TODO(FASE 2): ligar isto ao TimeService. Em FASE 1 o método existe mas
-   * ninguém o chama — o módulo é inerte.
+   * Ligado ao TimeService na FASE 2: é o primeiro gancho chamado a cada
+   * mudança de worldTime, e só no GM eleito.
    */
   async onWorldTimeChange(_worldTime, dt) {
     if (!setting(SETTINGS.REFRESH_EFFECTS_DURING_COMBAT, true)) return;
@@ -66,14 +66,12 @@ export class PF2eAdapter extends SystemAdapter {
     await game.pf2e?.effectTracker?.refresh({ resetItemData: true });
   }
 
-  /** O calendário nativo deste mundo é gregoriano (A16): quem formata é o fork. */
-  formatWorldTime(worldTime) {
-    const eion = globalThis.EionDayNight ?? globalThis.PhilsDayNightCycle;
-    if (eion?.calendar?.format) {
-      try { return eion.calendar.format(worldTime); } catch { /* segue o baile */ }
-    }
-    return null;
-  }
+  /**
+   * Calendário NÃO é assunto de sistema — um mundo 5e pode rodar o mesmo fork.
+   * A cascata (EionDayNight → Seasons & Stars → Simple Calendar → nativo) vive
+   * em `core/calendars.js`. Este método fica como ponto de extensão, caso algum
+   * sistema queira uma data própria; o PF2e não quer.
+   */
 
   // TODO(FASE 3): getPartyMembers, measureDistance, getUnarmedReach, hasLineOfEffect
   // TODO(FASE 4): applyEffect, findCooldownEffect, isImmuneTo, registerReactionWatchers
