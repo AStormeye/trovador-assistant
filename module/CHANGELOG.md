@@ -2,6 +2,45 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.6.0] — 2026-09-24
+Quatro apontamentos do Will sobre a 0.5.0, mais dois defeitos que o log do
+teste dele denunciou sozinho.
+
+### Corrigido
+- **Os alvos nunca eram marcados.** `game.user.updateTokenTargets` não existe
+  mais no Foundry 14, e o console vinha dizendo isso a cada resolução: todas as
+  ações rodaram sem alvo. Agora o caminho principal é `token.setTarget`, que é
+  API de placeable e não mudou. Este defeito não apareceu em nenhum dos quatro
+  apontamentos — apareceu no log, o que é um bom argumento para continuar
+  mandando o console inteiro.
+- **O painel mostrava uma fotografia.** A etiqueta "sem item" continuava depois
+  de o personagem ganhar o item, e a imunidade continuava na lista de alvos
+  depois de removida à mão. Eram a mesma causa: nada redesenhava o painel. Ele
+  agora ouve criação e remoção de itens, mudanças de ator, de token e do
+  relógio, com 100 ms de respiro para não piscar.
+- **"Sem item" no Tratar Ferimentos era mentira.** É ação básica: todo mundo
+  tem, e ela não vive como item na ficha. Ações marcadas como básicas não
+  recebem etiqueta nenhuma.
+- **Apagar a imunidade agrupada removia TODOS os curandeiros.** Eu tinha
+  interceptado só o botão direito do painel de efeitos, mas o efeito pode ser
+  apagado de meia dúzia de lugares. A guarda mudou de sítio: agora qualquer
+  tentativa de apagar um grupo com mais de um curandeiro é recusada e vira o
+  pop-up de escolha. Confirmar sem marcar ninguém não remove nada.
+- **A recarga do Escudo não vencia na hora certa.** Adiantar exatamente 10
+  minutos deixava "faltam 0s" e o Escudo seguia bloqueado, porque na fronteira o
+  `isExpired` do sistema ainda é falso até o EffectTracker passar. Quem decide
+  agora é o relógio.
+
+### Mudado
+- **Medicina de Batalha resolve pelo fluxo do Tratar Ferimentos**, como o Will
+  apontou — é a mesma perícia, o mesmo DC e a mesma tabela de cura. O
+  `probe()` dele confirmou que o PF2e 8.5 não registra `battleMedicine`, então
+  apontar para `treat-wounds` não é atalho, é o caminho certo. O card da
+  Medicina de Batalha vai ao chat antes, para a mesa não ler "Treat Wounds".
+- **O `probe()` agora diz de qual ator está falando.** No teste, a Medicina de
+  Batalha apareceu como "NENHUMA" só porque o token selecionado era o paciente,
+  que não tem o feat.
+
 ## [0.5.0] — 2026-09-24
 Os quatro retornos do Will sobre a 0.4.0, um por um.
 

@@ -196,7 +196,9 @@
       "RemoveAll": "Remove all",
       "Cancel": "Cancel",
       "Removed": "{nomes}'s immunity removed from {alvo}.",
-      "NothingToRemove": "There is no grouped immunity to remove here."
+      "NothingToRemove": "There is no grouped immunity to remove here.",
+      "AskedWhich": "This immunity has {n} healers. Pick in the window which ones to remove.",
+      "NoneChecked": "No healer checked — nothing was removed."
     }
   }
 }

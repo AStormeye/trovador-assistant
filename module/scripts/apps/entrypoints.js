@@ -19,7 +19,7 @@
  */
 
 import { MODULE_ID, log, t } from "../core/constants.js";
-import { abrirPainel, abrirPara } from "./AssistPanel.js";
+import { abrirPainel, abrirPara, registrarAtualizacoesDoPainel } from "./AssistPanel.js";
 import { abrirPainelGM, registrarAtualizacoesGM } from "./GMTokenPanel.js";
 import { abrirPorEfeito } from "./ImmunityDialog.js";
 
@@ -163,5 +163,6 @@ export function registrarEntradas(adaptador) {
   }
 
   registrarAtualizacoesGM();
+  registrarAtualizacoesDoPainel();
   log.debug("entradas de UI registradas (ficha, HUD, controles, painel de efeitos)");
 }

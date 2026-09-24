@@ -28,6 +28,7 @@
 import { FLAG_SCOPE, SETTINGS, log, setting, t, rotulo } from "../../core/constants.js";
 import { ActionCatalog } from "../../core/ActionCatalog.js";
 import { CooldownRegistry } from "../../core/CooldownRegistry.js";
+import { abrirPorEfeito } from "../../apps/ImmunityDialog.js";
 
 /** Marca uma operação como "vinda do módulo" para não bloquear a si mesma. */
 export const PASSE_LIVRE = { [FLAG_SCOPE]: { bypass: true } };
@@ -122,5 +123,29 @@ export function registrarBloqueios(adaptador) {
     return false;
   });
 
-  log.debug("bloqueios de cooldown registrados (card de chat e criação de efeito)");
+  /**
+   * 3. APAGAR UM GRUPO INTEIRO SEM PERGUNTAR.
+   *
+   * Achado do teste da 0.5.0: apagar a imunidade pelo painel de efeitos removia
+   * TODOS os curandeiros de uma vez. Eu tinha interceptado só o botão direito do
+   * painel de efeitos — mas o efeito pode ser apagado de meia dúzia de lugares
+   * (aba de efeitos da ficha, HUD do token, macro de terceiro), e cada um deles
+   * apagava o grupo inteiro em silêncio.
+   *
+   * A guarda certa não é na UI, é na exclusão: qualquer tentativa de apagar um
+   * grupo com MAIS DE UM curandeiro é recusada e vira o pop-up de escolha. Com
+   * um curandeiro só não há ambiguidade, então passa direto.
+   */
+  Hooks.on("preDeleteItem", (item, opcoes) => {
+    if (opcoes?.[FLAG_SCOPE]?.bypass) return true;
+    const grupo = adaptador?.groupOf?.(item);
+    if (!grupo || (grupo.entradas?.length ?? 0) < 2) return true;
+
+    // O hook é síncrono; a janela abre depois de a exclusão já ter sido negada.
+    setTimeout(() => abrirPorEfeito(item, adaptador), 0);
+    ui.notifications?.info(t("Immunity.AskedWhich", { n: grupo.entradas.length }));
+    return false;
+  });
+
+  log.debug("bloqueios de cooldown registrados (card de chat, criação de efeito, exclusão de grupo)");
 }

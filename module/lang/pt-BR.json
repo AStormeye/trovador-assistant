@@ -196,7 +196,9 @@
       "RemoveAll": "Remover todos",
       "Cancel": "Cancelar",
       "Removed": "Imunidade de {nomes} removida de {alvo}.",
-      "NothingToRemove": "Não há imunidade agrupada para remover aqui."
+      "NothingToRemove": "Não há imunidade agrupada para remover aqui.",
+      "AskedWhich": "Esta imunidade tem {n} curandeiros. Escolha na janela de quais remover.",
+      "NoneChecked": "Nenhum curandeiro marcado — nada foi removido."
     }
   }
 }

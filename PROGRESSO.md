@@ -102,6 +102,40 @@ próximo agente lê.
   para o `EffectTracker` do sistema apagar o ícone. Assim o módulo continua sem
   relógio paralelo (R6) e ainda assim guarda vários relógios dentro de um efeito.
 
+- **Segunda rodada de retorno (0.5.0 → 0.6.0, 2026-09-24).** O Will mandou o
+  console inteiro, e ele denunciou dois defeitos que nenhum dos quatro
+  apontamentos dele cobria. Fica a lição de método: **pedir sempre o log inteiro,
+  não só o sintoma.**
+  - **`game.user.updateTokenTargets` não existe no Foundry 14.** Todas as
+    resoluções rodaram sem alvo marcado, e o console dizia isso desde a primeira.
+    Trocado por `token.setTarget`.
+  - **Fronteira de expiração.** Adiantar exatos 600 s deixava o Escudo com
+    "faltam 0s" e ainda bloqueado: na fronteira o `isExpired` do sistema ainda é
+    falso. A consulta passou a decidir pelo relógio.
+  - Os quatro apontamentos: painel estático (etiqueta "sem item" e imunidade
+    fantasma — mesma causa, falta de redesenho), "sem item" em ação básica,
+    Medicina de Batalha sem puxar o fluxo do Tratar Ferimentos, e exclusão do
+    grupo removendo todos os curandeiros.
+
+- **`probe()` do Will (0.5.0) — o que a instalação dele realmente tem:**
+  | ação | vias disponíveis |
+  |---|---|
+  | treat-wounds | `system-action` (existe `game.pf2e.actions.treatWounds`, como **função**) |
+  | battle-medicine | nenhuma — **o PF2e 8.5 não registra `battleMedicine`** |
+  | shield | `item:spell` e `spell` |
+  Por isso a Medicina de Batalha passou a apontar para `treat-wounds`. E por
+  isso a cascata de vias se justificou: a aposta numa chamada única teria
+  quebrado em duas das três ações.
+
+- **LIMITAÇÃO CONHECIDA, não corrigida (decisão pendente do Will).** O
+  `treatWounds()` do sistema abre um diálogo e retorna ANTES da rolagem, então a
+  imunidade é aplicada no início da atividade, não no fim. Pela regra isso é
+  defensável — a janela de 1 hora começa quando o tratamento começa (A4) — mas
+  se o jogador **cancelar** o diálogo, a imunidade fica aplicada sem ter havido
+  tratamento. Remover é um clique na lista "em vigor". Alternativa, se o Will
+  preferir: esperar o card de resultado no chat antes de aplicar. Mais correto,
+  e mais frágil.
+
 ## Bloqueios / decisões pendentes (aguardando o Will)
 
 - **FASE 3, primeira rodada de teste (2026-09-24): régua CONFIRMADA, três
@@ -193,7 +227,27 @@ próximo agente lê.
   6. Repetir o passo 4 com um **encontro aberto** e adiantar 1 h: é o reteste do
      A17.
 
-- **P9 — Instalar a 0.5.0 e me mandar o `probe`.** É o pedido mais importante
+- **P10 — Instalar a 0.6.0 e reconferir os seis pontos.** Arrastar,
+  `sudo systemctl restart foundryvtt`, **Ctrl+Shift+R**. Depois:
+  1. **Alvo marcado (defeito novo, o mais importante):** resolver qualquer ação
+     e confirmar que o alvo aparece **mirado** na cena. Antes não aparecia, e o
+     console dizia `updateTokenTargets is not a function` — essa linha não pode
+     mais existir.
+  2. **Painel vivo:** com o painel aberto, dar um item a alguém → a etiqueta
+     muda sozinha; remover uma imunidade → o alvo sai de "imune" sozinho.
+  3. **Tratar Ferimentos** não deve mais mostrar etiqueta nenhuma (é ação básica).
+  4. **Medicina de Batalha:** o chat deve mostrar o card da Medicina de Batalha
+     E abrir o diálogo do Tratar Ferimentos.
+  5. **Exclusão do grupo:** com dois curandeiros, tentar apagar a imunidade por
+     QUALQUER caminho (painel de efeitos, aba de efeitos da ficha, HUD) → tem de
+     abrir o pop-up, não apagar tudo. Confirmar sem marcar ninguém → não remove
+     nada.
+  6. **Escudo:** `TA5.recarga()` → `TA5.avancar(600)` → lançar → tem de
+     **funcionar** desta vez.
+
+- **P9 — Instalar a 0.5.0 e me mandar o `probe`.** ~~pendente~~ **FEITO** — ver
+  a tabela acima.
+- *(histórico)* P9: É o pedido mais importante
   desta rodada. Eu não consigo ler o `pf2e.mjs` da sua instalação daqui, então o
   motor de resolução tenta uma cascata de caminhos (ação registrada no sistema →
   item da ficha → magia → macro de compêndio) e usa o primeiro que existir.

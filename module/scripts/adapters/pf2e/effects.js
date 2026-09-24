@@ -133,6 +133,11 @@ export function procurarCooldown(ator, definicao, origemAtor) {
       if (e.sourceId !== definicao.effectUuid) return false;
       if (grupoDe(e)) return false;          // já tratado acima
       if (e.isExpired) return false;
+      // ACHADO DO TESTE DA 0.5.0: adiantar exatamente 600 s não liberava o
+      // Escudo — "faltam 0s" e ainda bloqueado. Na fronteira, o `isExpired` do
+      // sistema ainda é falso até o EffectTracker passar. O relógio decide.
+      const fim = fimDoEfeito(e);
+      if (fim != null && fim <= agora) return false;
       if (definicao.scope !== "per-origin") return true;
       return e.system?.context?.origin?.actor === origemAtor?.uuid;
     });

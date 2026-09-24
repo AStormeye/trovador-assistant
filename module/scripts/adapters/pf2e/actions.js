@@ -24,6 +24,11 @@ export function possuiAcao(ator, spec) {
   if (!ator || !match) return null;
   if (match.system && match.system !== game.system.id) return false;
 
+  // Ação BÁSICA (Tratar Ferimentos é uma): todo mundo tem, ela não vive como
+  // item na ficha. Etiquetar "sem item" aí era mentira — e foi a primeira
+  // queixa do Will na 0.5.0. Sem etiqueta é a resposta honesta.
+  if (match.basic) return null;
+
   const slugs = match.slugs ?? [];
   if (!slugs.length) return null;
 

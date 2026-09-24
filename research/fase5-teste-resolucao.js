@@ -28,7 +28,9 @@
 
   T.ajuda = () => console.log(`%c[TA5] 0.5.0
 
-  TA5.probe("Nome")      — quais vias de resolução existem AQUI (mande o print)
+  TA5.probe("Nome")      — quais vias existem AQUI. ATENÇÃO: o resultado depende
+                           do ator, porque a via "item" pergunta pela ficha dele.
+                           Rode com o curandeiro selecionado, não com o paciente.
   TA5.grupo("Paciente")  — a imunidade agrupada, curandeiro por curandeiro
   TA5.bloqueio("Nome")   — o Escudo está bloqueado agora? (só leitura)
   TA5.shield("Nome")     — ESCREVE: dispara o Shield Block manual

@@ -90,11 +90,35 @@ const VIAS = {
 
 export const VIAS_CONHECIDAS = Object.keys(VIAS);
 
-/** Marca os alvos escolhidos no painel. É o que todo fluxo do PF2e lê. */
+/**
+ * Marca os alvos escolhidos no painel. É o que todo fluxo do PF2e lê.
+ *
+ * ACHADO DO TESTE DA 0.5.0: `game.user.updateTokenTargets` NÃO EXISTE mais no
+ * Foundry 14 — o console cuspia "is not a function" a cada resolução, e as
+ * ações rodavam sem alvo nenhum. Agora o caminho principal é `token.setTarget`,
+ * que é API de placeable e não mudou, e a função antiga fica só como atalho
+ * para instalações mais velhas.
+ */
 function marcarAlvos(alvos) {
-  const ids = alvos.map((a) => a.tokenId).filter(Boolean);
+  const tokens = alvos.map((a) => canvas?.tokens?.get(a.tokenId)).filter(Boolean);
+  if (!tokens.length) return false;
+
   try {
-    game.user.updateTokenTargets(ids);
+    if (typeof game.user.updateTokenTargets === "function") {
+      game.user.updateTokenTargets(tokens.map((t) => t.id));
+      return true;
+    }
+  } catch { /* cai no caminho de baixo */ }
+
+  try {
+    // Copiar antes de mexer: `game.user.targets` muda enquanto é percorrido.
+    for (const antigo of [...(game.user.targets ?? [])]) {
+      antigo.setTarget(false, { user: game.user, releaseOthers: false, groupSelection: true });
+    }
+    for (const token of tokens) {
+      token.setTarget(true, { user: game.user, releaseOthers: false, groupSelection: true });
+    }
+    game.user.broadcastActivity?.({ targets: tokens.map((t) => t.id) });
     return true;
   } catch (err) {
     log.warn("não consegui marcar os alvos:", err?.message ?? err);
@@ -116,6 +140,19 @@ export async function resolverAcao(ator, spec, alvos = []) {
   if (res.mode === "manual") return { via: "manual", resultado: null };
 
   if (alvos.length) marcarAlvos(alvos);
+
+  // `announce`: manda o card do item ANTES de resolver. Existe por causa da
+  // Medicina de Batalha, que resolve pelo fluxo do Tratar Ferimentos — sem o
+  // card, o chat mostraria "Treat Wounds" e ninguém saberia que foi a Medicina
+  // de Batalha. Falhar aqui não impede a resolução: é enfeite, não mecânica.
+  if (res.announce) {
+    try {
+      const item = itemDaAcao(ator, spec.match);
+      if (item?.toMessage) await item.toMessage();
+    } catch (err) {
+      log.warn(`announce de ${spec.id} falhou:`, err?.message ?? err);
+    }
+  }
 
   const ordem = res.via?.length ? res.via : ["system-action", "item", "spell", "macro"];
   for (const via of ordem) {
@@ -153,5 +190,10 @@ export function sondar(ator, spec) {
     disponiveis.push("spell");
   }
   if (ordem.includes("macro") && res.macroUuid) disponiveis.push("macro");
-  return { id: spec.id, ordem: ordem.join(" → "), disponiveis: disponiveis.join(", ") || "NENHUMA" };
+  return {
+    id: spec.id,
+    ator: ator?.name ?? "(nenhum)",
+    ordem: ordem.join(" → "),
+    disponiveis: disponiveis.join(", ") || "NENHUMA",
+  };
 }

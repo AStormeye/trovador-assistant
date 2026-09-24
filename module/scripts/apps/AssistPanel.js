@@ -469,6 +469,31 @@ export function abrirPainel(token) {
   return painel;
 }
 
+/**
+ * Mantém os painéis abertos em dia.
+ *
+ * Achado do teste da 0.5.0, duas queixas com a MESMA causa: a etiqueta "sem
+ * item" continuava depois de o personagem ganhar o item, e a imunidade
+ * continuava na lista de alvos depois de removida à mão. O painel desenhava uma
+ * fotografia e ninguém a atualizava. Agora ele ouve o mundo.
+ *
+ * Com um respiro de 100 ms porque estes ganchos vêm em rajada — aplicar um
+ * efeito dispara três ou quatro de uma vez, e redesenhar a cada um pisca a tela.
+ */
+export function registrarAtualizacoesDoPainel() {
+  let pendente = null;
+  const redesenhar = () => {
+    clearTimeout(pendente);
+    pendente = setTimeout(() => {
+      for (const painel of abertos.values()) if (painel.rendered) painel.render();
+    }, 100);
+  };
+  for (const gancho of ["createItem", "deleteItem", "updateItem", "updateActor",
+                        "updateWorldTime", "createToken", "updateToken", "deleteToken"]) {
+    Hooks.on(gancho, redesenhar);
+  }
+}
+
 /** Aceita token, TokenDocument ou ator — a API pública é tolerante. */
 export function abrirPara(algo) {
   if (!algo) return abrirPainel(canvas?.tokens?.controlled?.[0] ?? null);

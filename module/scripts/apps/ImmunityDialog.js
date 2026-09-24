@@ -77,7 +77,12 @@ export async function escolherOrigens(portador, definicao, entradas, { adaptador
     rejectClose: false,
   });
 
-  if (!marcados?.length) return null;
+  // Confirmar sem marcar ninguém NÃO pode virar "remover todos" — era
+  // exatamente o que acontecia quando a exclusão escapava por outro caminho.
+  if (!Array.isArray(marcados) || !marcados.length) {
+    if (Array.isArray(marcados)) ui.notifications?.info(t("Immunity.NoneChecked"));
+    return null;
+  }
 
   await CooldownRegistry.limpar(definicao.id, {
     origem: null,
