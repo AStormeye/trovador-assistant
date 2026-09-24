@@ -72,5 +72,66 @@
     "group": false,
     "effectUuid": null,
     "regra": "'The target is then temporarily immune to the temporary Hit Points from rousing splash for 10 minutes.' Sem possessivo → global (Temporary Immunity, Player Core pg. 408). O sistema não publica efeito de imunidade para esta magia, então ela vive em flags — é a primeira entrada do catálogo que exercita esse caminho."
+  },
+  "oceans-balm-immunity": {
+    "label": "TROVADOR-ASSISTANT.Cooldown.OceansBalm",
+    "scope": "global",
+    "basis": "worldTime",
+    "durationSeconds": 600,
+    "anchor": "resolution",
+    "group": false,
+    "effectUuid": null,
+    "regra": "'The target is temporarily immune to healing from Ocean's Balm for 10 minutes.' Sem possessivo → global pela regra de Temporary Immunity (Player Core pg. 408). O sistema não publica efeito para esta imunidade, então ela vive em flags."
+  },
+  "dash-of-herbs-immunity": {
+    "label": "TROVADOR-ASSISTANT.Cooldown.DashOfHerbs",
+    "scope": "global",
+    "basis": "worldTime",
+    "durationSeconds": 600,
+    "anchor": "resolution",
+    "group": false,
+    "effectUuid": null,
+    "regra": "'The creature becomes temporarily immune to Dash of Herbs for 10 minutes.' Global. Sem efeito publicado."
+  },
+  "torrent-in-the-blood-immunity": {
+    "label": "TROVADOR-ASSISTANT.Cooldown.TorrentInTheBlood",
+    "scope": "global",
+    "basis": "worldTime",
+    "durationSeconds": 600,
+    "anchor": "resolution",
+    "group": false,
+    "effectUuid": null,
+    "regra": "'Each creature that benefited from this impulse becomes temporarily immune to Torrent in the Blood for 10 minutes.' Repare no 'that benefited': quem não foi curado NÃO fica imune. O módulo aplica só a quem foi escolhido como alvo, que é a melhor aproximação disponível sem ler o resultado criatura a criatura."
+  },
+  "fresh-produce-satiety": {
+    "label": "TROVADOR-ASSISTANT.Cooldown.FreshProduce",
+    "scope": "global",
+    "basis": "worldTime",
+    "durationSeconds": 600,
+    "anchor": "resolution",
+    "group": false,
+    "effectUuid": null,
+    "regra": "'The creature feels full for 10 minutes, during which it ... can't eat another piece of produce.' Não é uma imunidade nomeada, é saciedade — mas a consequência mecânica é idêntica, e modelar como cooldown evita um segundo mecanismo para a mesma coisa."
+  },
+  "spike-skin-immunity": {
+    "label": "TROVADOR-ASSISTANT.Cooldown.SpikeSkin",
+    "scope": "global",
+    "basis": "worldTime",
+    "durationSeconds": 3600,
+    "anchor": "resolution",
+    "group": false,
+    "effectUuid": null,
+    "regra": "'The target is temporarily immune to this impulse for 1 hour.' Global, 1 hora."
+  },
+  "rebirth-in-living-stone-recharge": {
+    "label": "TROVADOR-ASSISTANT.Cooldown.RebirthInLivingStone",
+    "scope": "per-origin",
+    "basis": "worldTime",
+    "durationSeconds": 600,
+    "anchor": "resolution",
+    "group": false,
+    "effectUuid": null,
+    "regra": "'After you gain temporary Hit Points from this impulse, you can't do so again for 10 minutes.' Auto-recarga: mora em quem age. Como no Rousing Splash, a trava é sobre os PV temporários e não sobre a impulse inteira.",
+    "appliesTo": "origin"
   }
 }

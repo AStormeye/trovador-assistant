@@ -1,0 +1,87 @@
+{
+  "_leia-me": "Heal e Harm. São a mesma magia em TRÊS formas, então usam `variants` em vez de três entradas — duplicar a regra deixaria as três livres para divergir. E são o único par do catálogo em que a natureza do ALVO decide se a magia cura ou fere: quem tem void healing é curado por Harm e ferido por Heal. Quem responde isso é o sistema (`actor.isAffectedBy`), nunca uma lista de traits nossa — um dhampir é VIVO e mesmo assim é curado por void.",
+
+  "heal": {
+    "label": "TROVADOR-ASSISTANT.Action.Heal",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["heal"], "itemTypes": ["spell"] },
+    "requirements": [
+      { "when": "spell:heal", "label": "TROVADOR-ASSISTANT.Req.SpellHeal" }
+    ],
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": {
+      "allyOnly": true,
+      "allowSelf": true,
+      "requiresWilling": true,
+      "requiresLineOfEffect": true,
+      "healingType": "vitality"
+    },
+    "variants": [
+      {
+        "id": "1",
+        "label": "TROVADOR-ASSISTANT.Variant.Action1",
+        "targeting": { "rangeType": "touch" }
+      },
+      {
+        "id": "2",
+        "label": "TROVADOR-ASSISTANT.Variant.Action2",
+        "targeting": { "rangeType": "ranged", "rangeFeet": 30 }
+      },
+      {
+        "id": "3",
+        "label": "TROVADOR-ASSISTANT.Variant.Action3",
+        "targeting": {
+          "rangeType": "emanation",
+          "rangeFeet": 30,
+          "requiresWilling": false,
+          "maxTargets": { "all": true }
+        }
+      }
+    ],
+    "resolution": { "via": ["spell", "item"] },
+    "cooldowns": [],
+    "regra": "Rank 1, divine e primal, trait vitality. 1 ação: toque. 2 ações: 30 pés, e a cura em criatura viva aumenta em 8. 3 ações: emanação de 30 pés, sem o +8, pegando todas as criaturas vivas e mortas-vivas da área. Alvo: '1 willing living creature or 1 undead' — repare que o 'willing' está no lado CURADO. SEM imunidade e SEM recarga: confirmado no AON e no JSON do sistema (rules vazio, sem campo frequency). A emanação de 3 ações também atinge inimigos; aqui o painel lista só aliados, porque é o escopo do módulo — o sistema resolve o resto."
+  },
+
+  "harm": {
+    "label": "TROVADOR-ASSISTANT.Action.Harm",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["harm"], "itemTypes": ["spell"] },
+    "requirements": [
+      { "when": "spell:harm", "label": "TROVADOR-ASSISTANT.Req.SpellHarm" }
+    ],
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": {
+      "allyOnly": true,
+      "allowSelf": true,
+      "requiresWilling": true,
+      "requiresLineOfEffect": true,
+      "healingType": "void"
+    },
+    "variants": [
+      {
+        "id": "1",
+        "label": "TROVADOR-ASSISTANT.Variant.Action1",
+        "targeting": { "rangeType": "touch" }
+      },
+      {
+        "id": "2",
+        "label": "TROVADOR-ASSISTANT.Variant.Action2",
+        "targeting": { "rangeType": "ranged", "rangeFeet": 30 }
+      },
+      {
+        "id": "3",
+        "label": "TROVADOR-ASSISTANT.Variant.Action3",
+        "targeting": {
+          "rangeType": "emanation",
+          "rangeFeet": 30,
+          "requiresWilling": false,
+          "maxTargets": { "all": true }
+        }
+      }
+    ],
+    "resolution": { "via": ["spell", "item"] },
+    "cooldowns": [],
+    "regra": "Rank 1, divine, trait void. Mesmas três formas do Heal. Alvo: '1 living creature or 1 willing undead creature' — a assimetria é deliberada: o 'willing' migra para o lado CURADO, que aqui é o morto-vivo. Está no catálogo porque para quem tem void healing (morto-vivo, dhampir) o Harm É a ação de cura, e o pedido do Will é justamente automatizar o que se usa em si e em aliados. Sem imunidade nem recarga."
+  }
+}

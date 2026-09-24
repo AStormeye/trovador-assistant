@@ -23,6 +23,16 @@ export const STATUS = {
   INDISPOSTO: "unwilling",
   NAO_APLICAVEL: "not-applicable",
   JA_AFETADO: "already-affected",
+  /**
+   * O alvo está no alcance e é aliado, mas esta ação o FERIRIA.
+   *
+   * Nasceu do Heal e do Harm: uma criatura com void healing é curada por Harm e
+   * FERIDA por Heal. Marcar como "inelegível" seria mentira — ela é um alvo
+   * perfeitamente legal, só que do outro lado da moeda. O painel precisa dizer
+   * isso, porque é exatamente o erro que se comete em mesa com um dhampir no
+   * grupo.
+   */
+  PREJUDICIAL: "harmful",
 };
 
 /** Ordem de severidade: o primeiro motivo encontrado é o que aparece. */
@@ -31,6 +41,7 @@ const ORDEM = [
   STATUS.INDISPOSTO,
   STATUS.FORA_DE_ALCANCE,
   STATUS.SEM_LINHA,
+  STATUS.PREJUDICIAL,
   STATUS.IMUNE,
   STATUS.JA_AFETADO,
 ];
@@ -43,6 +54,12 @@ const PADRAO = {
   allyOnly: true,
   requiresWilling: false,
   requiresLineOfEffect: false,
+  /**
+   * `"vitality"` ou `"void"`: por qual energia esta ação CURA. Quem é ferido
+   * por essa energia aparece como PREJUDICIAL em vez de elegível. Null = a ação
+   * não cura, e a natureza do alvo não importa.
+   */
+  healingType: null,
   maxTargets: { base: 1, scaling: [] },
 };
 
@@ -90,6 +107,9 @@ export function avaliarCondicao(when, origemAtor, adaptador, alvoAtor = null) {
  */
 export function maxAlvos(spec, origemAtor, adaptador) {
   const cfg = spec.maxTargets ?? PADRAO.maxTargets;
+  // Área que pega todo mundo (a emanação de 30 pés do Heal de 3 ações) não tem
+  // teto: quem está dentro, está dentro.
+  if (cfg.all === true) return Number.POSITIVE_INFINITY;
   let n = cfg.base ?? 1;
   for (const regra of cfg.scaling ?? []) {
     if ((regra.value ?? 0) > n && avaliarCondicao(regra.when, origemAtor, adaptador)) {
@@ -113,6 +133,8 @@ function motivo(status, dados) {
       return dados.detalhe ?? t("Target.Reason.NotApplicable");
     case STATUS.JA_AFETADO:
       return t("Target.Reason.AlreadyAffected");
+    case STATUS.PREJUDICIAL:
+      return dados.detalhe ?? t("Target.Reason.Harmful");
     default:
       return null;
   }
@@ -167,6 +189,19 @@ export function resolver(origemToken, targeting = {}, opcoes = {}) {
       problemas.push(STATUS.SEM_LINHA);
     }
 
+    // Curado ou ferido? Quem decide é o sistema (`isAffectedBy`), não uma lista
+    // de traits nossa — e essa escolha importa: um dhampir é VIVO e mesmo assim
+    // é curado por void. Olhar o trait "undead" erraria com ele.
+    let detalheNatureza = null;
+    if (spec.healingType && adaptador.isHealedBy) {
+      const cura = adaptador.isHealedBy(ator, spec.healingType);
+      if (cura === false) {
+        problemas.push(STATUS.PREJUDICIAL);
+        detalheNatureza = t(spec.healingType === "vitality"
+          ? "Target.Reason.HarmfulVitality" : "Target.Reason.HarmfulVoid");
+      }
+    }
+
     // Imunidade e aplicabilidade dependem do ActionSpec completo; o
     // CooldownRegistry entra aqui na FASE 4.
     const extra = opcoes.spec
@@ -192,7 +227,7 @@ export function resolver(origemToken, targeting = {}, opcoes = {}) {
         distancia: Number.isFinite(distancia) ? distancia : "?",
         alcance,
         unidade: canvas?.grid?.units ?? "ft",
-        detalhe: extra?.detalhe,
+        detalhe: status === STATUS.PREJUDICIAL ? detalheNatureza : extra?.detalhe,
       }),
       cooldownEndsAt: extra?.endsAt ?? null,
       isSelf: ehOrigem,

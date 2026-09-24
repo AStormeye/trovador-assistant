@@ -109,7 +109,10 @@
         "Unwilling": "not a willing target",
         "Immune": "currently immune to this effect",
         "NotApplicable": "this effect would do nothing here",
-        "AlreadyAffected": "already under this effect"
+        "AlreadyAffected": "already under this effect",
+        "Harmful": "this action would harm this target",
+        "HarmfulVitality": "has void healing — Heal would harm instead of heal",
+        "HarmfulVoid": "is healed by vitality — Harm would harm instead of heal"
       }
     },
     "Action": {
@@ -120,7 +123,15 @@
       "Soothe": "Soothe",
       "LayOnHands": "Lay on Hands",
       "GlassShield": "Glass Shield",
-      "RousingSplash": "Rousing Splash"
+      "RousingSplash": "Rousing Splash",
+      "Heal": "Heal",
+      "Harm": "Harm",
+      "OceansBalm": "Ocean's Balm",
+      "DashOfHerbs": "Dash of Herbs",
+      "TorrentInTheBlood": "Torrent in the Blood",
+      "FreshProduce": "Fresh Produce",
+      "RebirthInLivingStone": "Rebirth in Living Stone",
+      "SpikeSkin": "Spike Skin"
     },
     "Cooldown": {
       "TreatWounds": "Treat Wounds",
@@ -131,7 +142,13 @@
       "ActiveFrom": "immune to {de}'s {nome} until {ate} ({falta} left)",
       "ActiveNoTimeFrom": "immune to {de}'s {nome}",
       "GlassShield": "Glass Shield",
-      "RousingSplash": "Rousing Splash"
+      "RousingSplash": "Rousing Splash",
+      "OceansBalm": "Ocean's Balm",
+      "DashOfHerbs": "Dash of Herbs",
+      "TorrentInTheBlood": "Torrent in the Blood",
+      "FreshProduce": "Fresh Produce satiety",
+      "SpikeSkin": "Spike Skin",
+      "RebirthInLivingStone": "Rebirth in Living Stone"
     },
     "Assist": {
       "Button": "Trovador Assistant",
@@ -183,7 +200,9 @@
       "ShowUnavailable": "show {n} unavailable",
       "HideUnavailable": "hide unavailable",
       "WaitingResult": "{acao}: waiting for the result in chat before applying the immunity…",
-      "NoResult": "{acao}: no result reached the chat, so NO immunity was applied."
+      "NoResult": "{acao}: no result reached the chat, so NO immunity was applied.",
+      "AllTargets": "everyone in the area",
+      "SelectedAll": "{n} selected"
     },
     "GM": {
       "Title": "Trovador — scene tokens",
@@ -221,7 +240,20 @@
       "SpellSoothe": "know the Soothe spell",
       "SpellLayOnHands": "know the Lay on Hands focus spell",
       "SpellGlassShield": "know the Glass Shield cantrip",
-      "SpellRousingSplash": "know the Rousing Splash cantrip"
+      "SpellRousingSplash": "know the Rousing Splash cantrip",
+      "SpellHeal": "know the Heal spell",
+      "SpellHarm": "know the Harm spell",
+      "FeatOceansBalm": "have the Ocean's Balm impulse",
+      "FeatDashOfHerbs": "have the Dash of Herbs impulse",
+      "FeatTorrentInTheBlood": "have the Torrent in the Blood impulse",
+      "FeatFreshProduce": "have the Fresh Produce impulse",
+      "FeatRebirthInLivingStone": "have the Rebirth in Living Stone impulse",
+      "FeatSpikeSkin": "have the Spike Skin impulse"
+    },
+    "Variant": {
+      "Action1": "1 action",
+      "Action2": "2 actions",
+      "Action3": "3 actions"
     }
   }
 }

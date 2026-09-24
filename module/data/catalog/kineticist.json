@@ -1,0 +1,124 @@
+{
+  "_leia-me": "Impulses do Kineticist que curam ou protegem aliados. Levantamento em research/07_kineticist.md. AVISO: as impulses do Kineticist, na maioria, NÃO têm linhas rotuladas de Range/Targets/Duration — nem no AON nem no JSON do sistema. Os alcances abaixo foram DERIVADOS DA PROSA e estão marcados como tal em cada `regra`. Confira antes de confiar numa mesa que importe.",
+
+  "oceans-balm": {
+    "label": "TROVADOR-ASSISTANT.Action.OceansBalm",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["oceans-balm"], "itemTypes": ["feat"] },
+    "requirements": [
+      { "when": "feat:oceans-balm", "label": "TROVADOR-ASSISTANT.Req.FeatOceansBalm" }
+    ],
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "allowSelf": true,
+      "requiresWilling": true,
+      "requiresLineOfEffect": true,
+      "healingType": "vitality"
+    },
+    "resolution": { "via": ["item"], "cooldownOn": "result", "resultTimeout": 60 },
+    "cooldowns": ["oceans-balm-immunity"],
+    "regra": "Água, feat 1, 1 ação. 'Touch a willing living creature. It regains 1d8 Hit Points and gains resistance 2 to fire for 1 minute. ... The target is temporarily immune to healing from Ocean's Balm for 10 minutes.' Sem possessivo → imunidade GLOBAL. Alcance derivado da prosa ('Touch')."
+  },
+
+  "dash-of-herbs": {
+    "label": "TROVADOR-ASSISTANT.Action.DashOfHerbs",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["dash-of-herbs"], "itemTypes": ["feat"] },
+    "requirements": [
+      { "when": "feat:dash-of-herbs", "label": "TROVADOR-ASSISTANT.Req.FeatDashOfHerbs" }
+    ],
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": {
+      "rangeType": "ranged",
+      "rangeFeet": 30,
+      "allyOnly": true,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "healingType": "vitality"
+    },
+    "resolution": { "via": ["item"], "cooldownOn": "result", "resultTimeout": 60 },
+    "cooldowns": ["dash-of-herbs-immunity"],
+    "regra": "Madeira, feat 6, 2 ações. 'Target one living creature within 30 feet, who regains 2d8+4 HP and can attempt a new save against one malady... The creature becomes temporarily immune to Dash of Herbs for 10 minutes.' Sem possessivo → GLOBAL. Alcance derivado da prosa ('within 30 feet'). NÃO exige alvo disposto."
+  },
+
+  "torrent-in-the-blood": {
+    "label": "TROVADOR-ASSISTANT.Action.TorrentInTheBlood",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["torrent-in-the-blood"], "itemTypes": ["feat"] },
+    "requirements": [
+      { "when": "feat:torrent-in-the-blood", "label": "TROVADOR-ASSISTANT.Req.FeatTorrentInTheBlood" }
+    ],
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": {
+      "rangeType": "burst",
+      "rangeFeet": 30,
+      "allyOnly": true,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "healingType": "vitality",
+      "maxTargets": { "all": true }
+    },
+    "resolution": { "via": ["item"], "cooldownOn": "result", "resultTimeout": 60 },
+    "cooldowns": ["torrent-in-the-blood-immunity"],
+    "regra": "Água, feat 6, 2 ações. A área REAL é um CONE de 30 pés, e o módulo ainda não desenha cone (dívida da FASE 7) — aqui ele é tratado como raio de 30 pés, o que lista quem PODERIA ser pego e nunca quem não poderia. Quem escolhe de fato é o jogador. 'Each creature that benefited from this impulse becomes temporarily immune to Torrent in the Blood for 10 minutes.' Sem possessivo → GLOBAL."
+  },
+
+  "fresh-produce": {
+    "label": "TROVADOR-ASSISTANT.Action.FreshProduce",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["fresh-produce"], "itemTypes": ["feat"] },
+    "requirements": [
+      { "when": "feat:fresh-produce", "label": "TROVADOR-ASSISTANT.Req.FeatFreshProduce" }
+    ],
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": {
+      "rangeType": "emanation",
+      "rangeFeet": 10,
+      "allyOnly": true,
+      "allowSelf": true,
+      "requiresLineOfEffect": false,
+      "healingType": "vitality"
+    },
+    "resolution": { "via": ["item"], "cooldownOn": "result", "resultTimeout": 60 },
+    "cooldowns": ["fresh-produce-satiety"],
+    "regra": "Madeira, feat 1, 1 ação. Alvo é 'a creature in your kinetic aura', e a aura é emanação de 10 pés — mas o raio é DINÂMICO no sistema (@actor.flags.system.kineticist.auraRadius) e pode crescer. Os 10 pés aqui são o valor base; se a sua mesa usa aura maior, ajuste no JSON. 'The creature feels full for 10 minutes, during which it has resistance 2 to void damage and can't eat another piece of produce.' A trava é a SACIEDADE, não uma imunidade nomeada — mas funciona igual, e por isso está modelada como cooldown global de 10 minutos."
+  },
+
+  "rebirth-in-living-stone": {
+    "label": "TROVADOR-ASSISTANT.Action.RebirthInLivingStone",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["rebirth-in-living-stone"], "itemTypes": ["feat"] },
+    "requirements": [
+      { "when": "feat:rebirth-in-living-stone", "label": "TROVADOR-ASSISTANT.Req.FeatRebirthInLivingStone" }
+    ],
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": { "rangeType": "self", "allowSelf": true, "allyOnly": false },
+    "effectUuid": "Compendium.pf2e.feat-effects.Item.zqgOjMU9TGoGwJWc",
+    "resolution": { "via": ["item"] },
+    "cooldowns": ["rebirth-in-living-stone-recharge"],
+    "regra": "Terra, feat 18, 1 ação, sobre si. 'After you gain temporary Hit Points from this impulse, you can't do so again for 10 minutes.' É AUTO-RECARGA: mora em quem age, como a do Escudo. E, como no Rousing Splash, a trava é sobre os PV TEMPORÁRIOS, não sobre a impulse inteira — por isso o `effectUuid` aponta para o efeito dos PV: o bloqueio recusa o efeito, não o uso."
+  },
+
+  "spike-skin": {
+    "label": "TROVADOR-ASSISTANT.Action.SpikeSkin",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["spike-skin"], "itemTypes": ["feat"] },
+    "requirements": [
+      { "when": "feat:spike-skin", "label": "TROVADOR-ASSISTANT.Req.FeatSpikeSkin" }
+    ],
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "allowSelf": true,
+      "requiresWilling": true,
+      "requiresLineOfEffect": true
+    },
+    "effectUuid": "Compendium.pf2e.feat-effects.Item.pFEk5cwegWqXvX4D",
+    "resolution": { "via": ["item"] },
+    "cooldowns": ["spike-skin-immunity"],
+    "regra": "Terra, feat 8, 2 ações, em criatura disposta. Dura 10 minutos e encurta 1 minuto a cada dano físico recebido. 'The target is temporarily immune to this impulse for 1 hour.' Sem possessivo → GLOBAL, 1 hora. Alcance derivado da prosa (toque)."
+  }
+}

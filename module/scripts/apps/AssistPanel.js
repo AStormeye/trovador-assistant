@@ -34,6 +34,7 @@ export class AssistPanel extends ApplicationV2 {
   /** @type {string|null} */      #acaoId = null;
   /** @type {Set<string>} */      #selecao = new Set();
   /** @type {boolean} */          #mostrarIndisponiveis = false;
+  /** @type {string|null} */      #varianteId = null;
 
   constructor(token, options = {}) {
     super(options);
@@ -60,6 +61,7 @@ export class AssistPanel extends ApplicationV2 {
       resolver: AssistPanel.#resolver,
       gerirImunidade: AssistPanel.#gerirImunidade,
       alternarIndisponiveis: AssistPanel.#alternarIndisponiveis,
+      escolherVariante: AssistPanel.#escolherVariante,
       atualizar: AssistPanel.#atualizar,
       focar: AssistPanel.#focar,
     },
@@ -105,7 +107,9 @@ export class AssistPanel extends ApplicationV2 {
       this.#selecao.clear();
     }
 
-    const spec = this.#acaoId ? ActionCatalog.obter(this.#acaoId) : null;
+    const base = this.#acaoId ? ActionCatalog.obter(this.#acaoId) : null;
+    const spec = base?.variants?.length ? ActionCatalog.comVariante(base, this.#varianteId) : base;
+    if (spec?.varianteAtiva) this.#varianteId = spec.varianteAtiva;
 
     let alvos = null;
     let erro = null;
@@ -221,9 +225,17 @@ export class AssistPanel extends ApplicationV2 {
 
     const a = ctx.alvos;
     const unidade = canvas?.grid?.units ?? "ft";
+
+    // Heal e Harm são a mesma magia em três formas. O seletor troca o alcance e
+    // a área sem trocar de entrada no catálogo.
+    const variantes = (ctx.spec.variants ?? []).map((v) =>
+      `<button type="button" class="ta-variante" data-action="escolherVariante"` +
+      ` data-variante-id="${esc(v.id)}" data-ativa="${v.id === ctx.spec.varianteAtiva}">` +
+      `${esc(rotulo(v.label, v.id))}</button>`).join("");
+    const barraVariantes = variantes ? `<div class="ta-variantes">${variantes}</div>` : "";
     const resumo = `<p class="ta-resumo">` +
       `${t("Assist.Range", { alcance: a.alcance, unidade })} · ` +
-      `${t("Assist.MaxTargets", { n: a.maxAlvos })} · ` +
+      `${Number.isFinite(a.maxAlvos) ? t("Assist.MaxTargets", { n: a.maxAlvos }) : t("Assist.AllTargets")} · ` +
       `${t("Assist.Eligible", { n: a.elegiveis.length, total: a.candidatos.length })}` +
       `</p>`;
 
@@ -251,7 +263,7 @@ export class AssistPanel extends ApplicationV2 {
       ? `<ul class="ta-lista-alvos">${itens.join("")}</ul>`
       : `<p class="ta-vazio">${t("Assist.NoCandidates")}</p>`;
 
-    return `<section class="ta-coluna ta-coluna-alvos">${cabeca}${resumo}${lista}</section>`;
+    return `<section class="ta-coluna ta-coluna-alvos">${cabeca}${barraVariantes}${resumo}${lista}</section>`;
   }
 
   #rodape(ctx) {
@@ -274,7 +286,7 @@ export class AssistPanel extends ApplicationV2 {
     }
 
     return `<footer class="ta-rodape">` +
-      `<span class="ta-motivo">${spec ? t("Assist.Selected", { n, max }) : ""}</span>` +
+      `<span class="ta-motivo">${spec ? (Number.isFinite(max) ? t("Assist.Selected", { n, max }) : t("Assist.SelectedAll", { n })) : ""}</span>` +
       `<div class="ta-botoes">${botoes.join("")}</div></footer>`;
   }
 
@@ -282,7 +294,7 @@ export class AssistPanel extends ApplicationV2 {
 
   /** Recalcula os candidatos na hora da ação: a cena pode ter mudado. */
   #recalcular() {
-    const spec = this.#acaoId ? ActionCatalog.obter(this.#acaoId) : null;
+    const spec = this.#specAtual();
     if (!spec) return null;
     try {
       return resolverAlvos(this.#token, spec.targeting ?? {}, { adapter: this.#adaptador, spec });
@@ -296,6 +308,7 @@ export class AssistPanel extends ApplicationV2 {
     const id = alvo?.dataset?.acaoId;
     if (!id || id === this.#acaoId) return;
     this.#acaoId = id;
+    this.#varianteId = null;
     this.#selecao.clear();
     await this.render();
   }
@@ -309,7 +322,10 @@ export class AssistPanel extends ApplicationV2 {
       const max = this.#recalcular()?.maxAlvos ?? 1;
       // Ao estourar o teto, o mais antigo sai. Clicar nunca é recusado em
       // silêncio — seria o tipo de UI que faz o jogador clicar duas vezes.
-      while (this.#selecao.size >= max) this.#selecao.delete(this.#selecao.values().next().value);
+      // Área sem teto (emanação) não expulsa ninguém.
+      while (Number.isFinite(max) && this.#selecao.size >= max) {
+        this.#selecao.delete(this.#selecao.values().next().value);
+      }
       this.#selecao.add(id);
     }
     await this.render();
@@ -325,13 +341,21 @@ export class AssistPanel extends ApplicationV2 {
 
   static async #atualizar() { await this.render(); }
 
+  static async #escolherVariante(_evento, alvo) {
+    const id = alvo?.dataset?.varianteId;
+    if (!id || id === this.#varianteId) return;
+    this.#varianteId = id;
+    this.#selecao.clear();   // a variante muda o alcance: a escolha anterior pode ter saído
+    await this.render();
+  }
+
   static async #alternarIndisponiveis() {
     this.#mostrarIndisponiveis = !this.#mostrarIndisponiveis;
     await this.render();
   }
 
   static async #aplicar() {
-    const spec = this.#acaoId ? ActionCatalog.obter(this.#acaoId) : null;
+    const spec = this.#specAtual();
     if (!spec) return;
     const ids = spec.cooldowns ?? [];
     if (!ids.length) return void ui.notifications?.info(t("Assist.NoCooldownForAction"));
@@ -386,7 +410,7 @@ export class AssistPanel extends ApplicationV2 {
   }
 
   static async #limpar() {
-    const spec = this.#acaoId ? ActionCatalog.obter(this.#acaoId) : null;
+    const spec = this.#specAtual();
     if (!spec?.cooldowns?.length) return;
     const resultado = this.#recalcular();
     const escolhidos = (resultado?.candidatos ?? []).filter((c) => this.#selecao.has(c.tokenId));
@@ -411,6 +435,13 @@ export class AssistPanel extends ApplicationV2 {
     }
     ui.notifications?.info(t("Assist.Cleared"));
     await this.render();
+  }
+
+  /** A ação escolhida, com a variante aplicada. */
+  #specAtual() {
+    const base = this.#acaoId ? ActionCatalog.obter(this.#acaoId) : null;
+    if (!base) return null;
+    return base.variants?.length ? ActionCatalog.comVariante(base, this.#varianteId) : base;
   }
 
   /** Curandeiros que hoje seguram esta imunidade sobre este ator. */
@@ -443,7 +474,7 @@ export class AssistPanel extends ApplicationV2 {
    * queixa do Will sobre o Escudo: a imunidade existia e não impedia nada.
    */
   static async #resolver() {
-    const spec = this.#acaoId ? ActionCatalog.obter(this.#acaoId) : null;
+    const spec = this.#specAtual();
     if (!spec) return void ui.notifications?.warn(t("Assist.PickAction"));
 
     const resultado = this.#recalcular();

@@ -124,6 +124,23 @@ export class PF2eAdapter extends SystemAdapter {
   hasSpell(ator, slug) { return temMagia(ator, slug); }
   hasPhysical(ator, slug) { return temItemFisico(ator, slug); }
   hasAnyItem(ator, slug) { return temQualquerItem(ator, slug); }
+
+  /**
+   * Esta criatura é CURADA por esta energia?
+   *
+   * `actor.isAffectedBy(tipo)` é a decisão do próprio sistema: true quer dizer
+   * "toma dano disso". Curado é o inverso. Usar o método do sistema em vez de
+   * ler traits resolve o dhampir de graça — ele é vivo, `modeOfBeing` devolve
+   * "living", e ainda assim é curado por void. Quem sabe disso é o
+   * `system.attributes.hp.negativeHealing`, que o `isAffectedBy` consulta.
+   */
+  isHealedBy(ator, tipoDeEnergia) {
+    try {
+      if (typeof ator?.isAffectedBy === "function") return !ator.isAffectedBy(tipoDeEnergia);
+      const porVoid = ator?.system?.attributes?.hp?.negativeHealing === true;
+      return tipoDeEnergia === "void" ? porVoid : !porVoid;
+    } catch { return true; }
+  }
   isImmuneTo(ator, efeitoOuSlug) { return imuneA(ator, efeitoOuSlug); }
   findCooldown(ator, definicao, origemAtor) { return procurarCooldown(ator, definicao, origemAtor); }
   async applyCooldown(portador, definicao, contexto) { return aplicarCooldown(portador, definicao, contexto); }

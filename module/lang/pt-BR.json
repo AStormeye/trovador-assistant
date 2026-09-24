@@ -109,7 +109,10 @@
         "Unwilling": "não é um alvo disposto",
         "Immune": "imune a este efeito agora",
         "NotApplicable": "este efeito não faria nada aqui",
-        "AlreadyAffected": "já está sob este efeito"
+        "AlreadyAffected": "já está sob este efeito",
+        "Harmful": "esta ação feriria este alvo",
+        "HarmfulVitality": "tem void healing — Curar feriria em vez de curar",
+        "HarmfulVoid": "é curado por vitalidade — Ferir feriria em vez de curar"
       }
     },
     "Action": {
@@ -120,7 +123,15 @@
       "Soothe": "Acalmar",
       "LayOnHands": "Impor as Mãos",
       "GlassShield": "Escudo de Vidro",
-      "RousingSplash": "Respingo Revigorante"
+      "RousingSplash": "Respingo Revigorante",
+      "Heal": "Curar",
+      "Harm": "Ferir",
+      "OceansBalm": "Bálsamo do Oceano",
+      "DashOfHerbs": "Pitada de Ervas",
+      "TorrentInTheBlood": "Torrente no Sangue",
+      "FreshProduce": "Colheita Fresca",
+      "RebirthInLivingStone": "Renascer em Pedra Viva",
+      "SpikeSkin": "Pele de Espinhos"
     },
     "Cooldown": {
       "TreatWounds": "Tratar Ferimentos",
@@ -131,7 +142,13 @@
       "ActiveFrom": "imune ao {nome} de {de} até {ate} (faltam {falta})",
       "ActiveNoTimeFrom": "imune ao {nome} de {de}",
       "GlassShield": "Escudo de Vidro",
-      "RousingSplash": "Respingo Revigorante"
+      "RousingSplash": "Respingo Revigorante",
+      "OceansBalm": "Bálsamo do Oceano",
+      "DashOfHerbs": "Pitada de Ervas",
+      "TorrentInTheBlood": "Torrente no Sangue",
+      "FreshProduce": "saciedade da Colheita Fresca",
+      "SpikeSkin": "Pele de Espinhos",
+      "RebirthInLivingStone": "Renascer em Pedra Viva"
     },
     "Assist": {
       "Button": "Assistente do Trovador",
@@ -183,7 +200,9 @@
       "ShowUnavailable": "mostrar {n} indisponível(is)",
       "HideUnavailable": "esconder as indisponíveis",
       "WaitingResult": "{acao}: esperando o resultado no chat para aplicar a imunidade…",
-      "NoResult": "{acao}: nenhum resultado chegou ao chat, então NÃO apliquei imunidade nenhuma."
+      "NoResult": "{acao}: nenhum resultado chegou ao chat, então NÃO apliquei imunidade nenhuma.",
+      "AllTargets": "todos na área",
+      "SelectedAll": "{n} selecionado(s)"
     },
     "GM": {
       "Title": "Trovador — tokens da cena",
@@ -221,7 +240,20 @@
       "SpellSoothe": "conhecer a magia Acalmar",
       "SpellLayOnHands": "conhecer a magia de foco Impor as Mãos",
       "SpellGlassShield": "conhecer o cantrip Escudo de Vidro",
-      "SpellRousingSplash": "conhecer o cantrip Respingo Revigorante"
+      "SpellRousingSplash": "conhecer o cantrip Respingo Revigorante",
+      "SpellHeal": "conhecer a magia Curar",
+      "SpellHarm": "conhecer a magia Ferir",
+      "FeatOceansBalm": "ter a impulse Bálsamo do Oceano",
+      "FeatDashOfHerbs": "ter a impulse Pitada de Ervas",
+      "FeatTorrentInTheBlood": "ter a impulse Torrente no Sangue",
+      "FeatFreshProduce": "ter a impulse Colheita Fresca",
+      "FeatRebirthInLivingStone": "ter a impulse Renascer em Pedra Viva",
+      "FeatSpikeSkin": "ter a impulse Pele de Espinhos"
+    },
+    "Variant": {
+      "Action1": "1 ação",
+      "Action2": "2 ações",
+      "Action3": "3 ações"
     }
   }
 }

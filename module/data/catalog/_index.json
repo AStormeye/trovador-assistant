@@ -1,4 +1,11 @@
 {
   "_leia-me": "Quais arquivos de catálogo carregar, em ordem. Acrescentar uma família de ações é acrescentar um arquivo E o nome dele aqui — sem tocar em código (D6).",
-  "arquivos": ["medicine", "defense", "buffs", "healing"]
+  "arquivos": [
+    "medicine",
+    "defense",
+    "buffs",
+    "healing",
+    "vital",
+    "kineticist"
+  ]
 }

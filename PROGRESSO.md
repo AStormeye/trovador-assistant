@@ -203,6 +203,29 @@ próximo agente lê.
     ela é aos PV temporários e não à magia. E vive em flags, porque o sistema
     não publica efeito para ela — primeira entrada a exercitar esse caminho.
 
+- **Pesquisa do Kineticist + Heal/Harm (0.9.0, 2026-09-24) — `research/07_kineticist_heal_harm.md`.**
+  - **Impulses do Kineticist NÃO têm Range/Targets/Duration estruturados**, nem
+    no AON nem no JSON do sistema. Todo alcance de impulse neste catálogo foi
+    derivado da prosa, e cada entrada diz isso na sua `regra`. É fonte de erro
+    conhecida, escrita onde vai ser lida.
+  - **Seis impulses entraram**, as que têm imunidade ou recarga de verdade.
+    Todas globais, pela regra de Temporary Immunity.
+  - **Nenhuma impulse recarrega como o cantrip Escudo** — Hardwood Armor e Metal
+    Carapace deixam usar Shield Block sem o feat, mas sem recarga. Nada a
+    acrescentar ao motor de reação, o que era a hipótese do Will.
+  - **Heal e Harm não geram imunidade.** Confirmado nas duas fontes.
+
+- **Formato ganhou três coisas (0.9.0):** `variants` (uma entrada, várias
+  formas), `targeting.healingType` com o estado novo `harmful`, e
+  `maxTargets.all` para área sem teto.
+
+- **A decisão que mais importa nessa parte: quem decide se a ação cura ou fere é
+  o SISTEMA.** O adaptador chama `actor.isAffectedBy("vitality"|"void")` em vez
+  de ler traits. Um **dhampir** tem `modeOfBeing === "living"`, não tem a trait
+  `undead`, e mesmo assim é curado por void — quem olhasse o trait erraria
+  exatamente no caso que aparece em mesa. O nome da propriedade no sistema
+  continua `negativeHealing` mesmo depois do Remaster.
+
 ## Bloqueios / decisões pendentes (aguardando o Will)
 
 - **FASE 3, primeira rodada de teste (2026-09-24): régua CONFIRMADA, três
@@ -293,6 +316,21 @@ próximo agente lê.
      → a recarga some.
   6. Repetir o passo 4 com um **encontro aberto** e adiantar 1 h: é o reteste do
      A17.
+
+- **P12 — Instalar a 0.9.0 e testar o par Heal/Harm.** O teste que mais vale a
+  pena, porque é o que o módulo passa a fazer e ninguém faz:
+  1. Um personagem com **Heal** na ficha, com um aliado normal e, se der, um
+     **dhampir** ou morto-vivo aliado na cena. Abrir o painel, escolher Curar:
+     o aliado normal aparece elegível, e o de void healing aparece marcado como
+     **"seria ferido"**, com o motivo escrito.
+  2. Trocar para **Ferir** — os dois lados devem inverter.
+  3. Trocar a **variante** (1/2/3 ações) e ver o alcance mudar: toque, 30 pés,
+     e a emanação que seleciona todo mundo de uma vez.
+  4. Se houver um Kineticist: **Bálsamo do Oceano** duas vezes no mesmo alvo
+     dentro de 10 minutos → o segundo uso deve aparecer bloqueado, e o motivo
+     deve nomear quem curou.
+  5. Conferir que **Curar e Ferir não criam imunidade nenhuma** — se criarem, é
+     defeito meu.
 
 - **P11 — Instalar a 0.8.0.** O que mudou de comportamento e precisa de olho:
   1. **Imunidade no resultado:** resolver Tratar Ferimentos e **cancelar** o

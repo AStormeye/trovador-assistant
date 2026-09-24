@@ -2,6 +2,36 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.9.0] — 2026-09-24
+Pesquisa do Kineticist e incorporação de Heal e Harm, a pedido do Will.
+
+### Adicionado
+- **Heal e Harm, com as três formas.** Uma entrada só, com `variants`: 1 ação é
+  toque, 2 ações são 30 pés, 3 ações são uma emanação de 30 pés que pega todo
+  mundo. Duplicar em três entradas deixaria as três livres para divergir.
+- **O painel avisa quando a ação FERIRIA o alvo.** Uma criatura com void healing
+  é curada por Harm e ferida por Heal — e quem decide isso é o sistema
+  (`actor.isAffectedBy`), não uma lista de traits nossa. Isso importa: um
+  **dhampir** é vivo, não tem a trait undead, e mesmo assim é curado por void.
+  Olhar o trait erraria exatamente no caso que aparece em mesa.
+- **Seis impulses do Kineticist**, escolhidas por exercitarem coisas diferentes:
+  Bálsamo do Oceano, Colheita Fresca, Pitada de Ervas, Torrente no Sangue, Pele
+  de Espinhos e Renascer em Pedra Viva — as seis com imunidade ou recarga de
+  verdade, todas globais pela regra de Temporary Immunity.
+- **Área sem teto** (`maxTargets.all`), para a emanação de 30 pés.
+- **`research/07_kineticist_heal_harm.md`** — o levantamento inteiro, incluindo
+  o que ficou de fora e por quê.
+
+### Não adicionado, de propósito
+- **Nenhuma impulse do Kineticist recarrega como o cantrip Escudo.** Hardwood
+  Armor e Metal Carapace deixam usar Shield Block sem ter o feat, mas não têm
+  recarga nenhuma. Nada a acrescentar ao motor de reação.
+- **Heal e Harm não geram imunidade** — confirmado nas duas fontes. O motor não
+  inventa uma.
+- Dezenas de impulses dizem "if you use this impulse again, any previous one
+  ends". Isso é substituição de instância, não cooldown; tratar como cooldown
+  bloquearia um uso que a regra permite.
+
 ## [0.8.0] — 2026-09-24
 Decisão do Will sobre quando a imunidade nasce, mais uma conferência das regras
 no Archives of Nethys que corrigiu dois erros meus.

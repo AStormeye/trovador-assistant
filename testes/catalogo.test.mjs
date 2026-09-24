@@ -102,6 +102,33 @@ for (const a of Object.values(acoes)) {
     String(a.resolution.resultTimeout));
 }
 
+// --- 2d. variantes e natureza da cura ------------------------------------
+
+for (const a of Object.values(acoes)) {
+  for (const v of a.variants ?? []) {
+    conferir(`${a.id} → variante "${v.id}" tem id, label e targeting`,
+      typeof v.id === "string" && typeof v.label === "string" && !!v.targeting);
+  }
+  const ids = (a.variants ?? []).map((v) => v.id);
+  conferir(`${a.id} → ids de variante únicos`, new Set(ids).size === ids.length, ids.join(", "));
+
+  const tipos = [a.targeting?.healingType, ...(a.variants ?? []).map((v) => v.targeting?.healingType)]
+    .filter(Boolean);
+  for (const tipo of tipos) {
+    conferir(`${a.id} → healingType válido`, ["vitality", "void"].includes(tipo), tipo);
+  }
+}
+
+// Heal e Harm são o par que dá sentido ao estado "seria ferido": se os dois
+// declararem a mesma energia, o módulo estaria dizendo que morto-vivo e vivo
+// se curam do mesmo jeito.
+conferir("Heal cura por vitality", acoes["heal"]?.targeting?.healingType === "vitality");
+conferir("Harm cura por void", acoes["harm"]?.targeting?.healingType === "void");
+conferir("Heal e Harm têm as três variantes",
+  (acoes["heal"]?.variants ?? []).length === 3 && (acoes["harm"]?.variants ?? []).length === 3);
+conferir("nem Heal nem Harm inventam cooldown",
+  (acoes["heal"]?.cooldowns ?? []).length === 0 && (acoes["harm"]?.cooldowns ?? []).length === 0);
+
 // --- 3. toda ação tem label, e requisitos bem formados --------------------
 
 for (const a of Object.values(acoes)) {

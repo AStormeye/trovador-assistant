@@ -64,6 +64,26 @@ export const ActionCatalog = {
     return atende(spec?.requirements, { origem, adaptador });
   },
 
+  /**
+   * A ação com uma VARIANTE aplicada.
+   *
+   * Heal e Harm são a mesma magia com três formas: 1 ação é toque, 2 ações são
+   * 30 pés, 3 ações são uma emanação de 30 pés que pega todo mundo. Tratar como
+   * três entradas separadas duplicaria a regra e deixaria as três livres para
+   * divergir. Aqui a entrada é uma só e a variante só sobrescreve o `targeting`.
+   */
+  comVariante(spec, varianteId) {
+    const v = (spec?.variants ?? []).find((x) => x.id === varianteId)
+           ?? (spec?.variants ?? [])[0];
+    if (!v) return spec;
+    return {
+      ...spec,
+      varianteAtiva: v.id,
+      targeting: foundry.utils.mergeObject(
+        spec.targeting ?? {}, v.targeting ?? {}, { inplace: false }),
+    };
+  },
+
   /** As que este personagem pode fazer, já ordenadas como o painel as mostra. */
   paraAtor(origem, adaptador) {
     return this.ativas.map((spec) => ({

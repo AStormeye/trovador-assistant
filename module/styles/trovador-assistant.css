@@ -385,3 +385,37 @@
 }
 
 .trovador-assistant .ta-alternar:hover { color: var(--ta-laranja); }
+
+/* --- 0.9.0: variantes e alvo que seria ferido --------------------------- */
+
+.trovador-assistant .ta-variantes {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0.4rem 0 0.1rem;
+}
+
+.trovador-assistant button.ta-variante {
+  width: auto;
+  flex: 1 1 auto;
+  padding: 0.15rem 0.4rem;
+  font-size: 0.82em;
+  background: none;
+  border: 1px solid var(--ta-roxo-claro);
+  color: var(--ta-apagado);
+  line-height: 1.6;
+}
+
+.trovador-assistant button.ta-variante:hover { color: var(--ta-laranja); border-color: var(--ta-laranja); }
+
+.trovador-assistant button.ta-variante[data-ativa="true"] {
+  background: rgba(123, 79, 150, 0.45);
+  border-color: var(--ta-laranja);
+  color: var(--ta-laranja);
+  font-weight: 600;
+}
+
+.trovador-assistant .ta-candidato[data-status="harmful"] {
+  border-left-color: var(--ta-bloqueado);
+  background: rgba(163, 58, 58, 0.12);
+  opacity: 0.85;
+}

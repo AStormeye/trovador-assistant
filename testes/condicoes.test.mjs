@@ -108,5 +108,13 @@ conferir("Ward Medic · legendary  → 8", maxAlvos(wardMedic, ator, adaptador("
 // --- spec sem escalonamento não quebra ------------------------------------
 conferir("sem maxTargets → 1", maxAlvos({}, ator, adaptador("legendary")), 1);
 
+// --- área sem teto (a emanação de 30 pés do Heal de 3 ações) --------------
+// Infinity é de propósito: "todos na área" não é um número grande, é ausência
+// de limite. Um número grande apareceria na tela como "até 999 alvos".
+conferir("maxTargets.all → sem teto",
+  maxAlvos({ maxTargets: { all: true } }, ator, adaptador("untrained")) === Infinity, true);
+conferir("maxTargets.all ganha do base",
+  maxAlvos({ maxTargets: { all: true, base: 1 } }, ator, adaptador("untrained")) === Infinity, true);
+
 console.log(falhas ? `\n${falhas} FALHA(S)` : "\ntudo certo");
 process.exit(falhas ? 1 : 0);
