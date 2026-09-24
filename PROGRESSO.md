@@ -20,6 +20,57 @@ próximo agente lê.
 
 ## Achados / pendências
 
+- **1.2.0 (2026-09-24) — as sete ações ofensivas.** Bon Mot, Desmoralizar,
+  Agarrar, Empurrar, Reposicionar, Derrubar, Desarmar. Duas coisas estruturais
+  entraram com elas, e as duas valem para tudo que vier depois:
+
+  * **o eixo inimigo** (`targeting.enemyOnly`) — o módulo inteiro só enxergava
+    aliados até aqui;
+  * **o bloco `outcomes`**, que diz o que cada grau de sucesso faz **e em
+    quem**. Isto não é detalhe de implementação: **três das sete punem QUEM
+    AGIU na falha crítica.** Um motor que mandasse "resultado → aplica no alvo"
+    acertaria quatro e erraria três, sem nunca dar erro no console.
+
+- **O "Pull" do pedido do Will era Reposicionar** — não existe Pull em
+  Pathfinder 2e. Confirmado por ele. O Agarrar entrou depois, no meio da
+  implementação.
+
+- **A imunidade do Desmoralizar é POR ORIGEM.** O texto tem o possessivo
+  (*"immune to **your** attempts"*), que é a exceção prevista pela regra de
+  Temporary Immunity. Se eu tivesse travado pelo alvo, seria o quarto erro de
+  regra deste projeto. O sistema PF2e não rastreia isso de forma nenhuma —
+  conferido no código 8.5.1, é lacuna real e não duplicação.
+
+- **O Agarrar é a única manobra que não é "aplica e esquece", e o sistema não
+  ajuda em nada.** Dura até o fim do seu próximo turno e cai se você se mover;
+  o PF2e do Foundry não implementa nenhuma das duas, não rastreia quem agarrou
+  quem (a condição não tem campo para um segundo ator) e o Escape dele não
+  remove condição nenhuma. Aplicar `agarrado` e ir embora deixaria a mesa com
+  criaturas presas para sempre — pior que não automatizar. Daí
+  `adapters/pf2e/grapple.js`. **Pendência conhecida: o Escape.** É ação do
+  ALVO, e o catálogo é de ações que o personagem faz em si ou nos outros;
+  quando entrar, chama `soltar()`.
+
+- **Armadilha que vale lembrar em qualquer condição nova: a condição em
+  dobro.** Derrubado, Agarrado e Preso já concedem Desprevenido sozinhos (e os
+  dois últimos, Imobilizado), `inMemoryOnly`, pelo próprio sistema. Aplicar
+  junto conta o −2 de CA duas vezes e ninguém percebe olhando a ficha. Preso
+  também já suprime Agarrado por `overrides`.
+
+- **Novo teste: `node testes/manobras.test.mjs`.** ~90 asserções sobre o
+  catálogo ofensivo. Ele existe porque **as três correções de regra deste
+  projeto foram todas erros de DADO, não de código** — o módulo rodava liso e
+  aplicava a regra errada. Confere contra qual defesa cada manobra rola, em
+  quem cai cada falha crítica, que nenhuma aplica condição em dobro, e que toda
+  chave de texto existe nos dois idiomas.
+
+- **Pesquisa completa em `research/08_acoes_ofensivas.md`**, com os UUIDs
+  conferidos. Nota de caminho para quem for conferir de novo: no repositório do
+  PF2e o branch `master` está **abandonado** desde 2025-05-31 e os pacotes
+  mudaram de lugar — é `v14-dev` e `packs/pf2e/actions/`, não
+  `packs/actionspf2e/`.
+
+
 - **1.1.0 (2026-09-24) — a rodada da cura, e o botão do Mestre enfim.**
   Seis itens do Will, todos atendidos. Os três que valem registro:
 

@@ -2,6 +2,88 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.2.0] — 2026-09-24
+As sete ações ofensivas. O Will: *"Seria interessante incorporar, nesse estágio,
+as ações ofensivas certo? Bon Mott, Desmoralizar, Shove, Pull, Disarm... Por que
+eles também possuem um range, também requerem uma rolagem, alguns tem
+imunidades, e seria interessante já aplicar os efeitos, e com o alvo designado
+eles já tem uma rolagem definida de CD (a CD não deve ser exibida para os
+jogadores por Default)."* Depois, o Agarrar; e o "Pull" era o **Reposicionar**,
+que é a manobra do Remaster para arrastar a criatura — Pull não existe em
+Pathfinder 2e.
+
+Entraram: **Bon Mot, Desmoralizar, Agarrar, Empurrar, Reposicionar, Derrubar e
+Desarmar.** Regras conferidas no Archives of Nethys e no código do sistema
+8.5.1, com o registro em `research/08_acoes_ofensivas.md`.
+
+### Adicionado
+- **O eixo inimigo.** Até aqui o módulo inteiro só enxergava aliados, porque
+  todo o catálogo era de apoio. `targeting.enemyOnly` vira o eixo. O NEUTRO
+  entra de propósito: dá para empurrar um transeunte, e é justamente o caso em
+  que o Mestre mais precisa da lista.
+- **O grau de sucesso decide o que acontece — e em quem.** Novo bloco
+  `outcomes` no catálogo, por grau, com destino explícito. Isto não é detalhe:
+  **três das sete punem QUEM AGIU na falha crítica.** Errar feio um Empurrão
+  derruba você, não o inimigo. Um motor que mandasse "resultado → aplica no
+  alvo" acertaria quatro e erraria três, sem nunca dar erro no console.
+- **A CD por alvo, oculta para o jogador.** Calculada para todos — quem age
+  precisa saber que o alvo é válido — e visível só para o Mestre. O jogador lê
+  `CD ?`, que diz a verdade: existe uma CD, e ela não é assunto dele. Lida uma
+  vez por alvo, porque `dc.value` é getter computado e refaz a soma a cada
+  leitura.
+- **Imunidade do Desmoralizar, 10 minutos, POR ORIGEM.** O texto diz *"immune
+  to **your** attempts to Demoralize it"*, e o possessivo é a exceção prevista
+  pela regra de Temporary Immunity — outro personagem ainda pode desmoralizar o
+  mesmo alvo. Mesma forma da Medicina de Batalha, então ela é agrupada: vários
+  intimidadores viram um ícone só. E nasce em **qualquer** resultado, inclusive
+  na falha. O sistema PF2e não rastreia nada disso — conferido no código, é
+  lacuna real e não duplicação.
+- **Manutenção do agarre.** O Agarrar é a única das sete que não é "aplica e
+  esquece": dura até o fim do seu próximo turno e cai se você se mover, e o
+  Pathfinder 2e do Foundry **não implementa nenhuma das duas coisas** (nem
+  rastreia quem agarrou quem — não há campo para isso na condição). Aplicar
+  `agarrado` e ir embora deixaria a mesa com criaturas presas para sempre, que
+  é pior que não automatizar. Então o módulo marca quem agarrou, solta ao fim
+  do turno seguinte, solta quando o agarrador anda, e solta quando um novo
+  Agarrar do mesmo agarrador falha — porque a falha do Agarrar é a única falha
+  destrutiva das sete.
+
+### O que o módulo NÃO automatiza, de propósito
+- **Movimento forçado** (Empurrar, Reposicionar). A regra do Reposicionar exige
+  que o alvo fique dentro do seu alcance *durante todo o caminho* e não
+  atravesse obstáculos. Arrastar o token em linha reta ignoraria as duas coisas.
+- **Resultado permissivo.** A falha crítica do Reposicionar diz que o alvo
+  *pode* mover você; a do Agarrar dá ao alvo a *escolha* entre agarrar ou
+  derrubar. "Pode" e "ou" são decisões de jogador.
+- **Dano** (o 1d6 do Derrubar crítico) e **qual item cai** no Desarmar crítico.
+
+  Nesses casos chega uma nota no chat com o que a regra manda. Um aviso que diz
+  a coisa certa vale mais que uma automação que faz a coisa errada.
+
+### Armadilhas que o código evita, e que valem registro
+- **Condição em dobro.** Derrubado, Agarrado e Preso já concedem Desprevenido
+  sozinhos (e os dois últimos, Imobilizado), em memória, pelo próprio sistema.
+  Aplicar Desprevenido junto contaria o −2 de CA duas vezes, e ninguém percebe
+  olhando a ficha. Preso também já suprime Agarrado por `overrides`, então o
+  crítico do Agarrar aplica **só** Preso.
+- **Um alvo, não uma lista.** A opção do sistema chama-se `target`, no
+  singular; sem ela ele lê os alvos marcados e **descarta todos menos o
+  primeiro**, em silêncio. E passar o ator cru em vez do token zera o cálculo
+  de distância.
+- **O Bon Mot não está registrado** em `game.pf2e.actions` no 8.5 — só existe a
+  função legada, que devolve `undefined` tenha funcionado ou não. A via dele
+  conta o card no chat em vez de acreditar no retorno.
+- **Uma CD com slug errado não dá erro** no PF2e: cai no padrão da ação, em
+  silêncio. `testes/manobras.test.mjs` valida os sete.
+
+### Novo teste
+`node testes/manobras.test.mjs` — 90 asserções sobre o catálogo ofensivo. Ele
+existe porque as três correções de regra que este projeto já sofreu foram todas
+**erros de dado**, não de código: o módulo rodava liso e aplicava a regra
+errada. Ele confere contra qual defesa cada manobra rola, em quem cai cada
+falha crítica, que nenhuma aplica condição em dobro, e que toda chave de texto
+existe nos dois idiomas.
+
 ## [1.1.0] — 2026-09-24
 A rodada da cura. O Will tinha dito, na 0.9.0, que a cura não ser aplicada
 sozinha *"está ok se a ideia era essa pra ter algum controle"*; na 1.0.0 ele

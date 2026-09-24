@@ -257,18 +257,69 @@ export async function aplicarCooldown(portador, definicao, { origem, alvo, item,
  */
 export async function aplicarEfeitoDaAcao(spec, alvos, { origem, item = null } = {}) {
   if (!spec?.effectUuid) return { aplicados: 0, pulados: 0, total: 0 };
-  const doc = await fromUuid(spec.effectUuid);
+  return aplicarUuid(spec.effectUuid, alvos, { origem, item, etiqueta: spec.id });
+}
+
+/**
+ * Aplica UM documento do compêndio (efeito ou condição) numa lista de atores.
+ *
+ * Generalizado na 1.2.0 a partir de `aplicarEfeitoDaAcao`. As manobras de
+ * combate precisam de três coisas que a versão anterior não fazia:
+ *
+ *   - **condição com VALOR** (`assustado 2` × `assustado 1`). No Pathfinder,
+ *     `frightened` é uma condição com valor, e o mesmo documento serve para os
+ *     dois graus — muda só `system.value.value`.
+ *   - **pré-escolha de `ChoiceSet`**. O `Effect: Bon Mot` é UM item para os três
+ *     resultados: um `ChoiceSet` decide −3 ou −2 a partir do grau de sucesso.
+ *     Criado fora do contexto da rolagem, o predicado não resolve e o jogador
+ *     leva um pop-up perguntando o que ele acabou de rolar. Escrever a escolha
+ *     em `flags.pf2e.rulesSelections` antes de criar mata o pop-up.
+ *   - **aplicar em quem AGIU**. Três das seis manobras punem o próprio autor na
+ *     falha crítica. Quem chama decide o destino; esta função só escreve.
+ *
+ * `repetir: true` existe para a condição com valor: aplicar `assustado` em quem
+ * já está assustado não é duplicata, é atualização. Para efeito comum o padrão
+ * continua sendo pular, que foi o que evitou o Escudo em dobro.
+ */
+export async function aplicarUuid(uuid, alvos, {
+  origem, item = null, valor = null, selecoes = null, repetir = false, etiqueta = "?",
+  marcas = null,
+} = {}) {
+  if (!uuid) return { aplicados: 0, pulados: 0, total: 0 };
+  const doc = await fromUuid(uuid);
   if (!doc) {
-    log.warn(`efeito ${spec.effectUuid} de ${spec.id} não encontrado no compêndio`);
+    log.warn(`${etiqueta}: documento ${uuid} não encontrado no compêndio`);
     return { aplicados: 0, pulados: 0, total: alvos.length };
   }
 
   let aplicados = 0, pulados = 0;
+  const criados = [];
   for (const ator of alvos) {
     if (!ator) continue;
-    const jaTem = (ator.itemTypes?.effect ?? []).some(
-      (e) => e.sourceId === spec.effectUuid && !e.isExpired);
-    if (jaTem) { pulados++; continue; }
+
+    const existente = (ator.itemTypes?.effect ?? []).concat(ator.itemTypes?.condition ?? [])
+      .find((e) => e.sourceId === uuid && !e.isExpired);
+
+    // Condição com valor já presente: o Pathfinder manda ficar com o MAIOR
+    // ("if you would gain a condition you already have, use the higher value").
+    if (existente && valor != null) {
+      const atual = existente.system?.value?.value ?? 0;
+      if (atual >= valor) {
+        pulados++;
+        log.debug(`${etiqueta}: ${ator.name} já está em ${atual}, que é ≥ ${valor} — mantido`);
+        continue;
+      }
+      try {
+        await existente.update({ "system.value.value": valor });
+        aplicados++;
+        log.info(`${etiqueta}: ${ator.name} subiu de ${atual} para ${valor}`);
+      } catch (err) {
+        log.error(`${etiqueta}: atualizar valor em ${ator.name}:`, err?.message ?? err);
+      }
+      continue;
+    }
+
+    if (existente && !repetir) { pulados++; continue; }
 
     const fonte = doc.toObject();
     fonte._id = null;
@@ -283,17 +334,40 @@ export async function aplicarEfeitoDaAcao(spec, alvos, { origem, item = null } =
       target: { actor: ator.uuid, token: ator.getActiveTokens?.(true, true)?.[0]?.uuid ?? null },
       roll: null,
     };
-    fonte.system.start = { value: game.time.worldTime, initiative: game.combat?.combatant?.initiative ?? null };
+    if (fonte.system.start !== undefined || fonte.type === "effect") {
+      fonte.system.start = {
+        value: game.time.worldTime,
+        initiative: game.combat?.combatant?.initiative ?? null,
+      };
+    }
+    if (valor != null) foundry.utils.setProperty(fonte, "system.value.value", valor);
+    // `marcas` grava flags NOSSAS no documento criado. É como o agarre lembra
+    // quem agarrou: a condição `grabbed` do Pathfinder não tem campo para isso
+    // (o `references.parent` dela guarda só um id de item do MESMO ator), então
+    // sem esta marca não há como saber de quem é o agarre — e sem isso a regra
+    // "se você já tinha o alvo agarrado, ele se solta" é inimplementável.
+    if (marcas) foundry.utils.setProperty(fonte, `flags.${FLAG_SCOPE}`, marcas);
+    if (selecoes) {
+      for (const [chave, escolha] of Object.entries(selecoes)) {
+        foundry.utils.setProperty(fonte, `flags.pf2e.rulesSelections.${chave}`, escolha);
+      }
+    }
 
     try {
       const [criado] = await ator.createEmbeddedDocuments("Item", [fonte]);
-      if (criado) { aplicados++; log.info(`efeito de ${spec.id} aplicado em ${ator.name}`); }
-      else log.info(`efeito de ${spec.id} RECUSADO em ${ator.name} (bloqueio ou imunidade)`);
+      if (criado) {
+        aplicados++;
+        criados.push({ atorUuid: ator.uuid, itemId: criado.id, nome: criado.name });
+        log.info(`${etiqueta}: "${criado.name}" aplicado em ${ator.name}` +
+                 (valor != null ? ` (valor ${valor})` : ""));
+      } else {
+        log.info(`${etiqueta}: "${doc.name}" RECUSADO em ${ator.name} (bloqueio ou imunidade)`);
+      }
     } catch (err) {
-      log.error(`aplicar efeito de ${spec.id} em ${ator.name}:`, err?.message ?? err);
+      log.error(`${etiqueta}: aplicar "${doc.name}" em ${ator.name}:`, err?.message ?? err);
     }
   }
-  return { aplicados, pulados, total: alvos.length };
+  return { aplicados, pulados, total: alvos.length, criados };
 }
 
 /** Grava a lista de entradas, o nome e a duração do efeito agrupado. */

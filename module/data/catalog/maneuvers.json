@@ -1,0 +1,261 @@
+{
+  "_leia-me": "As sete ações OFENSIVAS (1.2.0). Duas coisas aqui não existem no resto do catálogo. Primeira: `targeting.enemyOnly` — todo o módulo até agora só olhava para aliados, e estas viram o eixo. Segunda: `outcomes`, o bloco que diz o que cada GRAU DE SUCESSO faz e EM QUEM. Repare que três delas punem QUEM AGIU na falha crítica (`to: \"origin\"`); um motor que mandasse tudo para o alvo erraria essas três. Regras conferidas no AON e no código do sistema 8.5.1 — ver research/08_acoes_ofensivas.md.",
+
+  "_graus": "Nenhuma das sete tem entrada de FALHA impressa, exceto o Agarrar. Quando um grau não aparece no bloco `outcomes`, é porque a regra não manda nada acontecer — ausência deliberada, não esquecimento. No Desmoralizar a imunidade nasce mesmo na falha ('Regardless of your result'), e por isso ela mora em `cooldowns`, que não olha o grau.",
+
+  "_notas": "`note` existe para o que NÃO dá para automatizar com honestidade: movimento forçado (o Reposicionar exige que o alvo fique no seu alcance o caminho inteiro e não atravesse obstáculos), resultado permissivo ('o alvo PODE', 'o alvo escolhe'), dano que precisa de rolagem e IWR, e qual item cai no Desarmar. Nesses casos o módulo escreve no chat o que a regra manda, e a pessoa faz.",
+
+  "demoralize": {
+    "label": "TROVADOR-ASSISTANT.Action.Demoralize",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["demoralize"], "itemTypes": ["action", "feat"] },
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": {
+      "rangeType": "ranged",
+      "rangeFeet": 30,
+      "allyOnly": false,
+      "enemyOnly": true,
+      "allowSelf": false,
+      "maxTargets": { "base": 1 }
+    },
+    "resolution": {
+      "via": ["system-action", "item"],
+      "action": "demoralize",
+      "dc": "will",
+      "cooldownOn": "result",
+      "resultTimeout": 120
+    },
+    "cooldowns": ["demoralize-immunity"],
+    "outcomes": {
+      "criticalSuccess": {
+        "apply": [{ "uuid": "Compendium.pf2e.conditionitems.Item.TBSHQspnbcqxsmjL", "to": "target", "value": 2 }]
+      },
+      "success": {
+        "apply": [{ "uuid": "Compendium.pf2e.conditionitems.Item.TBSHQspnbcqxsmjL", "to": "target", "value": 1 }]
+      }
+    },
+    "regra": "Intimidação contra a CD de Vontade, 30 pés, 'a creature you're aware of'. IMUNIDADE DE 10 MINUTOS, POR ORIGEM: o texto diz 'temporarily immune to YOUR attempts to Demoralize it', e o possessivo é a exceção prevista pela regra de Temporary Immunity (Player Core pg. 408) — outro personagem ainda pode desmoralizar o mesmo alvo. Mesma forma da Medicina de Batalha. E ela nasce em QUALQUER resultado ('Regardless of your result'), inclusive na falha. O sistema PF2e não rastreia nada disso: não há efeito, nem flag, nem regra — é lacuna real, não duplicação. Só dois graus impressos; falhar não faz nada além da imunidade. −4 de circunstância se o alvo não entende a língua, e quem marca isso é a pessoa."
+  },
+
+  "bon-mot": {
+    "label": "TROVADOR-ASSISTANT.Action.BonMot",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["bon-mot"], "itemTypes": ["feat", "action"] },
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": {
+      "rangeType": "ranged",
+      "rangeFeet": 30,
+      "allyOnly": false,
+      "enemyOnly": true,
+      "allowSelf": false,
+      "maxTargets": { "base": 1 }
+    },
+    "resolution": {
+      "via": ["system-action", "item"],
+      "action": "bon-mot",
+      "dc": "will",
+      "resultTimeout": 120
+    },
+    "cooldowns": [],
+    "requirements": [
+      { "when": "feat:bon-mot", "label": "TROVADOR-ASSISTANT.Req.FeatBonMot" }
+    ],
+    "outcomes": {
+      "criticalSuccess": {
+        "apply": [{
+          "uuid": "Compendium.pf2e.feat-effects.Item.GoSls6SKCFmSoDxT",
+          "to": "target",
+          "selections": { "penalty": -3 }
+        }]
+      },
+      "success": {
+        "apply": [{
+          "uuid": "Compendium.pf2e.feat-effects.Item.GoSls6SKCFmSoDxT",
+          "to": "target",
+          "selections": { "penalty": -2 }
+        }]
+      },
+      "criticalFailure": {
+        "apply": [{
+          "uuid": "Compendium.pf2e.feat-effects.Item.GoSls6SKCFmSoDxT",
+          "to": "origin",
+          "selections": { "penalty": -2 }
+        }],
+        "note": "TROVADOR-ASSISTANT.Outcome.BonMotCritFail"
+      }
+    },
+    "regra": "Feat de perícia nível 1, Diplomacia contra a CD de Vontade, 30 pés. SEM imunidade e SEM recarga — nenhuma cláusula, nem possessiva nem global. Na FALHA CRÍTICA a penalidade cai em QUEM FALOU, não no alvo. Os três graus usam O MESMO efeito do compêndio, que traz um ChoiceSet decidindo −3 ou −2 pelo grau; criado fora do contexto da rolagem, esse ChoiceSet abriria um pop-up perguntando ao jogador o que ele acabou de rolar — por isso `selections` pré-escreve a escolha. RESOLUÇÃO: o Bon Mot é a única das sete que o PF2e 8.5 NÃO registra em game.pf2e.actions; só existe a função legada, que devolve void tenha funcionado ou não. Por isso a via passa pelo `comCard`, que conta o card no chat em vez de acreditar no retorno."
+  },
+
+  "grapple": {
+    "label": "TROVADOR-ASSISTANT.Action.Grapple",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["grapple"], "itemTypes": ["action"] },
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": false,
+      "enemyOnly": true,
+      "allowSelf": false,
+      "maxTargets": { "base": 1 }
+    },
+    "resolution": {
+      "via": ["system-action", "item"],
+      "action": "grapple",
+      "dc": "fortitude",
+      "resultTimeout": 120
+    },
+    "cooldowns": [],
+    "outcomes": {
+      "criticalSuccess": {
+        "apply": [{
+          "uuid": "Compendium.pf2e.conditionitems.Item.VcDeM8A5oI6VqhbM",
+          "to": "target",
+          "grapple": true
+        }],
+        "note": "TROVADOR-ASSISTANT.Outcome.GrappleHold"
+      },
+      "success": {
+        "apply": [{
+          "uuid": "Compendium.pf2e.conditionitems.Item.kWc1fhmv9LBiTuei",
+          "to": "target",
+          "grapple": true
+        }],
+        "note": "TROVADOR-ASSISTANT.Outcome.GrappleHold"
+      },
+      "failure": {
+        "release": true,
+        "note": "TROVADOR-ASSISTANT.Outcome.GrappleFail"
+      },
+      "criticalFailure": {
+        "release": true,
+        "note": "TROVADOR-ASSISTANT.Outcome.GrappleCritFail"
+      }
+    },
+    "regra": "Atletismo contra a CD de Fortitude. A ÚNICA das sete com entrada de FALHA impressa, e a única cuja falha é DESTRUTIVA: 'If you already had the target grabbed or restrained using a Grapple, those conditions on the target end.' Repare no 'using a Grapple' — um agarre vindo de outra fonte NÃO cai, e é por isso que o módulo marca a condição com quem agarrou. Crítico aplica PRESO, que já suprime AGARRADO pelo próprio sistema (`overrides`), então não se aplica os dois. AGARRADO e PRESO já concedem DESPREVENIDO e IMOBILIZADO sozinhos, em memória — aplicar qualquer um dos dois à mão contaria o −2 de CA duas vezes. Nenhuma das duas tem valor numérico. Enxames são IMUNES a agarrado, derrubado e preso, e o próprio sistema recusa. A falha crítica solta o alvo E dá a ELE a escolha entre agarrar ou derrubar quem tentou — escolha de jogador, vai como aviso. DURAÇÃO: 'until the end of your next turn unless you move or your target Escapes', e o sistema não implementa nenhuma das três terminações. Ver adapters/pf2e/grapple.js."
+  },
+
+  "shove": {
+    "label": "TROVADOR-ASSISTANT.Action.Shove",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["shove"], "itemTypes": ["action"] },
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": false,
+      "enemyOnly": true,
+      "allowSelf": false,
+      "maxTargets": { "base": 1 }
+    },
+    "resolution": {
+      "via": ["system-action", "item"],
+      "action": "shove",
+      "dc": "fortitude",
+      "resultTimeout": 120
+    },
+    "cooldowns": [],
+    "outcomes": {
+      "criticalSuccess": { "note": "TROVADOR-ASSISTANT.Outcome.ShoveCrit" },
+      "success": { "note": "TROVADOR-ASSISTANT.Outcome.Shove" },
+      "criticalFailure": {
+        "apply": [{ "uuid": "Compendium.pf2e.conditionitems.Item.j91X7x0XSomq8d60", "to": "origin" }]
+      }
+    },
+    "regra": "Atletismo contra a CD de Fortitude. Sem imunidade. O texto do Remaster NÃO traz cláusula de alcance — alcance corpo a corpo é convenção de mesa, e o sistema não aplica; aqui está como `touch`, que no módulo significa o alcance desarmado de quem age (5 pés para a maioria, mais para criatura grande). O empurrão é MOVIMENTO FORÇADO e vai como aviso: arrastar o token por linha reta ignoraria obstáculos. Na FALHA CRÍTICA quem cai é QUEM EMPURROU. Requisito de mão livre e de tamanho (o alvo não pode ser mais de uma categoria maior) fica com a pessoa."
+  },
+
+  "reposition": {
+    "label": "TROVADOR-ASSISTANT.Action.Reposition",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["reposition"], "itemTypes": ["action"] },
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": false,
+      "enemyOnly": true,
+      "allowSelf": false,
+      "maxTargets": { "base": 1 }
+    },
+    "resolution": {
+      "via": ["system-action", "item"],
+      "action": "reposition",
+      "dc": "fortitude",
+      "resultTimeout": 120
+    },
+    "cooldowns": [],
+    "outcomes": {
+      "criticalSuccess": { "note": "TROVADOR-ASSISTANT.Outcome.RepositionCrit" },
+      "success": { "note": "TROVADOR-ASSISTANT.Outcome.Reposition" },
+      "criticalFailure": { "note": "TROVADOR-ASSISTANT.Outcome.RepositionCritFail" }
+    },
+    "regra": "É esta a ação que o Will chamou de 'Pull' — não existe Pull em Pathfinder 2e, e Reposicionar é a manobra de arrastar a criatura. Atletismo contra a CD de Fortitude. Sem imunidade. NÃO APLICA NADA em grau nenhum: é movimento forçado puro, e a única das sete cujo item de compêndio tem `rules: []`. A cláusula de alcance dela governa o MOVIMENTO, não o direito de agir: 'It must remain within your reach during this movement, and you can't move it into or through obstacles' — durante o caminho inteiro, não só no destino. Automatizar isso exigiria pathfinding com obstáculos; vai como aviso. A falha crítica é PERMISSIVA ('The target CAN move you'), ou seja, escolha do outro jogador. Requisito: mão livre OU já estar agarrando o alvo."
+  },
+
+  "trip": {
+    "label": "TROVADOR-ASSISTANT.Action.Trip",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["trip"], "itemTypes": ["action"] },
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": false,
+      "enemyOnly": true,
+      "allowSelf": false,
+      "maxTargets": { "base": 1 }
+    },
+    "resolution": {
+      "via": ["system-action", "item"],
+      "action": "trip",
+      "dc": "reflex",
+      "resultTimeout": 120
+    },
+    "cooldowns": [],
+    "outcomes": {
+      "criticalSuccess": {
+        "apply": [{ "uuid": "Compendium.pf2e.conditionitems.Item.j91X7x0XSomq8d60", "to": "target" }],
+        "note": "TROVADOR-ASSISTANT.Outcome.TripCrit"
+      },
+      "success": {
+        "apply": [{ "uuid": "Compendium.pf2e.conditionitems.Item.j91X7x0XSomq8d60", "to": "target" }]
+      },
+      "criticalFailure": {
+        "apply": [{ "uuid": "Compendium.pf2e.conditionitems.Item.j91X7x0XSomq8d60", "to": "origin" }]
+      }
+    },
+    "regra": "Atletismo contra a CD de REFLEXOS (não Fortitude — Derrubar e Desarmar vão contra Reflexos, Empurrar, Reposicionar e Agarrar contra Fortitude). Sem imunidade. DERRUBADO já carrega DESPREVENIDO no próprio texto da condição: aplicar desprevenido à parte contaria o −2 de CA duas vezes. O 1d6 contundente do crítico NÃO é aplicado pelo módulo — é dano, passa por rolagem e por IWR, e inventar o número seria o erro que a regra R5 existe para impedir; vai como aviso. Na FALHA CRÍTICA quem cai é QUEM TENTOU. Arma com o trait ranged-trip permite derrubar à distância, com −2 — o sistema já modela isso sozinho."
+  },
+
+  "disarm": {
+    "label": "TROVADOR-ASSISTANT.Action.Disarm",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["disarm"], "itemTypes": ["action"] },
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": false,
+      "enemyOnly": true,
+      "allowSelf": false,
+      "maxTargets": { "base": 1 }
+    },
+    "resolution": {
+      "via": ["system-action", "item"],
+      "action": "disarm",
+      "dc": "reflex",
+      "resultTimeout": 120
+    },
+    "cooldowns": [],
+    "requirements": [
+      { "when": "proficiency:athletics:trained", "label": "TROVADOR-ASSISTANT.Req.AthleticsTrained" }
+    ],
+    "outcomes": {
+      "criticalSuccess": { "note": "TROVADOR-ASSISTANT.Outcome.DisarmCrit" },
+      "success": {
+        "apply": [{ "uuid": "Compendium.pf2e.other-effects.Item.PuDS0DEq0CnaSIFV", "to": "target" }]
+      },
+      "criticalFailure": {
+        "apply": [{ "uuid": "Compendium.pf2e.conditionitems.Item.AJh5ex99aV6VTggg", "to": "origin" }]
+      }
+    },
+    "regra": "A ÚNICA das sete que exige TREINAMENTO (em Atletismo). Contra a CD de Reflexos. Sem imunidade — pelo contrário: repetir fica MAIS FÁCIL, +2 de circunstância. O efeito de sucesso vai no alvo e traz um EphemeralEffect que devolve o +2 a quem desarmou; esse bônus só aparece numa rolagem que carregue a roll option `action:disarm`, e a via do sistema já a carrega. O efeito abre um ChoiceSet perguntando QUAL arma foi enfraquecida — e este pop-up fica, de propósito: só quem está na mesa sabe qual item o inimigo segura. No crítico o item cai no espaço do alvo; qual item é decisão de mesa, então vai como aviso. Na FALHA CRÍTICA quem fica desprevenido é QUEM TENTOU."
+  }
+}

@@ -14,9 +14,10 @@
  * `TrovadorAssistant.probe()` imprime, por ação, quais vias respondem aqui.
  */
 
-import { log } from "../../core/constants.js";
+import { log, setting, SETTINGS } from "../../core/constants.js";
 import { aplicarEfeitoDaAcao } from "./effects.js";
 import { aguardarCura } from "./healing.js";
+import { aplicarPorGrau } from "./outcomes.js";
 
 /**
  * A ação registrada no sistema, aceitando as duas formas que o PF2e já usou:
@@ -69,10 +70,25 @@ async function comCard(fn) {
 
 const VIAS = {
   /** Ação registrada no sistema — o caminho preferido quando existe. */
-  "system-action": async (ator, spec, res) => {
+  "system-action": async (ator, spec, res, alvos) => {
     const acao = acaoDoSistema(res.action ?? spec.match?.slugs?.[0]);
     if (!acao) return undefined;
-    const opcoes = { actors: [ator], ...(res.options ?? {}) };
+
+    // As manobras aceitam UM alvo, e a opção chama-se `target`, no singular.
+    // Sem ela o sistema lê `game.user.targets` e **descarta todos menos o
+    // primeiro**, em silêncio. E passar o ator cru em vez do token zera o
+    // cálculo de distância, então vai o token.
+    const alvo = alvos?.[0]?.token ?? canvas?.tokens?.get(alvos?.[0]?.tokenId) ?? null;
+    const opcoes = {
+      actors: [ator],
+      ...(alvo ? { target: alvo } : {}),
+      ...(res.options ?? {}),
+    };
+
+    // A forma LEGADA (`_fn`) devolve `undefined` tenha ela funcionado ou não —
+    // é o caso do Bon Mot, que o sistema 8.5 ainda não converteu. Contar o card
+    // é o único sinal honesto; sem isso, "resolvido" seria chute.
+    if (acao._fn) return comCard(() => acao.use(opcoes));
     return (await acao.use(opcoes)) ?? true;
   },
 
@@ -237,7 +253,11 @@ export async function resolverAcao(ator, spec, alvos = []) {
 
   // O ouvinte entra DEPOIS do `announce` (senão o card do anúncio passaria por
   // resultado) e ANTES da via (senão a rolagem poderia acontecer antes dele).
-  const aguardando = res.cooldownOn === "result"
+  // Duas razões para esperar o card: a imunidade que só nasce com o resultado
+  // (Tratar Ferimentos) e, desde a 1.2.0, o GRAU DE SUCESSO das manobras — que
+  // é o que decide se cai `assustado 2`, `assustado 1` ou nada.
+  const porGrau = !!spec.outcomes && setting(SETTINGS.AUTO_APPLY_OUTCOMES, true);
+  const aguardando = (res.cooldownOn === "result" || porGrau)
     ? escutarResultado(ator, spec, { timeoutMs: (res.resultTimeout ?? 120) * 1000 })
     : null;
 
@@ -255,6 +275,17 @@ export async function resolverAcao(ator, spec, alvos = []) {
       if (resultado !== undefined) {
         log.info(`${spec.id} resolvido pela via "${via}"`);
         const efeitos = await aplicarEfeitos(ator, spec, alvos, res);
+
+        // O painel também espera por `aguardando` (para a imunidade). Esperar a
+        // MESMA promessa em dois lugares é de graça, e deixa a aplicação por
+        // grau acontecer assim que o card chega, sem depender de o jogador
+        // manter o painel aberto.
+        if (aguardando && porGrau) {
+          aguardando.then((msg) => {
+            if (msg) return aplicarPorGrau(ator, spec, alvos, msg);
+          }).catch((err) => log.error(`grau de ${spec.id}:`, err?.message ?? err));
+        }
+
         return { via, resultado, aguardando, efeitos };
       }
     } catch (err) {

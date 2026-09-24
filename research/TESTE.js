@@ -460,6 +460,80 @@
     return true;
   };
 
+  /**
+   * FASE 1.2.0 — as sete manobras ofensivas.
+   *
+   * Confere, sem rolar nada, as três coisas que só o DADO decide e que quebram
+   * em silêncio: contra qual defesa cada uma rola, em quem cai a falha crítica,
+   * e se o alvo inimigo aparece mesmo na lista.
+   */
+  T.manobras = () => {
+    titulo("13. as sete manobras ofensivas");
+    const eu = ator();
+    if (!eu) return ok("selecione um token", false);
+
+    const IDS = ["demoralize", "bon-mot", "grapple", "shove", "reposition", "trip", "disarm"];
+    const faltando = IDS.filter((id) => !api().catalog.obter(id));
+    ok("as sete entraram no catálogo", faltando.length === 0, faltando.join(", "));
+    if (faltando.length) return false;
+
+    const ad = api().adapter;
+    const linhas = IDS.map((id) => {
+      const spec = api().catalog.obter(id);
+      let alvos = null;
+      try { alvos = api().targets.resolve(canvas.tokens.controlled[0], spec.targeting, { spec }); }
+      catch { /* sem token, sem alvos */ }
+      const primeiro = alvos?.candidatos?.[0] ?? null;
+      const { ok: podeUsar, faltando: falta } = api().catalog.disponivel(spec, { origem: eu, adaptador: ad });
+      return {
+        ação: game.i18n.localize(spec.label),
+        CD: spec.resolution?.dc,
+        "alcance": alvos?.alcance ?? "?",
+        "inimigos na lista": alvos?.candidatos?.length ?? 0,
+        "CD do 1º alvo": primeiro ? (ad.targetDC?.(primeiro.actor, spec.resolution?.dc) ?? "—") : "—",
+        "você pode": podeUsar ? "sim" : `não (${(falta ?? []).map((r) => game.i18n.localize(r.label)).join(", ")})`,
+        "falha crítica cai em": Object.keys(spec.outcomes?.criticalFailure?.apply?.length
+          ? { [spec.outcomes.criticalFailure.apply[0].to]: 1 } : { "—": 1 })[0],
+      };
+    });
+    console.table(linhas);
+
+    // A conferência que importa: quem rola contra o quê. Trocar Fortitude por
+    // Reflexos não dá erro nenhum, só rola contra a defesa errada a partida
+    // inteira.
+    const ESPERADO = { demoralize: "will", "bon-mot": "will", grapple: "fortitude",
+                       shove: "fortitude", reposition: "fortitude", trip: "reflex", disarm: "reflex" };
+    const erradas = IDS.filter((id) => api().catalog.obter(id).resolution?.dc !== ESPERADO[id]);
+    ok("cada manobra rola contra a defesa certa", erradas.length === 0, erradas.join(", "));
+
+    const semInimigo = linhas.filter((l) => l["inimigos na lista"] === 0).length;
+    if (semInimigo === IDS.length) {
+      nota("nenhum inimigo na cena (ou nenhum token com alliance oposta) — " +
+           "ponha um inimigo perto e rode de novo, senão o eixo inimigo não é testado.");
+    }
+
+    // O agarre precisa de manutenção; se ela estiver desligada, as condições
+    // ficam penduradas para sempre.
+    const upkeep = game.settings.get("trovador-assistant", "autoGrappleUpkeep");
+    ok("manutenção do agarre LIGADA", upkeep === true,
+      upkeep ? null : "desligada: o agarre não vai cair sozinho");
+    return true;
+  };
+
+  /** Quantos agarres estão vivos agora, e de quem. */
+  T.agarres = () => {
+    const achados = [];
+    for (const tk of canvas.tokens.placeables) {
+      for (const c of tk.actor?.itemTypes?.condition ?? []) {
+        const m = c.flags?.["trovador-assistant"]?.agarre;
+        if (m) achados.push({ preso: tk.name, condição: c.name, por: m.origemNome, rodada: m.rodada });
+      }
+    }
+    if (achados.length) console.table(achados);
+    else console.log("[TA] nenhum agarre vivo na cena.");
+    return achados;
+  };
+
   // --- alavancas manuais --------------------------------------------------
   T.aplicar = (id, origemNome, alvoNome) => api().cooldowns.aplicar(id, {
     origem: ator(origemNome), alvo: ator(alvoNome) ?? ator(origemNome),
@@ -555,6 +629,35 @@
     Se preferir o controle manual: desligue "Aplicar a cura automaticamente"
     na configuração do módulo.
 
+14. AS MANOBRAS MIRAM INIMIGOS  ← o eixo novo
+    Com um inimigo na cena, abra o painel: Desmoralizar, Empurrar, Agarrar,
+    Reposicionar, Derrubar e Desarmar listam os INIMIGOS, e não os aliados.
+    Nenhum aliado pode aparecer nessas seis, e você não pode aparecer.
+
+15. A CD APARECE PARA VOCÊ E NÃO PARA O JOGADOR
+    Como Mestre: cada inimigo mostra "CD 21" ao lado da distância.
+    Como jogador (ou com /players num cliente de teste): mostra "CD ?".
+    Nunca pode mostrar o número para o jogador.
+
+16. O GRAU DE SUCESSO DECIDE  ← e a parte que eu mais preciso que você teste
+    Desmoralizar com sucesso → assustado 1 no inimigo. Com crítico → assustado 2.
+    Falhar → NADA acontece, MAS a imunidade de 10 min nasce assim mesmo.
+    Desmoralizar de novo com o MESMO personagem → bloqueado.
+    Desmoralizar com OUTRO personagem → tem de passar (a imunidade é por origem).
+    Derrubar com sucesso → derrubado no inimigo.
+    Derrubar com FALHA CRÍTICA → derrubado em VOCÊ. É o que eu mais quero ver.
+    Empurrar/Reposicionar → nada é aplicado, mas chega uma nota no chat
+    dizendo quantos pés e sob quais restrições. É de propósito: o movimento
+    forçado tem regra de obstáculo que eu não automatizo.
+
+17. O AGARRE VAI E VOLTA SOZINHO
+    Agarrar com sucesso → "agarrado" no inimigo (e desprevenido/imobilizado
+    aparecem junto, concedidos pelo sistema — não devem ser dois itens).
+    Crítico → "preso", e agarrado NÃO deve aparecer junto.
+    Ande com quem agarrou → o agarre cai na hora.
+    Ou passe o turno dele duas vezes → cai no fim do segundo.
+    TA.agarres() lista o que está vivo, se você quiser conferir.
+
 10. EXPIRAÇÃO DENTRO DE UM ENCONTRO
     Combate ABERTO, adiantar 1 hora → uma imunidade de 1 h tem de sumir.
     Repita com um token que NÃO está na iniciativa — foi o que te confundiu
@@ -574,6 +677,8 @@
   TA.shield()                    dispara o Shield Block manual
   TA.aplicar(id) / TA.limpar(id) / TA.avancar(600)
   TA.novidades()                 confere as correções da 1.1.0
+  TA.manobras()                  a tabela das sete manobras ofensivas
+  TA.agarres()                   quem está agarrado, e por quem
   TA.manual()                    relê a lista do que é manual
 `, "color:#b07de8");
 
@@ -582,7 +687,7 @@
     console.log("%c\nTROVADOR ASSISTANT — teste completo",
       "font-size:15px;font-weight:bold;color:#b07de8");
     T.versao(); T.dados(); T.autoteste(); T.marcacao();
-    T.regua(); T.natureza(); T.requisitos(); T.probe(); T.variantes(); T.novidades();
+    T.regua(); T.natureza(); T.requisitos(); T.probe(); T.variantes(); T.novidades(); T.manobras();
     if (escrever) await T.escrita();
     else console.log("%c\n  A bateria que ESCREVE não rodou. Para incluí-la:  await TA.tudo(true)" +
       "\n  Ela adianta o relógio em 20 minutos — use em cena de teste.",

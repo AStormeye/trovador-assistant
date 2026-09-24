@@ -543,3 +543,34 @@
   color: #fff;
   box-shadow: 0 0 8px var(--ta-laranja);
 }
+
+/* --- 1.2.0: a CD por alvo, e as notas de regra no chat ------------------- */
+
+/* O Mestre vê o número; o jogador vê que existe um. A diferença é visual
+   também — o "?" é apagado, para não parecer dado faltando. */
+.trovador-assistant .ta-cd {
+  flex: 0 0 auto;
+  font-size: 0.78em;
+  font-variant-numeric: tabular-nums;
+  padding: 0 0.3rem;
+  border-radius: 3px;
+  border: 1px solid var(--ta-roxo);
+  color: var(--ta-laranja-sub);
+  white-space: nowrap;
+}
+
+.trovador-assistant .ta-cd[data-oculta="true"] {
+  color: var(--ta-apagado);
+  border-style: dashed;
+  opacity: 0.75;
+}
+
+/* A nota que o módulo manda ao chat quando a regra manda fazer algo que ele
+   não automatiza — movimento forçado, dano, escolha do outro jogador. */
+.trovador-assistant-nota {
+  margin: 0;
+  padding: 0.35rem 0.5rem;
+  border-left: 3px solid var(--ta-laranja);
+  background: rgba(240, 96, 0, 0.08);
+  border-radius: 3px;
+}

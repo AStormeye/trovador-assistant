@@ -52,6 +52,17 @@ const PADRAO = {
   rangeFeet: null,
   allowSelf: true,
   allyOnly: true,
+  /**
+   * O eixo contrário, aberto na 1.2.0 pelas manobras de combate.
+   *
+   * Até aqui o módulo só olhava para aliados, porque todo o catálogo era de
+   * apoio. Desmoralizar e Empurrar viraram o eixo: o candidato válido é
+   * justamente quem NÃO é aliado, e quem age nunca é alvo de si mesmo. São
+   * dois interruptores e não um `disposition: "ally"|"enemy"` porque existe
+   * ação que não liga para o lado nenhum — e nesse caso os dois ficam
+   * desligados e todo mundo aparece.
+   */
+  enemyOnly: false,
   requiresWilling: false,
   requiresLineOfEffect: false,
   /**
@@ -172,9 +183,21 @@ export function resolver(origemToken, targeting = {}, opcoes = {}) {
     if (ehOrigem && !spec.allowSelf) continue;
     if (spec.rangeType === "self" && !ehOrigem) continue;
 
-    // `allyOnly` filtra de verdade: um inimigo não é "alvo inelegível" de um
-    // buff em aliados, é alguém que a ação simplesmente não contempla.
+    // `allyOnly` e `enemyOnly` filtram DE VERDADE, em vez de marcar como
+    // inelegível: um inimigo não é "alvo bloqueado" de um buff em aliados, é
+    // alguém que a ação simplesmente não contempla — e o contrário também.
+    // Listar o grupo inteiro apagado numa Desmoralização seria ruído.
     if (spec.allyOnly && !ehOrigem && !adaptador.isAlly(origemAtor, ator)) continue;
+    if (spec.enemyOnly) {
+      // Ninguém desmoraliza a si mesmo. Isto vale mesmo com `allowSelf`, que
+      // aqui só existiria por descuido de quem escreveu a entrada do catálogo.
+      if (ehOrigem) continue;
+      // "Não é meu aliado" e não "é meu inimigo", de propósito: o NEUTRO entra.
+      // Pelas regras dá para empurrar, desmoralizar ou agarrar um transeunte
+      // que não é aliado nem inimigo de ninguém, e é exatamente o caso em que o
+      // Mestre mais precisa do painel. `ehAliado` já devolve falso para neutro.
+      if (adaptador.isAlly(origemAtor, ator)) continue;
+    }
 
     const distancia = ehOrigem ? 0 : adaptador.measureDistance(origemToken, token, { reach: alcance });
     const problemas = [];

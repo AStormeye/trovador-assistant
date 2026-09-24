@@ -143,5 +143,16 @@
     "regra": "'After you gain temporary Hit Points from this impulse, you can't do so again for 10 minutes.' Auto-recarga: mora em quem age. Como no Rousing Splash, a trava é sobre os PV temporários e não sobre a impulse inteira.",
     "appliesTo": "origin",
     "img": "icons/magic/earth/barrier-stone-brown.webp"
+  },
+  "demoralize-immunity": {
+    "label": "TROVADOR-ASSISTANT.Cooldown.Demoralize",
+    "scope": "per-origin",
+    "basis": "worldTime",
+    "durationSeconds": 600,
+    "anchor": "resolution",
+    "group": true,
+    "effectUuid": null,
+    "imgFrom": "Compendium.pf2e.actionspf2e.Item.2u915NdUyQan6uKF",
+    "regra": "'Regardless of your result, the target is temporarily immune to YOUR attempts to Demoralize it for 10 minutes.' O POSSESSIVO é a exceção prevista pela regra de Temporary Immunity (Player Core pg. 408): sem ele o escopo seria global, com ele é POR ORIGEM — outro personagem ainda pode desmoralizar o mesmo alvo no mesmo minuto. Mesma forma da Medicina de Batalha, e por isso `group: true`: vários intimidadores sobre o mesmo inimigo viram UM ícone com uma entrada por intimidador, em vez de encher a ficha. Nasce em QUALQUER resultado, inclusive na falha — e é por isso que ela mora aqui, em `cooldowns`, e não em `outcomes`, que olha o grau. O sistema PF2e não rastreia nada disto: não há efeito, nem regra, nem flag. Lacuna real, conferida no código 8.5.1."
   }
 }

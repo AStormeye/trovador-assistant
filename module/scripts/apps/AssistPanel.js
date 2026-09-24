@@ -138,6 +138,22 @@ export class AssistPanel extends ApplicationV2 {
       ? CooldownRegistry.panorama(ator, { origem: ator, adaptador })
       : [];
 
+    // A CD de cada alvo, quando a ação rola contra uma defesa dele.
+    //
+    // Pedido do Will junto com as manobras: *"com o alvo designado eles já tem
+    // uma rolagem definida de CD (a CD não deve ser exibida para os jogadores
+    // por Default)"*. Então o número é CALCULADO para todos — quem age precisa
+    // saber que existe alvo válido — e só o Mestre VÊ. O jogador lê "CD ?", que
+    // diz a verdade: há uma CD, e ela não é assunto dele.
+    //
+    // Lido UMA vez por alvo, aqui: `dc.value` é getter computado, e chamá-lo no
+    // desenho seria refazer a soma a cada redesenho do painel.
+    const cdSlug = spec?.resolution?.dc ?? null;
+    const cds = {};
+    if (cdSlug && alvos) {
+      for (const c of alvos.candidatos) cds[c.tokenId] = adaptador?.targetDC?.(c.actor, cdSlug) ?? null;
+    }
+
     return {
       token: this.#token,
       ator,
@@ -153,6 +169,9 @@ export class AssistPanel extends ApplicationV2 {
       agora: TimeService.format(),
       temShield: adaptador?.hasShieldCantrip?.(ator) ?? false,
       temVolta: typeof this.#voltar === "function",
+      cdSlug,
+      cds,
+      verCD: game.user.isGM,
     };
   }
 
@@ -261,6 +280,15 @@ export class AssistPanel extends ApplicationV2 {
       const distancia = c.isSelf
         ? t("Assist.Self")
         : (Number.isFinite(c.distance) ? `${c.distance} ${esc(unidade)}` : "?");
+
+      // O Mestre vê o número; o jogador vê que existe um. Esconder a linha
+      // inteira seria pior: ele deixaria de saber que a ação rola contra uma
+      // defesa daquele alvo, que é informação de regra, não segredo.
+      const cd = ctx.cdSlug
+        ? `<span class="ta-cd" data-oculta="${!ctx.verCD}" data-tooltip="${esc(t(`Assist.DC.${ctx.cdSlug}`))}">` +
+          `${t("Assist.DCShort")} ${ctx.verCD ? esc(ctx.cds[c.tokenId] ?? "—") : "?"}</span>`
+        : "";
+
       return [
         `<li class="ta-candidato" data-status="${esc(c.status)}" data-token-id="${esc(c.tokenId)}"`,
         ` data-bloqueado="${c.blocked}" data-marcado="${marcado}"`,

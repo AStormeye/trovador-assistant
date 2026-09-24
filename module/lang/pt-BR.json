@@ -43,6 +43,14 @@
       "autoApplyHealing": {
         "Name": "Aplicar a cura automaticamente",
         "Hint": "Quando o card de cura da ação resolvida chega ao chat, o módulo aplica os pontos de vida nos alvos escolhidos, sem esperar o clique no coração. Quem rola e calcula continua sendo o sistema. Heal e Harm respeitam o void healing do alvo: quem é ferido pela energia leva o dano com IWR, em vez de ser curado."
+      },
+      "autoApplyOutcomes": {
+        "Name": "Aplicar as condições pelo grau de sucesso",
+        "Hint": "Ao resolver uma manobra, o módulo lê o grau de sucesso no card e aplica o que a regra manda — assustado, derrubado, agarrado — no alvo ou em quem agiu, conforme o caso. O que não dá para automatizar com honestidade (movimento forçado, dano, resultado que o outro jogador escolhe) vai como aviso no chat, nunca como automação chutada."
+      },
+      "autoGrappleUpkeep": {
+        "Name": "Manter e desfazer o agarre",
+        "Hint": "O agarre dura até o fim do seu próximo turno e cai se você se mover — e o Pathfinder 2e do Foundry não implementa nenhuma das duas coisas. Com isto ligado, o módulo desfaz o agarre na hora certa. Desligue e as condições ficam até alguém removê-las à mão."
       }
     },
     "Conflict": {
@@ -135,7 +143,14 @@
       "TorrentInTheBlood": "Torrente no Sangue",
       "FreshProduce": "Colheita Fresca",
       "RebirthInLivingStone": "Renascer em Pedra Viva",
-      "SpikeSkin": "Pele de Espinhos"
+      "SpikeSkin": "Pele de Espinhos",
+      "Demoralize": "Desmoralizar",
+      "BonMot": "Bon Mot",
+      "Grapple": "Agarrar",
+      "Shove": "Empurrar",
+      "Reposition": "Reposicionar",
+      "Trip": "Derrubar",
+      "Disarm": "Desarmar"
     },
     "Cooldown": {
       "TreatWounds": "Tratar Ferimentos",
@@ -154,7 +169,8 @@
       "SpikeSkin": "Pele de Espinhos",
       "RebirthInLivingStone": "Renascer em Pedra Viva",
       "ActiveBy": "imune a {nome} até {ate} (faltam {falta}) — aplicado por {de}",
-      "ActiveNoTimeBy": "imune a {nome} — aplicado por {de}"
+      "ActiveNoTimeBy": "imune a {nome} — aplicado por {de}",
+      "Demoralize": "Imunidade ao Desmoralizar"
     },
     "Assist": {
       "Button": "Assistente do Trovador",
@@ -211,7 +227,15 @@
       "SelectedAll": "{n} selecionado(s)",
       "NoEffectApplied": "{acao}: o efeito não entrou ({motivo}), então NÃO apliquei imunidade nenhuma.",
       "AlreadyHadEffect": "o alvo já estava sob o efeito",
-      "EffectRefused": "a aplicação foi recusada"
+      "EffectRefused": "a aplicação foi recusada",
+      "DCShort": "CD",
+      "DC": {
+        "will": "contra a CD de Vontade do alvo",
+        "fortitude": "contra a CD de Fortitude do alvo",
+        "reflex": "contra a CD de Reflexos do alvo",
+        "ac": "contra a CA do alvo",
+        "perception": "contra a CD de Percepção do alvo"
+      }
     },
     "GM": {
       "Title": "Trovador — tokens da cena",
@@ -264,7 +288,9 @@
       "FeatTorrentInTheBlood": "ter a impulse Torrente no Sangue",
       "FeatFreshProduce": "ter a impulse Colheita Fresca",
       "FeatRebirthInLivingStone": "ter a impulse Renascer em Pedra Viva",
-      "FeatSpikeSkin": "ter a impulse Pele de Espinhos"
+      "FeatSpikeSkin": "ter a impulse Pele de Espinhos",
+      "FeatBonMot": "exige o feat Bon Mot",
+      "AthleticsTrained": "exige treinamento em Atletismo"
     },
     "Variant": {
       "Action1": "1 ação",
@@ -274,6 +300,34 @@
     "Healing": {
       "Applied": "{acao}: {n} PV em {nomes}.",
       "Damaged": "{acao}: {n} de dano em {nomes} — esta energia fere quem tem essa natureza."
+    },
+    "Outcome": {
+      "Degree": {
+        "criticalSuccess": "sucesso crítico",
+        "success": "sucesso",
+        "failure": "falha",
+        "criticalFailure": "falha crítica"
+      },
+      "Shove": "Empurre o alvo 5 pés para longe de você. Você pode Deslocar-se atrás dele, na mesma direção e pela mesma distância.",
+      "ShoveCrit": "Empurre o alvo até 10 pés para longe de você. Você pode Deslocar-se atrás dele, na mesma direção e pela mesma distância.",
+      "Reposition": "Mova o alvo até 5 pés. Ele tem de permanecer dentro do seu alcance durante todo o movimento, e você não pode movê-lo para dentro nem através de obstáculos.",
+      "RepositionCrit": "Mova o alvo até 10 pés. Ele tem de permanecer dentro do seu alcance durante todo o movimento, e você não pode movê-lo para dentro nem através de obstáculos.",
+      "RepositionCritFail": "O alvo <strong>pode</strong> mover você até 5 pés, como se tivesse Reposicionado você com sucesso. A escolha é de quem controla o alvo.",
+      "TripCrit": "O alvo cai e sofre <strong>1d6 de dano contundente</strong>. Role o dano e aplique pelo card — o módulo não inventa dano.",
+      "DisarmCrit": "O item sai da mão do alvo e cai no chão, no espaço dele. Qual item é decisão da mesa.",
+      "BonMotCritFail": "A piada foi péssima: a penalidade caiu em <strong>você</strong>, não no alvo. Ela dura 1 minuto, ou até você acertar outro Bon Mot.",
+      "GrappleHold": "Dura <strong>até o fim do seu próximo turno</strong>, e cai antes disso se você se mover ou se o alvo Escapar. O módulo cuida das duas primeiras; o Escape é ação do alvo.",
+      "GrappleFail": "Você não conseguiu agarrar. Se já tinha o alvo agarrado ou preso <em>por um Agarrar</em>, essas condições terminaram agora.",
+      "GrappleCritFail": "Se você já tinha o alvo agarrado ou preso, ele se soltou. O alvo <strong>pode</strong> agarrar você (como se tivesse tido sucesso num Agarrar) <strong>ou</strong> derrubar você. A escolha é de quem controla o alvo."
+    },
+    "Grapple": {
+      "Released": "{n} agarre(s) de {quem} desfeito(s): {motivo}.",
+      "Expired": "O agarre de {quem} sobre {alvo} acabou no fim do turno.",
+      "Reason": {
+        "movimento": "quem agarrava se moveu",
+        "regra": "a própria regra da manobra",
+        "manual": "removido à mão"
+      }
     }
   }
 }

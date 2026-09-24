@@ -43,6 +43,14 @@
       "autoApplyHealing": {
         "Name": "Apply healing automatically",
         "Hint": "When the resolved action's healing card reaches chat, the module applies the hit points to the chosen targets instead of waiting for the heart button. The system still rolls and computes everything. Heal and Harm respect the target's void healing: a creature harmed by that energy takes the damage through IWR rather than being healed."
+      },
+      "autoApplyOutcomes": {
+        "Name": "Apply conditions by degree of success",
+        "Hint": "When a manoeuvre resolves, the module reads the degree of success from the card and applies what the rule calls for — frightened, prone, grabbed — to the target or to the acting creature, whichever the rule says. Anything that cannot be automated honestly (forced movement, damage, a result the other player chooses) goes to chat as a note instead of a guess."
+      },
+      "autoGrappleUpkeep": {
+        "Name": "Maintain and release grapples",
+        "Hint": "A grapple lasts until the end of your next turn and ends if you move — and the PF2e system implements neither. With this on, the module releases the grapple at the right moment. Turn it off and the conditions stay until someone removes them by hand."
       }
     },
     "Conflict": {
@@ -135,7 +143,14 @@
       "TorrentInTheBlood": "Torrent in the Blood",
       "FreshProduce": "Fresh Produce",
       "RebirthInLivingStone": "Rebirth in Living Stone",
-      "SpikeSkin": "Spike Skin"
+      "SpikeSkin": "Spike Skin",
+      "Demoralize": "Demoralize",
+      "BonMot": "Bon Mot",
+      "Grapple": "Grapple",
+      "Shove": "Shove",
+      "Reposition": "Reposition",
+      "Trip": "Trip",
+      "Disarm": "Disarm"
     },
     "Cooldown": {
       "TreatWounds": "Treat Wounds",
@@ -154,7 +169,8 @@
       "SpikeSkin": "Spike Skin",
       "RebirthInLivingStone": "Rebirth in Living Stone",
       "ActiveBy": "immune to {nome} until {ate} ({falta} left) — applied by {de}",
-      "ActiveNoTimeBy": "immune to {nome} — applied by {de}"
+      "ActiveNoTimeBy": "immune to {nome} — applied by {de}",
+      "Demoralize": "Demoralize immunity"
     },
     "Assist": {
       "Button": "Trovador Assistant",
@@ -211,7 +227,15 @@
       "SelectedAll": "{n} selected",
       "NoEffectApplied": "{acao}: the effect did not land ({motivo}), so NO immunity was applied.",
       "AlreadyHadEffect": "the target already had the effect",
-      "EffectRefused": "the application was refused"
+      "EffectRefused": "the application was refused",
+      "DCShort": "DC",
+      "DC": {
+        "will": "against the target's Will DC",
+        "fortitude": "against the target's Fortitude DC",
+        "reflex": "against the target's Reflex DC",
+        "ac": "against the target's AC",
+        "perception": "against the target's Perception DC"
+      }
     },
     "GM": {
       "Title": "Trovador — scene tokens",
@@ -264,7 +288,9 @@
       "FeatTorrentInTheBlood": "have the Torrent in the Blood impulse",
       "FeatFreshProduce": "have the Fresh Produce impulse",
       "FeatRebirthInLivingStone": "have the Rebirth in Living Stone impulse",
-      "FeatSpikeSkin": "have the Spike Skin impulse"
+      "FeatSpikeSkin": "have the Spike Skin impulse",
+      "FeatBonMot": "requires the Bon Mot feat",
+      "AthleticsTrained": "requires trained in Athletics"
     },
     "Variant": {
       "Action1": "1 action",
@@ -274,6 +300,34 @@
     "Healing": {
       "Applied": "{acao}: {n} HP to {nomes}.",
       "Damaged": "{acao}: {n} damage to {nomes} — this energy harms creatures of that nature."
+    },
+    "Outcome": {
+      "Degree": {
+        "criticalSuccess": "critical success",
+        "success": "success",
+        "failure": "failure",
+        "criticalFailure": "critical failure"
+      },
+      "Shove": "Push the target back 5 feet. You can Stride after it, but you must move the same distance and in the same direction.",
+      "ShoveCrit": "Push the target up to 10 feet away. You can Stride after it, but you must move the same distance and in the same direction.",
+      "Reposition": "Move the target up to 5 feet. It must remain within your reach during this movement, and you can't move it into or through obstacles.",
+      "RepositionCrit": "Move the target up to 10 feet. It must remain within your reach during this movement, and you can't move it into or through obstacles.",
+      "RepositionCritFail": "The target <strong>can</strong> move you up to 5 feet, as though it had successfully Repositioned you. That choice belongs to whoever controls the target.",
+      "TripCrit": "The target falls and takes <strong>1d6 bludgeoning damage</strong>. Roll it and apply it from the card — the module does not invent damage.",
+      "DisarmCrit": "The item is knocked out of the target's grasp and falls to the ground in its space. Which item is a table call.",
+      "BonMotCritFail": "Your quip was atrocious: the penalty landed on <strong>you</strong>, not the target. It lasts 1 minute, or until you land another Bon Mot.",
+      "GrappleHold": "Lasts <strong>until the end of your next turn</strong>, and ends sooner if you move or the target Escapes. The module handles the first two; Escape is the target’s action.",
+      "GrappleFail": "You failed to grab the target. If you already had it grabbed or restrained <em>using a Grapple</em>, those conditions have now ended.",
+      "GrappleCritFail": "If you already had the target grabbed or restrained, it has broken free. The target <strong>can</strong> either grab you (as though it had succeeded at a Grapple) <strong>or</strong> force you prone. That choice belongs to whoever controls the target."
+    },
+    "Grapple": {
+      "Released": "{n} grapple(s) by {quem} released: {motivo}.",
+      "Expired": "{quem}'s grapple on {alvo} ended at the end of the turn.",
+      "Reason": {
+        "movimento": "the grappler moved",
+        "regra": "the manoeuvre's own rule",
+        "manual": "removed by hand"
+      }
     }
   }
 }

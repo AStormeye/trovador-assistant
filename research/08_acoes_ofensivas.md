@@ -61,7 +61,18 @@ tudo que o catálogo tem hoje: até agora todo efeito ia para o alvo.
 
 ---
 
-## "Pull" — provavelmente é **Reposition**
+## "Pull" era **Reposicionar** — confirmado pelo Will
+
+> *"São as manobras de combate padrão das perícias, disarm, push, reposition e
+> trip."* — e depois: *"Inclua grapple na lista também."*
+
+Então são **sete**: Bon Mot, Desmoralizar, Agarrar, Empurrar, Reposicionar,
+Derrubar e Desarmar. O Agarrar foi pesquisado depois, e é o único que precisa de
+manutenção — ver a seção no fim.
+
+---
+
+## Por que "Pull" não existe
 
 Não existe ação chamada Pull no Pathfinder 2e. Pelo contexto da lista do Will
 (manobras de Atletismo), há três candidatas:
@@ -186,3 +197,86 @@ desde 2025-05-31; usá-lo devolve código velho.
   [Atletismo](https://2e.aonprd.com/Skills.aspx?ID=36) ·
   [trait attack](https://2e.aonprd.com/Traits.aspx?ID=15)
 - Sistema PF2e, `v14-dev` @ `eb70b9c660`, 8.5.1
+
+
+---
+
+## Agarrar — a exceção que precisa de manutenção
+
+Conferido no AON ([ID 2376](https://2e.aonprd.com/Actions.aspx?ID=2376)) e no
+código 8.5.1. Atletismo contra a CD de **Fortitude**, destreinado, sem
+imunidade.
+
+**É a única das sete com entrada de FALHA impressa, e a única cuja falha é
+destrutiva:**
+
+> **Failure** You fail to grab your target. If you already had the target
+> grabbed or restrained **using a Grapple**, those conditions on the target end.
+
+Repare no *"using a Grapple"*: um agarre vindo de outra fonte (uma habilidade de
+monstro, uma magia) **não** cai. Para implementar isso é preciso saber de quem é
+o agarre — e o sistema não guarda isso em lugar nenhum.
+
+> **Critical Failure** If you already had the target grabbed or restrained, it
+> breaks free. Your target **can either** grab you, as if it succeeded at using
+> the Grapple action against you, **or** force you to fall and land prone.
+
+Solta o alvo (obrigatório) **e** dá a ELE uma escolha entre duas coisas, ambas
+caindo em quem tentou. Escolha de jogador; vai como aviso.
+
+### As três terminações, nenhuma implementada pelo sistema
+
+> Your target is grabbed **until the end of your next turn unless you move or
+> your target Escapes**.
+
+Conferido no código: não existe rastro de quem agarrou quem. O
+`references.parent` da condição guarda um id de item do **mesmo** ator (é o que
+liga o Desprevenido concedido à condição-mãe) e não tem campo para um segundo
+ator. O Escape rola o teste, manda o card e **não remove condição nenhuma**. E
+nada acontece quando o agarrador anda.
+
+Ou seja: aplicar `agarrado` e ir embora deixaria a mesa com criaturas presas
+para sempre. Se o módulo aplica, o módulo desfaz — é o que
+`adapters/pf2e/grapple.js` faz.
+
+### Condições concedidas: não aplicar à mão
+
+`grabbed.json` e `restrained.json` trazem, os dois, `GrantItem` com
+`inMemoryOnly: true` para **Desprevenido** e **Imobilizado**. Elas não são
+documentos na ficha: são derivadas na preparação de dados e somem quando a
+condição-mãe sai. Aplicar qualquer uma à mão conta o −2 de CA duas vezes e
+deixa um órfão que ninguém limpa.
+
+E `restrained.json` tem `"overrides": ["grabbed"]` — o crítico aplica **só**
+Preso.
+
+**Enxames são imunes** a agarrado, derrubado e preso, e o sistema recusa
+sozinho (`creature/helpers.ts`). Isso vale também para o Derrubar e para as
+falhas críticas do Empurrar e do Agarrar.
+
+### UUIDs do Agarrar
+
+```
+Ação         pf2e.actionspf2e.Item.PMbdMWc2QroouFGD   Grapple      slug grapple
+             pf2e.actionspf2e.Item.SkZAQRkLLkmBQNB9   Escape       slug escape
+Condições    pf2e.conditionitems.Item.kWc1fhmv9LBiTuei Grabbed     sem valor
+             pf2e.conditionitems.Item.VcDeM8A5oI6VqhbM Restrained  sem valor, overrides grabbed
+             pf2e.conditionitems.Item.eIcWbB5o3pP6OIMe Immobilized concedida — NÃO aplicar
+Macro        pf2e.action-macros.Macro.i95kcGLIQKOTsnv6 Grapple: Athletics
+             pf2e.action-macros.Macro.gRj7xUfcpUZQLrOC Trip: Athletics
+```
+
+### Ainda em aberto no Agarrar
+
+- **Escape.** É ação do ALVO, e o catálogo do assistente é de ações que o
+  personagem faz em si ou nos outros. Quando o Escape entrar, ele chama
+  `soltar()` de `grapple.js`. Por ora o Mestre remove a condição à mão e a
+  marca morre junto.
+- **O que "you move" inclui** — Deslocar-se só, ou qualquer movimento,
+  inclusive forçado ou um Passo? O texto não qualifica. O módulo trata qualquer
+  mudança de posição do agarrador como movimento, e não faz nada quando quem se
+  move é o agarrado (arrastado, empurrado, teleportado): a regra não diz que o
+  agarre cai nesse caso, e inventar seria pior.
+- **Soltar voluntariamente.** Não há regra impressa. O Release cobre objetos na
+  mão, não criaturas agarradas — o texto dele não menciona agarrado nem preso,
+  e o do Agarrar não menciona Release. Decisão de Mestre.

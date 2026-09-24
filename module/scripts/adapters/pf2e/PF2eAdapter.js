@@ -16,6 +16,8 @@ import { possuiAcao, temMagia, temItemFisico, temQualquerItem } from "./actions.
 import { registrarBloqueios } from "./enforcement.js";
 import { resolverAcao, sondar, itemDaAcao } from "./resolve.js";
 import { registrarCuraAutomatica } from "./healing.js";
+import { registrarAplicacaoPorGrau } from "./outcomes.js";
+import { registrarAgarre } from "./grapple.js";
 import { CooldownRegistry } from "../../core/CooldownRegistry.js";
 
 export class PF2eAdapter extends SystemAdapter {
@@ -26,6 +28,8 @@ export class PF2eAdapter extends SystemAdapter {
     this.#avisarSettingsDoSistema();
     this.registerReactionWatchers();
     registrarCuraAutomatica();
+    registrarAplicacaoPorGrau();
+    registrarAgarre();
     registrarBloqueios(this);
   }
 
@@ -116,6 +120,28 @@ export class PF2eAdapter extends SystemAdapter {
              ?? ator?.skills?.[estatistica]?.rank ?? 0;
       return ranks[r] ?? "untrained";
     } catch { return "untrained"; }
+  }
+
+  /**
+   * A CD do alvo para esta ação — Vontade, Fortitude, Reflexos, CA, perícia.
+   *
+   * `getStatistic(slug)` é o MESMO caminho que o sistema usa internamente para
+   * resolver `difficultyClass` de uma ação (`ActionMacroHelpers`). Usar o dele
+   * em vez de cavar `actor.saves.will.dc.value` à mão significa herdar de graça
+   * qualquer slug novo que o Pathfinder venha a acrescentar, e devolver `null`
+   * limpo num alvo que não é criatura (perigo, veículo) em vez de explodir.
+   *
+   * Cuidado que vale registrar: `dc.value` é um GETTER COMPUTADO — cada leitura
+   * refaz a soma dos modificadores. Barato uma vez por alvo, caro dentro de um
+   * laço de desenho. Quem chama lê uma vez e guarda.
+   */
+  targetDC(ator, slug) {
+    if (!ator || !slug) return null;
+    try { return ator.getStatistic?.(slug)?.dc?.value ?? null; }
+    catch (err) {
+      log.debug(`CD "${slug}" de ${ator?.name} não resolveu:`, err?.message ?? err);
+      return null;
+    }
   }
 
   // --- efeitos e cooldowns (FASE 4) -----------------------------------------
