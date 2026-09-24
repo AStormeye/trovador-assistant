@@ -1,0 +1,512 @@
+/* ============================================================================
+ * TROVADOR ASSISTANT — ARQUIVO ÚNICO DE TESTE  (módulo 0.9.0)
+ * ============================================================================
+ *
+ * COMO USAR
+ *   1. Instale o módulo e reinicie o serviço  (systemctl restart foundryvtt)
+ *      e o navegador  (Ctrl+Shift+R).  Sem isso, você testa a versão antiga.
+ *   2. Selecione o token do CURANDEIRO / conjurador.
+ *   3. Cole este arquivo inteiro no console (F12) e rode:
+ *
+ *          await TA.tudo()           ← só leitura, não muda nada
+ *          await TA.tudo(true)       ← inclui a bateria que ESCREVE
+ *
+ *   4. Mande o console INTEIRO. Nas duas últimas rodadas foi o log, e não o
+ *      sintoma relatado, que revelou os defeitos mais graves.
+ *
+ * O QUE ELE SUBSTITUI
+ *   Este arquivo absorve fase0-diagnostico, fase0b-ponte-efeitos,
+ *   fase3-teste-alvos, fase4-teste-cooldowns, fase5-teste-resolucao e
+ *   fase7-teste-consolidado. Os antigos foram para `_antigos/` e não precisam
+ *   mais ser rodados.
+ *
+ * O QUE ELE COBRE — todas as fases que ficaram sem teste em mesa
+ *   FASE 2  tempo, calendário e expiração durante encontro (A17)
+ *   FASE 3  alvos, alcance, aliança, linha de efeito
+ *   FASE 4  imunidades: escopo global vs por curandeiro, agrupamento
+ *   FASE 5  resolução, bloqueio, imunidade amarrada ao resultado
+ *   FASE 7  requisitos, variantes do Curar, void healing, Kineticist
+ *
+ * `TA.tudo(true)` ADIANTA O RELÓGIO em 20 minutos e escreve efeitos em atores.
+ * Use numa cena de teste, não na sessão de sábado.
+ * ==========================================================================*/
+(() => {
+  const api = () => game.modules.get("trovador-assistant")?.api;
+  const T = {};
+  let falhas = 0;
+  let avisos = 0;
+
+  // --- utilidades ---------------------------------------------------------
+
+  const ok = (desc, passou, detalhe = "") => {
+    if (!passou) falhas++;
+    console.log(`%c${passou ? "ok   " : "FALHA"} %c${desc}${passou || !detalhe ? "" : ` → ${detalhe}`}`,
+      `color:${passou ? "#4f9d69" : "#a33a3a"};font-weight:bold`, "color:inherit");
+    return passou;
+  };
+  const nota = (texto) => { avisos++; console.log(`%c  ⚠ ${texto}`, "color:#e08a2e"); };
+  const titulo = (s) => console.log(`%c\n── ${s} ${"─".repeat(Math.max(0, 60 - s.length))}`,
+    "color:#e08a2e;font-weight:bold");
+
+  const ator = (nome) => {
+    if (!nome) return canvas.tokens.controlled[0]?.actor ?? game.user?.character ?? null;
+    const tk = canvas.tokens.placeables.find((t) =>
+      t.name.toLowerCase().includes(String(nome).toLowerCase()));
+    if (!tk) console.warn(`[TA] não achei token "${nome}" nesta cena.`);
+    return tk?.actor ?? null;
+  };
+  const token = (nome) => canvas.tokens.placeables.find((t) =>
+    t.name.toLowerCase().includes(String(nome ?? "").toLowerCase()));
+
+  // ══════════════════════════════════════════════════════════════════════
+  //  PARTE A — LEITURA. Nada aqui muda nada.
+  // ══════════════════════════════════════════════════════════════════════
+
+  /** O módulo subiu inteiro? */
+  T.versao = () => {
+    titulo("1. o módulo subiu");
+    const m = game.modules.get("trovador-assistant");
+    ok("módulo ativo", !!m?.active);
+    ok("versão 0.9.0", m?.version === "0.9.0", `${m?.version} — se for menor, o Foundry serviu a antiga`);
+    ok("não está inerte (adaptador de sistema ativo)", api()?.inert === false);
+    ok("socketlib respondeu", !!api()?.socket?.disponivel);
+    ok("bloqueio de imunidade LIGADO",
+      game.settings.get("trovador-assistant", "enforceCooldowns") === true,
+      "Configurar → Trovador Assistant → Imunidade impede de verdade");
+    return true;
+  };
+
+  /** Catálogo e cooldowns carregaram, e são coerentes entre si. */
+  T.dados = () => {
+    titulo("2. catálogo e cooldowns");
+    const cat = api()?.catalog, cds = api()?.cooldowns;
+    ok("16 ações no catálogo", cat?.ativas?.length === 16, `${cat?.ativas?.length}`);
+    ok("11 definições de cooldown", cds?.ids?.length === 11, `${cds?.ids?.length}`);
+
+    const orfaos = [];
+    for (const a of cat.ativas) for (const id of a.cooldowns ?? []) {
+      if (!cds.definicao(id)) orfaos.push(`${a.id}→${id}`);
+    }
+    ok("nenhum cooldown órfão", orfaos.length === 0, orfaos.join(", "));
+    ok("Curar e Ferir sem imunidade (o motor não inventa)",
+      !(cat.obter("heal")?.cooldowns ?? []).length && !(cat.obter("harm")?.cooldowns ?? []).length);
+    ok("Medicina de Batalha resolve pelo Tratar Ferimentos",
+      cat.obter("battle-medicine")?.resolution?.action === "treat-wounds");
+    ok("…e NÃO herda a imunidade dele",
+      !(cat.obter("battle-medicine")?.cooldowns ?? []).includes("treat-wounds-immunity"));
+    ok("Escudo e Glass Shield têm recargas DIFERENTES",
+      cat.obter("shield")?.reaction?.cooldown !== cat.obter("glass-shield")?.reaction?.cooldown);
+    console.table(cat.ativas.map((a) => ({
+      acao: a.id,
+      alcance: a.variants?.length ? "(variantes)" : a.targeting?.rangeType,
+      cooldowns: (a.cooldowns ?? []).join(", ") || "—",
+    })));
+    return true;
+  };
+
+  /** FASE 2 — tempo, calendário e a expiração durante encontro. */
+  T.autoteste = () => {
+    titulo("3. autoteste do módulo (tempo, calendário, settings, A17)");
+    const texto = api().diagnoseText();
+    console.log(texto);
+    ok("o autoteste não reprovou", !/FALHA|❌/.test(texto));
+    if (/⚠|ATENÇÃO|warn/i.test(texto)) nota("há pontos de atenção no autoteste acima — leia.");
+    return texto;
+  };
+
+  /** O defeito que invalidou todos os testes até a 0.5.0. */
+  T.marcacao = () => {
+    titulo("4. dá para MARCAR alvo?");
+    const tk = canvas.tokens.placeables[0];
+    const novo = typeof tk?.setTarget === "function";
+    const antigo = typeof game.user.updateTokenTargets === "function";
+    ok("token.setTarget existe (caminho usado hoje)", novo);
+    console.log(`     game.user.updateTokenTargets: ${antigo ? "existe" : "NÃO existe — esperado no Foundry 14"}`);
+    if (!novo && !antigo) ok("algum caminho de marcação existe", false);
+    return true;
+  };
+
+  /** FASE 3 — a régua. */
+  T.regua = (nome) => {
+    titulo("5. régua — confira DUAS linhas com a régua do Foundry");
+    const origem = canvas.tokens.controlled[0] ?? token(nome);
+    if (!origem) return ok("selecione um token", false);
+    const ad = api().adapter;
+    const linhas = canvas.tokens.placeables.filter((t) => t !== origem && t.actor).map((t) => ({
+      de: origem.name, para: t.name,
+      modulo: ad.measureDistance(origem, t, {}),
+      sistema: typeof origem.distanceTo === "function" ? origem.distanceTo(t) : "?",
+      "linha de efeito": ad.hasLineOfEffect(origem, t) ? "livre" : "BLOQUEADA",
+      aliado: ad.isAlly(origem.actor, t.actor) ? "sim" : "não",
+    }));
+    console.table(linhas);
+    ok("o módulo mede igual ao helper do sistema",
+      linhas.every((l) => l.sistema === "?" || l.modulo === l.sistema));
+    const bloqueados = linhas.filter((l) => l["linha de efeito"] === "BLOQUEADA");
+    if (bloqueados.length) {
+      nota(`linha de efeito bloqueada para: ${bloqueados.map((l) => l.para).join(", ")}. ` +
+           `Se algum NÃO tem parede no caminho, rode TA.parede("${bloqueados[0].para}").`);
+    }
+    return linhas;
+  };
+
+  /** FASE 3 — quais paredes interceptam os traços até um alvo. */
+  T.parede = (nome) => {
+    titulo(`6. paredes entre você e ${nome}`);
+    const origem = canvas.tokens.controlled[0];
+    const alvo = token(nome);
+    if (!origem || !alvo) return ok("selecione o token de origem e passe o nome do alvo", false);
+
+    const pontos = (t) => {
+      const b = t.bounds ?? { x: t.x, y: t.y, width: t.w ?? t.width, height: t.h ?? t.height };
+      const m = Math.min(b.width, b.height) * 0.2;
+      return [
+        { x: b.x + b.width / 2, y: b.y + b.height / 2 },
+        { x: b.x + m, y: b.y + m }, { x: b.x + b.width - m, y: b.y + m },
+        { x: b.x + m, y: b.y + b.height - m }, { x: b.x + b.width - m, y: b.y + b.height - m },
+      ];
+    };
+    const culpadas = new Map();
+    let livres = 0, barrados = 0;
+    for (const a of pontos(origem)) for (const b of pontos(alvo)) {
+      const bate = CONFIG.Canvas.polygonBackends?.move?.testCollision?.(a, b, { type: "move", mode: "all" }) ?? [];
+      if (bate.length) {
+        barrados++;
+        for (const c of bate) {
+          const w = c.edges ? [...c.edges][0]?.object?.document : c.wall ?? c;
+          if (w?.id && !culpadas.has(w.id)) {
+            culpadas.set(w.id, {
+              parede: w.id, de: `${Math.round(w.c?.[0])},${Math.round(w.c?.[1])}`,
+              ate: `${Math.round(w.c?.[2])},${Math.round(w.c?.[3])}`,
+              "bloqueia movimento": w.move ? "sim" : "NÃO", porta: w.door ? (w.ds === 1 ? "aberta" : "fechada") : "—",
+            });
+          }
+        }
+      } else livres++;
+    }
+    console.log(`     ${livres} traços livres, ${barrados} barrados → ${livres ? "TEM" : "SEM"} linha de efeito`);
+    culpadas.size ? console.table([...culpadas.values()])
+                  : console.log("     Nenhuma parede intercepta. Se deu bloqueado, o defeito é meu.");
+    return [...culpadas.values()];
+  };
+
+  /** FASE 7 — void healing. É o teste do dhampir, sem precisar de um. */
+  T.natureza = () => {
+    titulo("7. quem é curado por Curar e quem é curado por Ferir");
+    const ad = api().adapter;
+    const linhas = canvas.tokens.placeables.filter((t) => t.actor).map((t) => ({
+      token: t.name,
+      "modo (trait)": t.actor.modeOfBeing ?? "?",
+      "void healing": t.actor.system?.attributes?.hp?.negativeHealing === true ? "SIM" : "não",
+      Curar: ad.isHealedBy(t.actor, "vitality") ? "cura" : "FERE",
+      Ferir: ad.isHealedBy(t.actor, "void") ? "cura" : "FERE",
+    }));
+    console.table(linhas);
+    ok("cada criatura é curada por exatamente uma das duas",
+      linhas.every((l) => (l.Curar === "cura") !== (l.Ferir === "cura")));
+    const comVoid = linhas.filter((l) => l["void healing"] === "SIM");
+    if (comVoid.length) {
+      ok("quem tem void healing é FERIDO por Curar", comVoid.every((l) => l.Curar === "FERE"));
+      console.log(`     ${comVoid.map((l) => l.token).join(", ")} — é aqui que o painel tem de avisar.`);
+    } else {
+      nota("nenhuma criatura com void healing nesta cena. Ponha um morto-vivo ou dhampir ALIADO " +
+           "para ver o aviso do painel — é O teste da 0.9.0.");
+    }
+    return linhas;
+  };
+
+  /** FASE 7 — o painel mostra só o que o personagem pode fazer. */
+  T.requisitos = (nome) => {
+    titulo("8. filtro de requisitos");
+    const a = ator(nome);
+    if (!a) return ok("selecione um token", false);
+    console.log(`     personagem: ${a.name}`);
+    const linhas = api().catalog.paraAtor(a, api().adapter).map(({ spec, ok: pode, faltando }) => ({
+      acao: spec.id, aparece: pode ? "SIM" : "não",
+      falta: faltando.map((r) => game.i18n.localize(r.label)).join(" · ") || "—",
+    }));
+    console.table(linhas);
+    const visiveis = linhas.filter((l) => l.aparece === "SIM").map((l) => l.acao);
+    console.log(`     no painel: ${visiveis.join(", ") || "(nenhuma)"}`);
+    if (!visiveis.length) nota("nenhuma ação disponível — confira se é o personagem certo.");
+    return linhas;
+  };
+
+  /** FASE 5 — por qual caminho cada ação será resolvida NESTA instalação. */
+  T.probe = (nome) => {
+    titulo("9. vias de resolução");
+    const a = ator(nome);
+    console.log(`     personagem: ${a?.name ?? "(nenhum)"} — a via "item" depende da ficha DELE`);
+    const linhas = api().probe(a);
+    const semVia = (linhas ?? []).filter((l) => l.disponiveis === "NENHUMA").map((l) => l.id);
+    if (semVia.length) {
+      nota(`sem via nesta ficha: ${semVia.join(", ")}. Normal se o personagem não tem a habilidade; ` +
+           `se ele TEM e aparece NENHUMA, é defeito meu — me avise.`);
+    }
+    return linhas;
+  };
+
+  /** FASE 7 — as três formas do Curar. */
+  T.variantes = () => {
+    titulo("10. Curar: as três formas");
+    const base = api().catalog.obter("heal");
+    if (!base) return ok("entrada 'heal' existe", false);
+    const linhas = base.variants.map((v) => {
+      const s = api().catalog.comVariante(base, v.id);
+      return {
+        variante: game.i18n.localize(v.label),
+        alcance: s.targeting.rangeType,
+        pes: s.targeting.rangeFeet ?? "—",
+        alvos: s.targeting.maxTargets?.all ? "todos na área" : (s.targeting.maxTargets?.base ?? 1),
+        "exige disposto": s.targeting.requiresWilling ? "sim" : "não",
+      };
+    });
+    console.table(linhas);
+    ok("1 ação é toque", linhas[0].alcance === "touch");
+    ok("2 ações são 30 pés", linhas[1].alcance === "ranged" && linhas[1].pes === 30);
+    ok("3 ações são emanação sem teto",
+      linhas[2].alcance === "emanation" && linhas[2].alvos === "todos na área");
+    return linhas;
+  };
+
+  /** FASE 4 — global vs por curandeiro, lado a lado. */
+  T.escopo = (curandeiroA, curandeiroB, paciente) => {
+    titulo("escopo das imunidades: global vs por curandeiro");
+    const X = ator(curandeiroA), Y = ator(curandeiroB), A = ator(paciente);
+    if (!X || !Y || !A) return ok("preciso de três nomes de token na cena", false);
+    const ad = api().adapter, reg = api().cooldowns;
+    const linhas = reg.ids.map((id) => {
+      const porX = reg.consultar(id, { origem: X, alvo: A, adaptador: ad });
+      const porY = reg.consultar(id, { origem: Y, alvo: A, adaptador: ad });
+      return {
+        imunidade: id, escopo: porX.escopo,
+        [`por ${X.name}`]: porX.ativo ? "BLOQUEADO" : "livre",
+        [`por ${Y.name}`]: porY.ativo ? "BLOQUEADO" : "livre",
+        esperado: porX.escopo === "global" ? "os dois bloqueados" : `só ${X.name}`,
+      };
+    });
+    console.table(linhas);
+    return linhas;
+  };
+
+  /** FASE 4 — o que pesa sobre um alvo, curandeiro por curandeiro. */
+  T.imunidades = (nome) => {
+    titulo("imunidades em vigor");
+    const alvo = ator(nome);
+    if (!alvo) return ok("passe o nome de um token", false);
+    const ad = api().adapter, reg = api().cooldowns;
+    const linhas = [];
+    for (const id of reg.ids) {
+      const def = reg.efetiva(id, { origem: alvo, alvo, adaptador: ad });
+      for (const e of ad.cooldownEntries(alvo, def) ?? []) {
+        linhas.push({
+          imunidade: id, curandeiro: e.nome,
+          falta: api().time.formatDuration(Math.max(0, e.endsAt - api().time.now())),
+        });
+      }
+    }
+    console.log(`     alvo: ${alvo.name}`);
+    linhas.length ? console.table(linhas) : console.log("     nenhuma imunidade em vigor.");
+    return linhas;
+  };
+
+  /** FASE 5 — o que está bloqueado para este personagem agora. */
+  T.bloqueio = (nome) => {
+    titulo("o que está bloqueado agora");
+    const a = ator(nome);
+    const ad = api().adapter;
+    const linhas = api().catalog.ativas.map((spec) => {
+      const impedido = (spec.cooldowns ?? [])
+        .map((id) => api().cooldowns.consultar(id, { origem: a, alvo: a, adaptador: ad }))
+        .find((c) => c.ativo);
+      return { acao: spec.id, bloqueado: impedido ? "SIM" : "não", motivo: impedido?.detalhe ?? "—" };
+    });
+    console.table(linhas);
+    return linhas;
+  };
+
+  // ══════════════════════════════════════════════════════════════════════
+  //  PARTE B — ESCRITA. Muda efeitos e adianta o relógio.
+  // ══════════════════════════════════════════════════════════════════════
+
+  /**
+   * A bateria que a leitura não alcança: aplicar uma recarga, conferir que
+   * bloqueia, adiantar o relógio e conferir que soltou. Cobre os casos que só
+   * existem no tempo — e um deles (a recarga do Escudo não soltando) foi
+   * defeito real na 0.5.0.
+   */
+  T.escrita = async (alvoNome) => {
+    titulo("11. bateria que ESCREVE (recarga → bloqueio → tempo → soltou)");
+    const eu = ator();
+    const alvo = alvoNome ? ator(alvoNome) : eu;
+    if (!eu || !alvo) return ok("selecione um token (e passe o nome de um alvo)", false);
+
+    const ad = api().adapter, reg = api().cooldowns;
+    const inicioRelogio = api().time.now();
+    console.log(`%c     Escreve em ${eu.name} e ${alvo.name}, e adianta o relógio em 20 min.` +
+      `\n     Para desfazer o relógio no fim:  await game.time.advance(-1200)`,
+      "color:#e08a2e;font-weight:bold");
+
+    const c = (id, origem, destino) => reg.consultar(id, { origem, alvo: destino, adaptador: ad });
+    const aplicar = (id, origem, destino) =>
+      reg.aplicar(id, { origem, alvo: destino, adaptador: ad, inicioEm: api().time.now() });
+
+    // (a) a recarga do Escudo bloqueia — e o tempo a solta
+    await aplicar("shield-cooldown", eu, eu);
+    ok("Escudo: recarga aplicada BLOQUEIA", c("shield-cooldown", eu, eu).ativo === true);
+    await game.time.advance(600);
+    ok("Escudo: 10 minutos depois, LIBEROU", c("shield-cooldown", eu, eu).ativo === false,
+      "defeito real da 0.5.0, corrigido na 0.6.0");
+
+    // (b) as duas magias de escudo são independentes
+    await aplicar("glass-shield-cooldown", eu, eu);
+    ok("Glass Shield em recarga NÃO bloqueia o Escudo comum",
+      c("shield-cooldown", eu, eu).ativo === false && c("glass-shield-cooldown", eu, eu).ativo === true);
+    await reg.limpar("glass-shield-cooldown", { origem: eu, alvo: eu, adaptador: ad });
+    ok("Glass Shield: recarga removida", c("glass-shield-cooldown", eu, eu).ativo === false);
+
+    // (c) imunidade GLOBAL bloqueia qualquer conjurador
+    await aplicar("rousing-splash-immunity", eu, alvo);
+    ok("Rousing Splash: imunidade em vigor", c("rousing-splash-immunity", eu, alvo).ativo === true);
+    const outro = canvas.tokens.placeables.map((t) => t.actor).find((a) => a && a !== eu && a !== alvo);
+    if (outro) {
+      ok(`Rousing Splash: é GLOBAL (bloqueia ${outro.name} também)`,
+        c("rousing-splash-immunity", outro, alvo).ativo === true);
+    } else nota("só há um ator além do alvo; não deu para conferir o escopo global.");
+    await game.time.advance(600);
+    ok("Rousing Splash: 10 minutos depois, LIBEROU",
+      c("rousing-splash-immunity", eu, alvo).ativo === false);
+
+    // (d) impulse do Kineticist, pelo caminho de flags
+    await aplicar("oceans-balm-immunity", eu, alvo);
+    ok("Bálsamo do Oceano: imunidade em vigor (caminho de flags)",
+      c("oceans-balm-immunity", eu, alvo).ativo === true);
+    await reg.limpar("oceans-balm-immunity", { origem: eu, alvo, adaptador: ad });
+    ok("Bálsamo do Oceano: removida", c("oceans-balm-immunity", eu, alvo).ativo === false);
+
+    // (e) agrupamento: dois curandeiros, um efeito só
+    if (outro) {
+      await aplicar("battle-medicine-immunity", eu, alvo);
+      await aplicar("battle-medicine-immunity", outro, alvo);
+      const def = reg.efetiva("battle-medicine-immunity", { origem: eu, alvo, adaptador: ad });
+      const entradas = ad.cooldownEntries(alvo, def) ?? [];
+      ok("Medicina de Batalha: os dois curandeiros num efeito SÓ", entradas.length === 2,
+        `${entradas.length} entrada(s)`);
+      ok("…e o escopo continua por curandeiro",
+        c("battle-medicine-immunity", eu, alvo).ativo === true);
+      console.log(`     curandeiros no grupo: ${entradas.map((e) => e.nome).join(", ")}`);
+      nota(`deixei a imunidade da Medicina de Batalha em ${alvo.name} de propósito: ` +
+           `use-a para testar o pop-up de remoção (item 6 da lista manual).`);
+    }
+
+    console.log(`     relógio: ${api().time.format(inicioRelogio)} → ${api().time.format()}`);
+    return true;
+  };
+
+  // --- alavancas manuais --------------------------------------------------
+  T.aplicar = (id, origemNome, alvoNome) => api().cooldowns.aplicar(id, {
+    origem: ator(origemNome), alvo: ator(alvoNome) ?? ator(origemNome),
+    adaptador: api().adapter, inicioEm: api().time.now(),
+  });
+  T.limpar = (id, origemNome, alvoNome) => api().cooldowns.limpar(id, {
+    origem: ator(origemNome), alvo: ator(alvoNome) ?? ator(origemNome), adaptador: api().adapter,
+  });
+  T.shield = (nome) => api().adapter.triggerShieldBlock(ator(nome), { manual: true });
+  T.avancar = async (s = 600) => {
+    await game.time.advance(s);
+    console.log(`[TA] relógio → ${api().time.format()}`);
+  };
+  T.painel = (nome) => api().open(ator(nome));
+  T.painelGM = () => api().openGM();
+
+  // ══════════════════════════════════════════════════════════════════════
+  //  PARTE C — o que só olho e clique resolvem
+  // ══════════════════════════════════════════════════════════════════════
+
+  T.manual = () => console.log(`%c
+╔══════════════════════════════════════════════════════════════════════╗
+║  O QUE SÓ VOCÊ CONSEGUE TESTAR                                       ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+ 1. ALVO MIRADO  ← se falhar, pare e me avise: nada do resto vale
+    Painel → ação → alvo → Resolver. O alvo tem de aparecer MIRADO na cena.
+
+ 2. IMUNIDADE SÓ NO RESULTADO
+    Tratar Ferimentos e CANCELAR o diálogo → o painel avisa que não aplicou,
+    e o paciente continua tratável.
+    Tratar Ferimentos e ROLAR → a imunidade nasce, com o nome do curandeiro.
+
+ 3. PAINEL VIVO
+    Com o painel aberto: dê um item a alguém, ou remova uma imunidade.
+    A tela muda sozinha, sem fechar e reabrir.
+
+ 4. CURAR × FERIR
+    Com um aliado de void healing na cena (ver a tabela do item 7 acima),
+    escolher Curar: ele aparece em vermelho com o motivo. Ferir: inverte.
+    Trocar 1/2/3 ações: o alcance muda, e a de 3 ações seleciona todo mundo.
+
+ 5. OS DOIS ESCUDOS
+    Bloquear com Glass Shield NÃO pode impedir de lançar Escudo, nem o contrário.
+
+ 6. APAGAR IMUNIDADE COM DOIS CURANDEIROS
+    (a bateria de escrita já deixou duas prontas no alvo)
+    UM ícone só no painel de efeitos. Tentar apagar por QUALQUER caminho →
+    abre o pop-up perguntando de qual. Confirmar sem marcar → não remove nada.
+
+ 7. OS TRÊS CAMINHOS ATÉ O PAINEL
+    a) botão à ESQUERDA do cabeçalho da ficha, com "Assistant" ao lado;
+    b) botão no HUD do token;
+    c) botão do Mestre no menu à esquerda → lista só tokens SEM dono de
+       jogador, e o interruptor inclui os dos jogadores.
+
+ 8. MEDICINA DE BATALHA PUXA O TRATAR FERIMENTOS
+    Resolver → o chat mostra o card da MEDICINA DE BATALHA e abre o diálogo
+    do TRATAR FERIMENTOS. Os dois, nessa ordem.
+
+ 9. ROUSING SPLASH: A MAGIA PASSA, OS PV NÃO
+    Duas vezes no mesmo alvo dentro de 10 min. O segundo lançamento ACONTECE,
+    mas os PV temporários são recusados. É de propósito.
+
+10. EXPIRAÇÃO DENTRO DE UM ENCONTRO
+    Combate ABERTO, adiantar 1 hora → uma imunidade de 1 h tem de sumir.
+    Repita com um token que NÃO está na iniciativa — foi o que te confundiu
+    no teste passado.
+`, "color:#b07de8");
+
+  T.ajuda = () => console.log(`%c
+  await TA.tudo()        leitura, não muda nada
+  await TA.tudo(true)    inclui a bateria que ESCREVE (+20 min no relógio)
+
+  investigação avulsa:
+  TA.parede("Nome")              quais paredes bloqueiam a linha até alguém
+  TA.escopo("X","Y","Paciente")  global vs por curandeiro, lado a lado
+  TA.imunidades("Alvo")          o que pesa sobre alguém, curandeiro a curandeiro
+  TA.bloqueio()                  o que está bloqueado para o selecionado
+  TA.painel() / TA.painelGM()    abre os painéis
+  TA.shield()                    dispara o Shield Block manual
+  TA.aplicar(id) / TA.limpar(id) / TA.avancar(600)
+  TA.manual()                    relê a lista do que é manual
+`, "color:#b07de8");
+
+  T.tudo = async (escrever = false) => {
+    falhas = 0; avisos = 0;
+    console.log("%c\nTROVADOR ASSISTANT — teste completo",
+      "font-size:15px;font-weight:bold;color:#b07de8");
+    T.versao(); T.dados(); T.autoteste(); T.marcacao();
+    T.regua(); T.natureza(); T.requisitos(); T.probe(); T.variantes();
+    if (escrever) await T.escrita();
+    else console.log("%c\n  A bateria que ESCREVE não rodou. Para incluí-la:  await TA.tudo(true)" +
+      "\n  Ela adianta o relógio em 20 minutos — use em cena de teste.",
+      "color:#e08a2e;font-weight:bold");
+    titulo(falhas ? `${falhas} FALHA(S) e ${avisos} aviso(s) — me mande o console INTEIRO`
+                  : `tudo certo na parte automática (${avisos} aviso(s))`);
+    T.manual();
+    return { falhas, avisos };
+  };
+
+  globalThis.TA = T;
+  console.log("%c[TA] pronto. Selecione o curandeiro e rode:  await TA.tudo()" +
+    "\n     Para incluir a bateria que escreve:  await TA.tudo(true)" +
+    "\n     Lista de comandos:  TA.ajuda()",
+    "color:#b07de8;font-size:14px;font-weight:bold");
+})();

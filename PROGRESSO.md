@@ -320,7 +320,7 @@ próximo agente lê.
 - **P13 — TESTE CONSOLIDADO da 0.9.0.** Substitui P10, P11 e P12, que se
   acumularam sem teste em mesa. Instalar (arrastar,
   `sudo systemctl restart foundryvtt`, **Ctrl+Shift+R**), colar
-  `research/fase7-teste-consolidado.js` no console com o curandeiro
+  `research/TESTE.js` no console com o curandeiro
   selecionado e rodar `await TA.tudo()`. Ele confere sozinho: versão,
   catálogo (16 ações, 11 cooldowns), cooldown órfão, se dá para marcar alvo,
   a tabela de quem é curado por Curar e por Ferir, o filtro de requisitos,
@@ -330,6 +330,10 @@ próximo agente lê.
   confere que soltou (ESCREVE e adianta 20 minutos). No fim imprime a lista do
   que só olho e clique resolvem, com dez itens. **Mandar o console inteiro** —
   foi o log, não o sintoma, que pegou os dois defeitos mais graves até agora.
+
+  **Os roteiros antigos foram para `research/_antigos/` e não devem mais ser
+  rodados** — `TESTE.js` é o único. A tabela de equivalência está no LEIA-ME de
+  lá.
 
   *(A primeira versão deste roteiro NÃO cobria tudo. O Will perguntou se cobria;
   fui conferir item a item em vez de responder de memória, e faltavam cinco: a
