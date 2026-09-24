@@ -12,11 +12,11 @@
  * Um aliado imune continua na lista, apagado e com o motivo escrito. Esconder
  * faria o jogador perguntar "cadê o Bighorn?"; mostrar responde antes.
  *
- * O que ainda NÃO existe aqui é a resolução: rolar o teste, aplicar a cura,
- * mandar o card para o chat. Isso é FASE 5. O botão "Resolver" existe, está
- * desabilitado e diz por quê — é a casca definitiva, não um protótipo a jogar
- * fora. Os botões de imunidade, esses sim, já funcionam: são a alavanca de
- * teste da FASE 4.
+ * O botão "Resolver" ACIONA O SISTEMA: o módulo marca os alvos escolhidos e
+ * chama o caminho do Pathfinder 2e que resolve aquela ação (ver
+ * adapters/pf2e/resolve.js). Ele não rola dados nem calcula cura — isso é do
+ * sistema, e refazer seria o erro que a regra R5 existe para impedir. Depois de
+ * resolver, as imunidades declaradas pela ação são aplicadas sozinhas.
  */
 
 import { MODULE_ID, log, t, rotulo } from "../core/constants.js";
@@ -24,6 +24,7 @@ import { ActionCatalog } from "../core/ActionCatalog.js";
 import { CooldownRegistry } from "../core/CooldownRegistry.js";
 import { resolver as resolverAlvos } from "../core/TargetResolver.js";
 import { TimeService } from "../core/TimeService.js";
+import { escolherOrigens } from "./ImmunityDialog.js";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = (v) => foundry.utils.escapeHTML(String(v ?? ""));
@@ -56,6 +57,7 @@ export class AssistPanel extends ApplicationV2 {
       limpar: AssistPanel.#limpar,
       shieldBlock: AssistPanel.#shieldBlock,
       resolver: AssistPanel.#resolver,
+      gerirImunidade: AssistPanel.#gerirImunidade,
       atualizar: AssistPanel.#atualizar,
       focar: AssistPanel.#focar,
     },
@@ -154,7 +156,9 @@ export class AssistPanel extends ApplicationV2 {
     const vazio = `<li class="ta-vazio">${t("Assist.NoActions")}</li>`;
 
     const vigor = ctx.emVigor.length
-      ? ctx.emVigor.map((c) => `<li class="ta-vigor">${esc(c.detalhe ?? c.id)}</li>`).join("")
+      ? ctx.emVigor.map((c) =>
+          `<li class="ta-vigor" data-action="gerirImunidade" data-cooldown-id="${esc(c.id)}"` +
+          ` data-tooltip="${t("Assist.ManageImmunity")}">${esc(c.detalhe ?? c.id)}</li>`).join("")
       : `<li class="ta-vazio">${t("Assist.NoCooldowns")}</li>`;
 
     return [
@@ -233,8 +237,7 @@ export class AssistPanel extends ApplicationV2 {
     const max = ctx.alvos?.maxAlvos ?? 1;
 
     const botoes = [
-      `<button type="button" data-action="resolver" disabled ` +
-        `data-tooltip="${t("Assist.ResolvePending")}">` +
+      `<button type="button" data-action="resolver" ${spec ? "" : "disabled"} class="ta-primario">` +
         `<i class="fa-solid fa-dice-d20"></i> ${t("Assist.Resolve")}</button>`,
       `<button type="button" data-action="aplicar" ${temCooldown ? "" : "disabled"}>` +
         `<i class="fa-solid fa-hourglass-start"></i> ${t("Assist.Apply")}</button>`,
@@ -308,13 +311,37 @@ export class AssistPanel extends ApplicationV2 {
     const escolhidos = (resultado?.candidatos ?? []).filter((c) => this.#selecao.has(c.tokenId));
     if (!escolhidos.length) return void ui.notifications?.warn(t("Assist.SelectTargetFirst"));
 
-    // O carimbo do INÍCIO da atividade, um só para todos os alvos: a imunidade
-    // do Tratar Ferimentos dura 1 hora a partir de quando o tratamento COMEÇOU,
-    // não de quando terminou — "once per hour, not once per 70 minutes" (A4).
+    const aplicados = await this.#aplicarCooldowns(spec, escolhidos, { todos: true });
+    if (aplicados) ui.notifications?.info(t("Assist.Applied", { n: aplicados }));
+    await this.render();
+  }
+
+  /**
+   * Aplica os cooldowns de uma ação.
+   *
+   * `todos: false` PULA os cooldowns disparados por evento (`applyOn`) — é o
+   * caso do Escudo: a recarga de 10 minutos não nasce de lançar a magia, e sim
+   * de usar o Shield Block. Resolver a ação não pode criá-la; o botão manual,
+   * que é alavanca de teste, pode.
+   *
+   * O carimbo do INÍCIO é um só para todos os alvos: a imunidade do Tratar
+   * Ferimentos dura 1 hora a partir de quando o tratamento COMEÇOU, não de
+   * quando terminou — "once per hour, not once per 70 minutes" (A4).
+   */
+  async #aplicarCooldowns(spec, escolhidos, { todos = false } = {}) {
     const inicio = TimeService.now();
+    const portadores = escolhidos.length ? escolhidos : [{ actor: this.actor, name: this.actor?.name }];
     let aplicados = 0;
-    for (const c of escolhidos) {
-      for (const id of ids) {
+
+    for (const id of spec.cooldowns ?? []) {
+      const def = CooldownRegistry.definicao(id);
+      if (!todos && def?.applyOn?.length) {
+        log.debug(`${id} não se aplica ao resolver: depende de ${def.applyOn.join(", ")}`);
+        continue;
+      }
+      // Cooldown que mora em quem age acontece UMA vez, não uma por alvo.
+      const destinos = def?.appliesTo === "origin" ? [portadores[0]] : portadores;
+      for (const c of destinos) {
         try {
           await CooldownRegistry.aplicar(id, {
             origem: this.actor, alvo: c.actor, adaptador: this.#adaptador, inicioEm: inicio,
@@ -326,8 +353,7 @@ export class AssistPanel extends ApplicationV2 {
         }
       }
     }
-    if (aplicados) ui.notifications?.info(t("Assist.Applied", { n: aplicados }));
-    await this.render();
+    return aplicados;
   }
 
   static async #limpar() {
@@ -340,6 +366,14 @@ export class AssistPanel extends ApplicationV2 {
     for (const c of escolhidos) {
       for (const id of spec.cooldowns) {
         try {
+          // Com vários curandeiros sobre o mesmo alvo, perguntar de qual —
+          // apagar tudo devolveria a ação a quem a regra não devolveu.
+          const entradas = this.#entradas(id, c.actor);
+          if (entradas.length > 1) {
+            const def = CooldownRegistry.efetiva(id, { origem: this.actor, alvo: c.actor, adaptador: this.#adaptador });
+            await escolherOrigens(c.actor, def, entradas, { adaptador: this.#adaptador });
+            continue;
+          }
           await CooldownRegistry.limpar(id, { origem: this.actor, alvo: c.actor, adaptador: this.#adaptador });
         } catch (err) {
           log.error(`limpar ${id} em ${c.name}:`, err?.message ?? err);
@@ -350,14 +384,74 @@ export class AssistPanel extends ApplicationV2 {
     await this.render();
   }
 
+  /** Curandeiros que hoje seguram esta imunidade sobre este ator. */
+  #entradas(id, ator) {
+    const def = CooldownRegistry.efetiva(id, { origem: this.actor, alvo: ator, adaptador: this.#adaptador });
+    return def ? (this.#adaptador?.cooldownEntries?.(ator, def) ?? []) : [];
+  }
+
+  /** Clique na lista "em vigor": abre o pop-up de remoção por curandeiro. */
+  static async #gerirImunidade(_evento, alvo) {
+    const id = alvo?.dataset?.cooldownId;
+    if (!id) return;
+    const def = CooldownRegistry.efetiva(id, { origem: this.actor, alvo: this.actor, adaptador: this.#adaptador });
+    const entradas = this.#entradas(id, this.actor);
+    if (!def || !entradas.length) return void ui.notifications?.info(t("Immunity.NothingToRemove"));
+    await escolherOrigens(this.actor, def, entradas, { adaptador: this.#adaptador });
+    await this.render();
+  }
+
   static async #shieldBlock() {
     const feito = await this.#adaptador?.triggerShieldBlock?.(this.actor, { manual: true });
     ui.notifications?.[feito ? "info" : "warn"](t(feito ? "Assist.ShieldDone" : "Assist.ShieldNone"));
     await this.render();
   }
 
+  /**
+   * Resolve de verdade: marca os alvos, aciona o sistema, aplica as imunidades.
+   *
+   * Recusa alvos bloqueados em vez de "resolver assim mesmo" — era exatamente a
+   * queixa do Will sobre o Escudo: a imunidade existia e não impedia nada.
+   */
   static async #resolver() {
-    ui.notifications?.info(t("Assist.ResolvePending"));
+    const spec = this.#acaoId ? ActionCatalog.obter(this.#acaoId) : null;
+    if (!spec) return void ui.notifications?.warn(t("Assist.PickAction"));
+
+    const resultado = this.#recalcular();
+    const escolhidos = (resultado?.candidatos ?? []).filter((c) => this.#selecao.has(c.tokenId));
+    const precisaAlvo = (spec.targeting?.rangeType ?? "touch") !== "self";
+    if (precisaAlvo && !escolhidos.length) return void ui.notifications?.warn(t("Assist.SelectTargetFirst"));
+
+    const bloqueados = escolhidos.filter((c) => c.blocked);
+    if (bloqueados.length) {
+      return void ui.notifications?.warn(t("Assist.BlockedTargets", {
+        nomes: bloqueados.map((c) => c.name).join(", "),
+      }));
+    }
+
+    let saida = null;
+    try {
+      saida = await this.#adaptador?.resolve?.(this.actor, spec, escolhidos);
+    } catch (err) {
+      log.error(`resolver ${spec.id}:`, err?.message ?? err);
+      return void ui.notifications?.error(`${rotulo(spec.label, spec.id)}: ${err?.message ?? err}`);
+    }
+
+    // Nenhuma via respondeu. Dizer isso é obrigatório: fingir que resolveu e
+    // aplicar a imunidade deixaria o personagem bloqueado sem ter agido.
+    if (!saida) {
+      return void ui.notifications?.warn(t("Assist.NoResolutionPath", {
+        acao: rotulo(spec.label, spec.id),
+      }));
+    }
+
+    const aplicados = await this.#aplicarCooldowns(spec, escolhidos, { todos: false });
+    ui.notifications?.info(t("Assist.Resolved", {
+      acao: rotulo(spec.label, spec.id),
+      via: saida.via,
+      n: aplicados,
+    }));
+    await this.render();
   }
 }
 

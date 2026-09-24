@@ -2,6 +2,43 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.5.0] — 2026-09-24
+Os quatro retornos do Will sobre a 0.4.0, um por um.
+
+### Corrigido
+- **A imunidade agora IMPEDE, não só avisa.** Era o defeito mais sério: o Escudo
+  continuava sendo lançado e continuava afetando a personagem. Passaram a existir
+  dois bloqueios — o card de chat (impede o lançamento) e a criação do efeito
+  (impede a consequência mecânica) — porque só o primeiro deixaria outros
+  caminhos passarem, e só o segundo deixaria a magia "acontecer" na mesa.
+  Desligável em *Imunidade impede de verdade*, para quem quiser o módulo só como
+  informante. O bloqueio pelo card vale apenas para recargas de quem age, como
+  a do Escudo: julgar imunidade do alvo antes de saber quem é o alvo recusaria
+  ações legítimas, que é um defeito pior.
+
+### Adicionado
+- **O botão Resolver funciona.** Ele marca os alvos escolhidos e aciona o
+  Pathfinder 2e — o módulo não rola dados nem calcula cura, porque o sistema já
+  faz isso bem. Como o PF2e já mudou a casa das ações mais de uma vez, cada ação
+  declara uma CASCATA de caminhos e o motor usa o primeiro que existir na
+  instalação. Se nenhum existir, o painel diz isso em vez de fingir que
+  resolveu. `TrovadorAssistant.probe()` imprime o que existe aí.
+- **A imunidade diz de qual curandeiro veio**: "imune ao Tratar Ferimentos de
+  Azzik até 14:20 (faltam 43 min)".
+- **Imunidade agrupada num efeito só.** A Medicina de Batalha é por curandeiro,
+  e um efeito por curandeiro enchia o painel de ícones idênticos que não diziam
+  de quem eram. Agora há um efeito com a lista dentro, e cada curandeiro mantém
+  o seu próprio relógio. Quem bloqueia é a entrada; a duração do efeito só serve
+  para o sistema apagar o ícone quando a última vencer.
+- **Botão direito no ícone da imunidade** abre a janela que pergunta de qual (ou
+  quais, ou todos) curandeiros remover. Apagar o efeito inteiro devolveria a
+  ação a quem a regra não devolveu. A mesma janela abre pela lista "em vigor" do
+  painel.
+
+### Mudado
+- **Botão da ficha à esquerda, com o nome ao lado do ícone.** O canto superior
+  direito fica para o botão de fechar.
+
 ## [0.4.0] — 2026-09-24
 ### Adicionado
 - **Imunidades e recargas (pedidos 3 e 4).** O módulo agora aplica, consulta e

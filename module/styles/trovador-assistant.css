@@ -304,3 +304,66 @@
 /* Botão injetado no HUD do token e no cabeçalho da ficha. */
 .ta-entrada.control-icon i { color: var(--ta-laranja); }
 .ta-entrada.header-control { color: var(--ta-laranja); }
+
+/* --- 0.5.0: botão da ficha, resolução e imunidade agrupada -------------- */
+
+/* Botão no cabeçalho da ficha: à esquerda, com o nome ao lado do ícone. */
+.ta-entrada.ta-ficha {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  width: auto;
+  flex: 0 0 auto;
+  margin-right: 0.5rem;
+  padding: 0.05rem 0.45rem;
+  background: rgba(74, 42, 94, 0.55);
+  border: 1px solid var(--ta-laranja-sub);
+  border-radius: 3px;
+  color: var(--ta-laranja);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ta-entrada.ta-ficha:hover {
+  background: rgba(123, 79, 150, 0.75);
+  border-color: var(--ta-laranja);
+}
+
+.ta-entrada.ta-ficha span { font-weight: 600; letter-spacing: 0.02em; }
+
+.trovador-assistant .ta-botoes button.ta-primario {
+  border-color: var(--ta-laranja);
+  color: var(--ta-laranja);
+  font-weight: 600;
+}
+
+/* A lista "em vigor" agora é clicável: abre a remoção por curandeiro. */
+.trovador-assistant .ta-vigor[data-action] { cursor: pointer; }
+.trovador-assistant .ta-vigor[data-action]:hover {
+  background: rgba(123, 79, 150, 0.25);
+  border-left-color: var(--ta-laranja);
+}
+
+/* Pop-up "de qual curandeiro?" */
+.trovador-assistant.ta-imunidade .ta-origens {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: 0.5rem;
+}
+
+.trovador-assistant .ta-linha-origem {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.4rem;
+  border-left: 3px solid var(--ta-imune);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.trovador-assistant .ta-linha-origem:hover { background: rgba(123, 79, 150, 0.25); }
+.trovador-assistant .ta-linha-origem input { width: auto; flex: 0 0 auto; }
+.trovador-assistant .ta-origem-nome { flex: 1 1 auto; font-weight: 600; }

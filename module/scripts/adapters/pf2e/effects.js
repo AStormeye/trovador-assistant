@@ -5,12 +5,42 @@
  * sozinho — o pedido para automatizar isso foi aberto no repositório do PF2e e
  * fechado como "not planned". É exatamente a lacuna que este módulo preenche.
  *
+ * ── AGRUPAMENTO (pedido do Will, 0.5.0) ──────────────────────────────────────
+ * A Medicina de Batalha é imunidade POR CURANDEIRO. Um efeito por curandeiro
+ * enche o painel de efeitos do paciente com ícones idênticos, e nenhum deles diz
+ * de quem veio. Então, para toda imunidade que mora NO ALVO, existe UM efeito só
+ * e a lista de curandeiros vive numa flag:
+ *
+ *   flags["trovador-assistant"].grupo = {
+ *     definicao: "battle-medicine-immunity",
+ *     base: "Effect: Battle Medicine Immunity",
+ *     entradas: [{ origem: "Actor.xxx", nome: "Azzik", startedAt, endsAt }, ...]
+ *   }
+ *
+ * QUEM MANDA NO BLOQUEIO É A ENTRADA, não a duração do efeito. A duração do
+ * efeito serve só para o `EffectTracker` do sistema apagar o ícone quando a
+ * última entrada vencer — por isso ela é arredondada para cima sem dó. Assim o
+ * módulo não briga com o motor de expiração do sistema (R5) e ainda assim cada
+ * curandeiro tem o seu próprio relógio.
+ *
+ * O Escudo continua com um efeito simples: a recarga é de quem lançou, não tem
+ * "vários curandeiros" possível.
+ *
  * Tudo aqui roda no Mestre eleito, chamado pelo SocketBridge.
  */
 
 import { FLAG_SCOPE, log } from "../../core/constants.js";
 
 const UNIDADES = { rounds: 6, minutes: 60, hours: 3600, days: 86400 };
+
+/**
+ * Passe livre para as escritas do próprio módulo.
+ *
+ * Sem isto, o bloqueio de `enforcement.js` poderia recusar a criação da própria
+ * imunidade — o módulo impedindo a si mesmo, que é o tipo de laço que só
+ * aparece em mesa, tarde.
+ */
+const NOSSO = { [FLAG_SCOPE]: { bypass: true } };
 
 /** `start.value` + duração, em segundos de mundo. Null quando ilimitado. */
 function fimDoEfeito(efeito) {
@@ -21,36 +51,110 @@ function fimDoEfeito(efeito) {
 }
 
 /**
+ * Esta definição usa efeito agrupado?
+ * Regra: sim quando o efeito mora no ALVO (é lá que vários curandeiros se
+ * acumulam). `group` no JSON tem a última palavra, para o dado mandar no código.
+ */
+function ehAgrupado(definicao) {
+  return definicao.group ?? (definicao.appliesTo !== "origin");
+}
+
+const grupoDe = (efeito) => efeito?.flags?.[FLAG_SCOPE]?.grupo ?? null;
+
+const entradasVivas = (grupo, agora) =>
+  (grupo?.entradas ?? []).filter((e) => e.endsAt == null || e.endsAt > agora);
+
+function acharEfeitoGrupo(ator, definicao) {
+  return ator?.itemTypes?.effect?.find(
+    (e) => grupoDe(e)?.definicao === definicao.id) ?? null;
+}
+
+/** Nome visível: com um curandeiro, o nome dele; com vários, a contagem. */
+function nomeDoGrupo(base, entradas) {
+  if (!entradas.length) return base;
+  if (entradas.length === 1) return `${base} (${entradas[0].nome})`;
+  return `${base} (${entradas.length})`;
+}
+
+/**
+ * Converte segundos numa duração que o efeito do PF2e entende, arredondando
+ * PARA CIMA. O ícone pode sobreviver alguns segundos a mais que a imunidade —
+ * não importa, porque quem bloqueia é a entrada.
+ */
+function duracaoDe(segundos) {
+  for (const unit of ["days", "hours", "minutes"]) {
+    const fator = UNIDADES[unit];
+    if (segundos >= fator) return { value: Math.ceil(segundos / fator), unit };
+  }
+  return { value: Math.max(1, Math.ceil(segundos / UNIDADES.rounds)), unit: "rounds" };
+}
+
+/**
  * Procura o cooldown no ator.
  *
  * O `scope` decide a pergunta:
  *   global     → "existe este efeito, de quem quer que seja?"
  *   per-origin → "existe este efeito VINDO DESTA origem?"
  *
- * E a checagem é sempre `!isExpired`, nunca a mera presença: um efeito vencido
+ * E a checagem é sempre "não venceu", nunca a mera presença: um efeito vencido
  * pode continuar no ator se a remoção automática do sistema estiver desligada.
  */
 export function procurarCooldown(ator, definicao, origemAtor) {
   if (!ator) return null;
+  const agora = game.time.worldTime;
 
+  // 1. efeito agrupado (o caminho novo)
+  if (ehAgrupado(definicao)) {
+    const efeito = acharEfeitoGrupo(ator, definicao);
+    if (efeito) {
+      const vivas = entradasVivas(grupoDe(efeito), agora);
+      const relevantes = definicao.scope === "per-origin"
+        ? vivas.filter((e) => e.origem === origemAtor?.uuid)
+        : vivas;
+      if (relevantes.length) {
+        const ultima = relevantes.reduce((a, b) =>
+          (b.endsAt ?? Infinity) > (a.endsAt ?? Infinity) ? b : a);
+        return {
+          tipo: "grupo",
+          id: efeito.id,
+          nome: efeito.name,
+          endsAt: ultima.endsAt ?? null,
+          origens: relevantes.map((e) => e.nome),
+          entradas: vivas,
+          efeito,
+        };
+      }
+    }
+  }
+
+  // 2. efeito simples — o Escudo, e o que a 0.4.0 tiver deixado pelo caminho
   if (definicao.effectUuid) {
     const achado = ator.itemTypes?.effect?.find((e) => {
       if (e.sourceId !== definicao.effectUuid) return false;
+      if (grupoDe(e)) return false;          // já tratado acima
       if (e.isExpired) return false;
       if (definicao.scope !== "per-origin") return true;
       return e.system?.context?.origin?.actor === origemAtor?.uuid;
     });
     if (achado) {
-      return { tipo: "effect", id: achado.id, nome: achado.name, endsAt: fimDoEfeito(achado), efeito: achado };
+      const nomeOrigem = achado.system?.context?.origin?.actor
+        ? fromUuidSync(achado.system.context.origin.actor)?.name ?? null
+        : null;
+      return {
+        tipo: "effect", id: achado.id, nome: achado.name,
+        endsAt: fimDoEfeito(achado),
+        origens: nomeOrigem ? [nomeOrigem] : [],
+        efeito: achado,
+      };
     }
   }
 
-  // Sem efeito de compêndio: flags, com timestamps absolutos.
+  // 3. sem efeito de compêndio: flags, com timestamps absolutos
   const guardados = ator.flags?.[FLAG_SCOPE]?.cooldowns ?? {};
   const registro = guardados[chaveFlag(definicao, origemAtor)];
   if (!registro) return null;
-  if (registro.endsAt != null && registro.endsAt <= game.time.worldTime) return null;
-  return { tipo: "flag", ...registro };
+  if (registro.endsAt != null && registro.endsAt <= agora) return null;
+  return { tipo: "flag", origens: [], ...registro };
 }
 
 function chaveFlag(definicao, origemAtor) {
@@ -59,53 +163,116 @@ function chaveFlag(definicao, origemAtor) {
     : definicao.id;
 }
 
+/** O que está em vigor sobre este ator, com nome e relógio de cada curandeiro. */
+export function detalharGrupo(ator, definicao) {
+  const efeito = acharEfeitoGrupo(ator, definicao);
+  if (!efeito) return [];
+  return entradasVivas(grupoDe(efeito), game.time.worldTime);
+}
+
 /**
- * Aplica o cooldown. Monta o `system.context` completo, porque é ele que torna
- * o escopo per-origin possível: sem `context.origin.actor` gravado não há como
- * distinguir "imune ao Battle Medicine DELE" de "imune ao de qualquer um".
+ * Aplica o cooldown.
+ *
+ * No caminho agrupado, reaplicar pelo mesmo curandeiro SUBSTITUI a entrada dele
+ * (a janela reinicia) e não cria uma segunda — foi o que encheu a tela do Will.
  */
 export async function aplicarCooldown(portador, definicao, { origem, alvo, item, comeco }) {
   if (!portador) throw new Error("cooldown sem portador");
+  const agora = game.time.worldTime;
+  const inicio = comeco ?? agora;
+  const fim = inicio + (definicao.durationSeconds ?? 0);
+
+  if (ehAgrupado(definicao) && definicao.effectUuid) {
+    const entrada = {
+      origem: origem?.uuid ?? null,
+      nome: origem?.name ?? "?",
+      startedAt: inicio,
+      endsAt: fim,
+    };
+    const existente = acharEfeitoGrupo(portador, definicao);
+
+    if (existente) {
+      const grupo = grupoDe(existente);
+      const entradas = [
+        ...entradasVivas(grupo, agora).filter((e) => e.origem !== entrada.origem),
+        entrada,
+      ];
+      await aplicarEntradas(portador, existente, grupo.base ?? existente.name, definicao, entradas, agora);
+      log.info(`cooldown ${definicao.id}: ${entrada.nome} entrou no grupo de ${portador.name} (${entradas.length} no total)`);
+      return { tipo: "grupo", id: existente.id, entradas: entradas.length };
+    }
+
+    const fonte = await montarFonte(definicao, { origem, alvo, item, comeco: inicio });
+    const base = fonte.name;
+    fonte.name = nomeDoGrupo(base, [entrada]);
+    foundry.utils.setProperty(fonte, `flags.${FLAG_SCOPE}.grupo`,
+      { definicao: definicao.id, base, entradas: [entrada] });
+    fonte.system.duration = { ...fonte.system.duration, ...duracaoDe(Math.max(1, fim - agora)) };
+    fonte.system.start = { value: agora, initiative: null };
+
+    const [criado] = await portador.createEmbeddedDocuments("Item", [fonte], NOSSO);
+    log.info(`cooldown ${definicao.id} aplicado em ${portador.name} por ${entrada.nome}`);
+    return { tipo: "grupo", id: criado?.id ?? null, entradas: 1 };
+  }
 
   if (definicao.effectUuid) {
-    const doc = await fromUuid(definicao.effectUuid);
-    if (!doc) throw new Error(`efeito ${definicao.effectUuid} não encontrado no compêndio`);
-
-    const fonte = doc.toObject();
-    fonte._id = null;
-    fonte.system.context = {
-      origin: {
-        actor: origem?.uuid ?? null,
-        token: origem?.getActiveTokens?.(true, true)?.[0]?.uuid ?? null,
-        item: item?.uuid ?? null,
-        spellcasting: null,
-        rollOptions: item?.getOriginData?.()?.rollOptions ?? [],
-      },
-      target: alvo ? { actor: alvo.uuid, token: alvo.getActiveTokens?.(true, true)?.[0]?.uuid ?? null } : null,
-      roll: null,
-    };
-    // O carimbo de início é o que faz a janela do Treat Wounds cobrir os 10 min
-    // de tratamento em vez de começar depois deles.
-    fonte.system.start = { value: comeco ?? game.time.worldTime, initiative: null };
-
-    // Se a definição encurtou a duração (Continual Recovery, Godless Healing),
-    // o efeito do compêndio precisa ser ajustado — senão ele traz a duração cheia.
+    const fonte = await montarFonte(definicao, { origem, alvo, item, comeco: inicio });
     ajustarDuracao(fonte, definicao.durationSeconds);
-
-    const [criado] = await portador.createEmbeddedDocuments("Item", [fonte]);
-    log.info(`cooldown ${definicao.id} aplicado em ${portador.name}` +
-             (definicao.aplicado?.length ? ` (override: ${definicao.aplicado.join(", ")})` : ""));
+    const [criado] = await portador.createEmbeddedDocuments("Item", [fonte], NOSSO);
+    log.info(`cooldown ${definicao.id} aplicado em ${portador.name}`);
     return { tipo: "effect", id: criado?.id ?? null };
   }
 
-  const registro = {
-    id: definicao.id,
-    startedAt: comeco ?? game.time.worldTime,
-    endsAt: (comeco ?? game.time.worldTime) + (definicao.durationSeconds ?? 0),
-    origem: origem?.id ?? null,
-  };
+  const registro = { id: definicao.id, startedAt: inicio, endsAt: fim, origem: origem?.id ?? null };
   await portador.update({ [`flags.${FLAG_SCOPE}.cooldowns.${chaveFlag(definicao, origem)}`]: registro });
   return { tipo: "flag", ...registro };
+}
+
+/** Grava a lista de entradas, o nome e a duração do efeito agrupado. */
+async function aplicarEntradas(portador, efeito, base, definicao, entradas, agora) {
+  if (!entradas.length) {
+    await portador.deleteEmbeddedDocuments("Item", [efeito.id], NOSSO);
+    return null;
+  }
+  const maior = entradas.reduce((m, e) => Math.max(m, e.endsAt ?? 0), 0);
+  await portador.updateEmbeddedDocuments("Item", [{
+    _id: efeito.id,
+    name: nomeDoGrupo(base, entradas),
+    [`flags.${FLAG_SCOPE}.grupo`]: { definicao: definicao.id, base, entradas },
+    "system.start.value": agora,
+    "system.duration.value": duracaoDe(Math.max(1, maior - agora)).value,
+    "system.duration.unit": duracaoDe(Math.max(1, maior - agora)).unit,
+  }], NOSSO);
+  return entradas.length;
+}
+
+/**
+ * Monta o documento do efeito a partir do compêndio, com o `system.context`
+ * completo — é ele que torna o escopo per-origin possível: sem
+ * `context.origin.actor` gravado não há como distinguir "imune ao Battle
+ * Medicine DELE" de "imune ao de qualquer um".
+ */
+async function montarFonte(definicao, { origem, alvo, item, comeco }) {
+  const doc = await fromUuid(definicao.effectUuid);
+  if (!doc) throw new Error(`efeito ${definicao.effectUuid} não encontrado no compêndio`);
+
+  const fonte = doc.toObject();
+  fonte._id = null;
+  fonte.system.context = {
+    origin: {
+      actor: origem?.uuid ?? null,
+      token: origem?.getActiveTokens?.(true, true)?.[0]?.uuid ?? null,
+      item: item?.uuid ?? null,
+      spellcasting: null,
+      rollOptions: item?.getOriginData?.()?.rollOptions ?? [],
+    },
+    target: alvo ? { actor: alvo.uuid, token: alvo.getActiveTokens?.(true, true)?.[0]?.uuid ?? null } : null,
+    roll: null,
+  };
+  // O carimbo de início é o que faz a janela do Treat Wounds cobrir os 10 min
+  // de tratamento em vez de começar depois deles.
+  fonte.system.start = { value: comeco ?? game.time.worldTime, initiative: null };
+  return fonte;
 }
 
 /** Converte segundos para a unidade que o efeito do compêndio já usa. */
@@ -121,14 +288,35 @@ function ajustarDuracao(fonte, segundos) {
   }
 }
 
-export async function limparCooldown(portador, definicao, origemAtor) {
+/**
+ * Remove. Sem `origens`, remove o que couber ao escopo: a entrada do curandeiro
+ * informado (per-origin) ou o grupo inteiro (global).
+ */
+export async function limparCooldown(portador, definicao, origemAtor, { origens = null } = {}) {
   if (!portador) return null;
+  const agora = game.time.worldTime;
+
+  if (ehAgrupado(definicao)) {
+    const efeito = acharEfeitoGrupo(portador, definicao);
+    if (efeito) {
+      const grupo = grupoDe(efeito);
+      const vivas = entradasVivas(grupo, agora);
+      const alvos = origens
+        ?? (definicao.scope === "per-origin" && origemAtor ? [origemAtor.uuid] : vivas.map((e) => e.origem));
+      const removidas = vivas.filter((e) => alvos.includes(e.origem));
+      if (!removidas.length) return null;
+      const restantes = vivas.filter((e) => !alvos.includes(e.origem));
+      await aplicarEntradas(portador, efeito, grupo.base ?? efeito.name, definicao, restantes, agora);
+      log.info(`cooldown ${definicao.id}: removidas ${removidas.length} entrada(s) de ${portador.name}`);
+      return { tipo: "grupo", id: efeito.id, removidas: removidas.map((e) => e.nome), restantes: restantes.length };
+    }
+  }
+
   const achado = procurarCooldown(portador, definicao, origemAtor);
   if (!achado) return null;
-
   if (achado.tipo === "effect") {
-    await portador.deleteEmbeddedDocuments("Item", [achado.id]);
-  } else {
+    await portador.deleteEmbeddedDocuments("Item", [achado.id], NOSSO);
+  } else if (achado.tipo === "flag") {
     await portador.update({ [`flags.${FLAG_SCOPE}.cooldowns.-=${chaveFlag(definicao, origemAtor)}`]: null });
   }
   log.info(`cooldown ${definicao.id} removido de ${portador.name}`);
@@ -147,4 +335,10 @@ export function temFeat(ator, slug) {
 export function imuneA(ator, efeitoOuSlug) {
   try { return ator?.isImmuneTo?.(efeitoOuSlug) ?? false; }
   catch { return false; }
+}
+
+/** Este efeito é um grupo do módulo? Usado pelo menu de contexto do painel. */
+export function efeitoAgrupado(efeito) {
+  const g = grupoDe(efeito);
+  return g ? { ...g, entradas: entradasVivas(g, game.time.worldTime) } : null;
 }

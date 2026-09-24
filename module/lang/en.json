@@ -35,6 +35,10 @@
       "debugLog": {
         "Name": "Verbose logging",
         "Hint": "Write the module's decisions to the console. Useful when reporting a problem."
+      },
+      "enforceCooldowns": {
+        "Name": "Immunity actually blocks",
+        "Hint": "Refuses the cast and the effect application while an immunity or cooldown is running. Turn off to have the module only report, blocking nothing."
       }
     },
     "Conflict": {
@@ -118,7 +122,9 @@
       "BattleMedicine": "Battle Medicine",
       "Shield": "Shield",
       "Active": "immune to {nome} until {ate} ({falta} left)",
-      "ActiveNoTime": "immune to {nome}"
+      "ActiveNoTime": "immune to {nome}",
+      "ActiveFrom": "immune to {de}'s {nome} until {ate} ({falta} left)",
+      "ActiveNoTimeFrom": "immune to {de}'s {nome}"
     },
     "Assist": {
       "Button": "Trovador Assistant",
@@ -160,7 +166,12 @@
         "unwilling": "unwilling",
         "not-applicable": "not applicable",
         "already-affected": "already affected"
-      }
+      },
+      "Short": "Assistant",
+      "ManageImmunity": "Click to remove one healer's immunity",
+      "Resolved": "{acao} resolved ({via}); {n} immunity(ies) applied.",
+      "NoResolutionPath": "I couldn't find a way to resolve {acao} in this install. Run TrovadorAssistant.probe() in the console and show me the result.",
+      "BlockedTargets": "Can't resolve: {nomes} is/are blocked."
     },
     "GM": {
       "Title": "Trovador — scene tokens",
@@ -173,6 +184,19 @@
     "Shield": {
       "NoCantrip": "{nome} is not under the Shield cantrip — there is nothing to block with.",
       "Applied": "{nome} used Shield Block: the shield ends and the 10-minute cooldown is running."
+    },
+    "Enforce": {
+      "Blocked": "{acao} can't happen now — {motivo}"
+    },
+    "Immunity": {
+      "Title": "Remove immunity",
+      "Hint": "Healers whose immunity still weighs on {alvo}. Check whoever should go.",
+      "Until": "until {ate} ({falta} left)",
+      "RemoveSelected": "Remove checked",
+      "RemoveAll": "Remove all",
+      "Cancel": "Cancel",
+      "Removed": "{nomes}'s immunity removed from {alvo}.",
+      "NothingToRemove": "There is no grouped immunity to remove here."
     }
   }
 }

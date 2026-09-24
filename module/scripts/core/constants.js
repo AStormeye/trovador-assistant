@@ -13,6 +13,7 @@ export const SETTINGS = {
   PENDING_ACTIVITIES: "pendingActivities",
   COMBAT_INTERRUPTS_PENDING: "combatInterruptsPending",
   AUTO_SHIELD_IMMUNITY: "autoShieldImmunity",
+  ENFORCE_COOLDOWNS: "enforceCooldowns",
   REFRESH_EFFECTS_DURING_COMBAT: "refreshEffectsDuringCombat",
   SHOW_INELIGIBLE_TARGETS: "showIneligibleTargets",
   DEBUG_LOG: "debugLog",

@@ -21,6 +21,7 @@
 import { MODULE_ID, log, t } from "../core/constants.js";
 import { abrirPainel, abrirPara } from "./AssistPanel.js";
 import { abrirPainelGM, registrarAtualizacoesGM } from "./GMTokenPanel.js";
+import { abrirPorEfeito } from "./ImmunityDialog.js";
 
 const ICONE = "fa-solid fa-hand-holding-medical";
 const MARCA = "ta-entrada";
@@ -58,20 +59,45 @@ function injetarNaFicha(app, html) {
   const cabecalho = raiz?.querySelector(".window-header");
   if (!cabecalho || cabecalho.querySelector(`.${MARCA}`)) return;
 
+  // À ESQUERDA, e com o nome ao lado do ícone. Pedido do Will na primeira
+  // rodada da 0.4.0: o canto superior direito é do botão de fechar, e um ícone
+  // sozinho no meio dos controles não diz o que faz.
   const botao = document.createElement("button");
   botao.type = "button";
-  botao.className = `header-control icon ${ICONE} ${MARCA}`;
+  botao.className = `${MARCA} ta-ficha`;
   botao.dataset.tooltip = t("Assist.Button");
   botao.setAttribute("aria-label", t("Assist.Button"));
+  botao.innerHTML = `<i class="${ICONE}"></i><span>${t("Assist.Short")}</span>`;
   botao.addEventListener("click", (ev) => {
     ev.preventDefault();
     ev.stopPropagation();
     abrirPara(ator);
   });
 
-  const antes = cabecalho.querySelector(".window-controls, .header-controls, [data-action='close']");
-  if (antes) cabecalho.insertBefore(botao, antes);
-  else cabecalho.appendChild(botao);
+  cabecalho.prepend(botao);
+}
+
+/**
+ * Botão direito no ícone de uma imunidade agrupada → o pop-up que pergunta de
+ * qual curandeiro remover. Em captura, para chegar antes do menu do sistema.
+ */
+function ligarPainelDeEfeitos(raiz, adaptador) {
+  if (!raiz || raiz.dataset.taLigado === "1") return;
+  raiz.dataset.taLigado = "1";
+
+  raiz.addEventListener("contextmenu", async (ev) => {
+    const alvo = ev.target?.closest?.("[data-item-id]");
+    if (!alvo) return;
+
+    const candidatos = [canvas?.tokens?.controlled?.[0]?.actor, game.user?.character].filter(Boolean);
+    const efeito = candidatos.map((a) => a.items?.get(alvo.dataset.itemId)).find(Boolean);
+    if (!efeito || !adaptador?.groupOf?.(efeito)) return;
+
+    ev.preventDefault();
+    ev.stopPropagation();
+    ev.stopImmediatePropagation();
+    await abrirPorEfeito(efeito, adaptador);
+  }, true);
 }
 
 function injetarNoHud(hud, html) {
@@ -127,10 +153,15 @@ function injetarNosControles(controls) {
 }
 
 /** Chamado uma vez, no `ready`. */
-export function registrarEntradas() {
+export function registrarEntradas(adaptador) {
   for (const gancho of GANCHOS_FICHA) Hooks.on(gancho, injetarNaFicha);
   Hooks.on("renderTokenHUD", injetarNoHud);
   Hooks.on("getSceneControlButtons", injetarNosControles);
+
+  for (const gancho of ["renderEffectsPanel", "renderEffectsPanelPF2e"]) {
+    Hooks.on(gancho, (app, html) => ligarPainelDeEfeitos(raizDe(app, html), adaptador));
+  }
+
   registrarAtualizacoesGM();
-  log.debug("entradas de UI registradas (ficha, HUD, controles)");
+  log.debug("entradas de UI registradas (ficha, HUD, controles, painel de efeitos)");
 }

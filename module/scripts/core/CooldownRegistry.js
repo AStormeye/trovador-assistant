@@ -77,20 +77,35 @@ export const CooldownRegistry = {
       endsAt: achado.endsAt ?? null,
       restante,
       escopo: def.scope,
+      origens: achado.origens ?? [],
+      entradas: achado.entradas ?? null,
       detalhe: this.descrever(def, achado, restante),
       fonte: achado,
     };
   },
 
-  /** "Imune a Tratar Ferimentos até 14:20 (faltam 43 min)" */
+  /**
+   * "imune ao Tratar Ferimentos de Azzik até 14:20 (faltam 43 min)"
+   *
+   * O nome do curandeiro entra porque o Will pediu — e porque sem ele a
+   * mensagem não responde à pergunta que o jogador realmente faz, que é "posso
+   * eu tratar, ou só o outro é que não pode?".
+   */
   descrever(def, achado, restante) {
     const nome = rotulo(def.label, def.id);
-    if (achado.endsAt == null) return t("Cooldown.ActiveNoTime", { nome });
-    return t("Cooldown.Active", {
-      nome,
+    const origens = achado.origens ?? [];
+    const de = origens.length === 1 ? origens[0]
+             : origens.length > 1 ? origens.join(", ")
+             : null;
+    if (achado.endsAt == null) {
+      return de ? t("Cooldown.ActiveNoTimeFrom", { nome, de }) : t("Cooldown.ActiveNoTime", { nome });
+    }
+    const dados = {
+      nome, de,
       ate: TimeService.format(achado.endsAt),
       falta: TimeService.formatDuration(Math.max(0, restante ?? 0)),
-    });
+    };
+    return de ? t("Cooldown.ActiveFrom", dados) : t("Cooldown.Active", dados);
   },
 
   /**
@@ -117,8 +132,12 @@ export const CooldownRegistry = {
     });
   },
 
-  /** Remove — para desfazer um erro, não para burlar a regra. */
-  async limpar(id, { origem, alvo, adaptador }) {
+  /**
+   * Remove — para desfazer um erro, não para burlar a regra.
+   * `origens` (uuids de atores) limita a remoção a curandeiros específicos do
+   * efeito agrupado; sem ela, vale o escopo da definição.
+   */
+  async limpar(id, { origem, alvo, adaptador, origens = null }) {
     const def = this.efetiva(id, { origem, alvo, adaptador });
     if (!def) return null;
     const portador = def.appliesTo === "origin" ? origem : alvo;
@@ -126,6 +145,7 @@ export const CooldownRegistry = {
       definicao: def,
       portadorUuid: portador?.uuid,
       origemUuid: origem?.uuid,
+      origens,
     });
   },
 
@@ -148,7 +168,7 @@ export const CooldownRegistry = {
     SocketBridge.register("cooldown.limpar", async (p) => {
       const portador = await fromUuid(p.portadorUuid);
       const origem = p.origemUuid ? await fromUuid(p.origemUuid) : null;
-      return adaptador.clearCooldown(portador, p.definicao, origem);
+      return adaptador.clearCooldown(portador, p.definicao, origem, { origens: p.origens ?? null });
     });
     return this;
   },

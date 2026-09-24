@@ -9,6 +9,7 @@ const WORLD_SETTINGS = [
   { key: SETTINGS.ENFORCE_LINE_OF_EFFECT, default: false },
   { key: SETTINGS.PENDING_ACTIVITIES, default: true },
   { key: SETTINGS.COMBAT_INTERRUPTS_PENDING, default: true },
+  { key: SETTINGS.ENFORCE_COOLDOWNS, default: true },
   { key: SETTINGS.AUTO_SHIELD_IMMUNITY, default: true },
   { key: SETTINGS.REFRESH_EFFECTS_DURING_COMBAT, default: true },
 ];

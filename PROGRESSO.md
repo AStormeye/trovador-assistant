@@ -12,8 +12,8 @@ próximo agente lê.
 | 1 | Scaffold (módulo carrega) | **concluída** | 2026-09-18 | Claude |
 | 2 | TimeService + Diagnostics | **concluída** | 2026-09-24 | Claude |
 | 3 | TargetResolver (pedido 1) | **concluída** | 2026-09-24 | Claude |
-| 4 | CooldownRegistry (pedidos 3 e 4) + painel | **código pronto, teste em mesa pendente** | 2026-09-24 | Claude |
-| 5 | ActionCatalog + ResolutionEngine + AssistDialog (pedido 2) | pendente | | |
+| 4 | CooldownRegistry (pedidos 3 e 4) + painel | **concluída** | 2026-09-24 | Claude |
+| 5 | ActionCatalog + ResolutionEngine + AssistDialog (pedido 2) | **em andamento** (0.5.0, teste em mesa pendente) | 2026-09-24 | Claude |
 | 6 | PendingQueue + PendingPanel (pedido 6) | pendente | | |
 | 7 | Ampliação do catálogo | pendente | | |
 | 8 | Testes, polimento, empacotamento | pendente | | |
@@ -72,6 +72,35 @@ próximo agente lê.
   conferir a "varredura de segurança", que foi descartada na própria fase. Vale a
   tarefa 4: o módulo não varre nem apaga efeito vencido; ele pergunta
   `!e.isExpired`. Registrado no bloco de análise de consistência da FASE 4.
+
+- **FASE 4 FECHADA em mesa (2026-09-24, 0.4.0).** `TA4.roteiro("Azzik",
+  "Lúmen", "Arlessa")` imprimiu **OK nos dois casos que importam**: a imunidade
+  do Tratar Ferimentos bloqueou os DOIS curandeiros (global) e a da Medicina de
+  Batalha bloqueou só o Azzik (per-origin). Depois de adiantar o relógio, a do
+  Tratar Ferimentos sumiu e a da Medicina de Batalha continuou com 23 h — os dois
+  comportamentos certos. Nenhum erro do módulo no console de carga.
+
+- **Primeira rodada de retorno do Will sobre a 0.4.0 → 0.5.0 (2026-09-24).**
+  Quatro apontamentos, todos legítimos:
+  1. **"Mesmo com a Imunidade, o Shield continua sendo lançado e continua
+     afetando a personagem."** Era o defeito mais sério, e meu: a 0.4.0 sabia
+     RESPONDER "está imune" e nada consultava essa resposta fora do painel.
+     Corrigido com dois bloqueios (card de chat e criação do efeito) em
+     `adapters/pf2e/enforcement.js`, atrás da setting `enforceCooldowns`.
+  2. **Botão da ficha à esquerda, com o nome ao lado.** Feito.
+  3. **"A tela de assistant não me permite resolver a spell/habilidade."**
+     O botão Resolver passou a acionar o sistema, por uma cascata de vias
+     (`adapters/pf2e/resolve.js`). Ver P9: preciso do `probe()` dele.
+  4. **Imunidade sem dizer de quem veio, e uma por curandeiro enchendo a tela.**
+     As imunidades que moram no alvo passaram a ser UM efeito com a lista de
+     curandeiros numa flag; o nome entra na mensagem; e o botão direito no ícone
+     abre a janela de remoção por curandeiro.
+
+- **Decisão de desenho registrada (0.5.0): quem bloqueia é a ENTRADA, não a
+  duração do efeito.** No efeito agrupado, cada curandeiro tem o seu `endsAt` na
+  flag; a duração do efeito é o maior deles, arredondado para cima, e serve só
+  para o `EffectTracker` do sistema apagar o ícone. Assim o módulo continua sem
+  relógio paralelo (R6) e ainda assim guarda vários relógios dentro de um efeito.
 
 ## Bloqueios / decisões pendentes (aguardando o Will)
 
@@ -163,6 +192,26 @@ próximo agente lê.
      → a recarga some.
   6. Repetir o passo 4 com um **encontro aberto** e adiantar 1 h: é o reteste do
      A17.
+
+- **P9 — Instalar a 0.5.0 e me mandar o `probe`.** É o pedido mais importante
+  desta rodada. Eu não consigo ler o `pf2e.mjs` da sua instalação daqui, então o
+  motor de resolução tenta uma cascata de caminhos (ação registrada no sistema →
+  item da ficha → magia → macro de compêndio) e usa o primeiro que existir.
+  Depois de instalar (arrastar, `sudo systemctl restart foundryvtt`,
+  **Ctrl+Shift+R**):
+  1. selecione um personagem e rode no console `TrovadorAssistant.probe()`;
+     mande a tabela. Com ela eu paro de adivinhar qual caminho o seu PF2e usa.
+  2. cole `research/fase5-teste-resolucao.js` e rode `TA5.ajuda()`.
+  3. **Teste do bloqueio (pedido 1):** `TA5.recarga()` → tente lançar o Escudo
+     pela ficha → tem de ser **recusado**, com aviso. `TA5.avancar(600)` → tente
+     de novo → tem de funcionar.
+  4. **Teste do agrupamento (pedido 4):** dois curandeiros usando Medicina de
+     Batalha no mesmo paciente → **um ícone só** no painel de efeitos, e
+     `TA5.grupo("Paciente")` listando os dois com relógios separados. Botão
+     direito no ícone → a janela de remoção por curandeiro.
+  5. **Resolver (pedido 3):** abra o painel, escolha uma ação e um alvo, clique
+     em Resolver. Se aparecer "não encontrei como resolver", é o probe que
+     resolve — me mande.
 
 - **P5 — Publicar no GitHub.** O repo local está pronto; falta criar
   `AStormeye/trovador-assistant` e dar push (só o Will tem as credenciais).

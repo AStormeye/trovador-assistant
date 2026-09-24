@@ -1,6 +1,5 @@
 {
   "_leia-me": "Definições de imunidade e recarga. Dados, não código (D6). Na FASE 5 estas entradas passam a ser referenciadas pelos ActionSpec do catálogo; por ora existem sozinhas para a FASE 4 poder ser testada. Os UUIDs são efeitos que o PRÓPRIO sistema PF2e publica e não aplica sozinho.",
-
   "treat-wounds-immunity": {
     "label": "TROVADOR-ASSISTANT.Cooldown.TreatWounds",
     "scope": "global",
@@ -16,9 +15,9 @@
         "durationSeconds": 600,
         "regra": "Continual Recovery encurta para 10 min E torna a imunidade específica de quem tratou."
       }
-    ]
+    ],
+    "group": true
   },
-
   "battle-medicine-immunity": {
     "label": "TROVADOR-ASSISTANT.Cooldown.BattleMedicine",
     "scope": "per-origin",
@@ -33,9 +32,10 @@
         "durationSeconds": 3600,
         "regra": "Godless Healing é feat do PACIENTE e encurta para 1 hora a imunidade que ele recebe."
       }
-    ]
+    ],
+    "group": true,
+    "regraGrupo": "Agrupado: um efeito só no paciente, com a lista de curandeiros numa flag. Sem isso, cada curandeiro deixa um ícone igual ao outro no painel de efeitos e nenhum diz de quem veio."
   },
-
   "shield-cooldown": {
     "label": "TROVADOR-ASSISTANT.Cooldown.Shield",
     "scope": "per-origin",
@@ -44,7 +44,10 @@
     "anchor": "resolution",
     "appliesTo": "origin",
     "effectUuid": "Compendium.pf2e.spell-effects.Item.QF6RDlCoTvkVHRo4",
-    "applyOn": ["reaction:shield-block"],
-    "regra": "'After you use Shield Block, the spell ends and you can't cast it again for 10 minutes.' CONDICIONAL: cantrip que apenas expira NÃO gera recarga nenhuma."
+    "applyOn": [
+      "reaction:shield-block"
+    ],
+    "regra": "'After you use Shield Block, the spell ends and you can't cast it again for 10 minutes.' CONDICIONAL: cantrip que apenas expira NÃO gera recarga nenhuma.",
+    "group": false
   }
 }

@@ -68,6 +68,17 @@ Hooks.once("setup", () => {
     open: abrirPara,
     /** Lista de tokens do Mestre (a mesma do botão no menu à esquerda). */
     openGM: abrirPainelGM,
+    /**
+     * Quais vias de resolução existem NESTA instalação, por ação do catálogo.
+     * O PF2e já mudou a casa das ações três vezes; em vez de adivinhar, isto
+     * pergunta ao próprio sistema.
+     */
+    probe: (ator = null) => {
+      const alvo = ator ?? canvas?.tokens?.controlled?.[0]?.actor ?? game.user?.character ?? null;
+      const linhas = ActionCatalog.ativas.map((spec) => registry.active?.probeResolution?.(alvo, spec));
+      console.table(linhas);
+      return linhas;
+    },
     // TODO(FASE 6): pending — PendingQueue
   };
   globalThis.TrovadorAssistant = mod.api;
@@ -90,7 +101,7 @@ Hooks.once("ready", async () => {
   // eleito, mas quem chama pode ser qualquer um (R7).
   if (!registry.inert) {
     CooldownRegistry.registrarHandlers(registry.active);
-    registrarEntradas();
+    registrarEntradas(registry.active);
   }
 
   log.info(`${MODULE_TITLE} ${game.modules.get(MODULE_ID).version} pronto`,

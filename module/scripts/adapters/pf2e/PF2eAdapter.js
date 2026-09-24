@@ -9,9 +9,12 @@ import { SystemAdapter } from "../../core/SystemAdapter.js";
 import { log, setting, SETTINGS } from "../../core/constants.js";
 import { medir, temLinhaDeEfeito } from "./distance.js";
 import { membros, tokensDe, universo, ehAliado, ehDisposto, reachDesarmado } from "./party.js";
-import { procurarCooldown, aplicarCooldown, limparCooldown, temFeat, imuneA } from "./effects.js";
+import { procurarCooldown, aplicarCooldown, limparCooldown, temFeat, imuneA,
+         detalharGrupo, efeitoAgrupado } from "./effects.js";
 import { registrarVigias, dispararShieldBlock, temCantripShieldAtivo, SHIELD } from "./reactions.js";
 import { possuiAcao } from "./actions.js";
+import { registrarBloqueios } from "./enforcement.js";
+import { resolverAcao, sondar } from "./resolve.js";
 import { CooldownRegistry } from "../../core/CooldownRegistry.js";
 
 export class PF2eAdapter extends SystemAdapter {
@@ -21,7 +24,7 @@ export class PF2eAdapter extends SystemAdapter {
     log.info(`PF2e ${game.system.version} sobre Foundry ${game.version}`);
     this.#avisarSettingsDoSistema();
     this.registerReactionWatchers();
-    // TODO(FASE 5): injectChatButtons.
+    registrarBloqueios(this);
   }
 
   /**
@@ -121,7 +124,18 @@ export class PF2eAdapter extends SystemAdapter {
   isImmuneTo(ator, efeitoOuSlug) { return imuneA(ator, efeitoOuSlug); }
   findCooldown(ator, definicao, origemAtor) { return procurarCooldown(ator, definicao, origemAtor); }
   async applyCooldown(portador, definicao, contexto) { return aplicarCooldown(portador, definicao, contexto); }
-  async clearCooldown(portador, definicao, origemAtor) { return limparCooldown(portador, definicao, origemAtor); }
+  async clearCooldown(portador, definicao, origemAtor, opcoes = {}) {
+    return limparCooldown(portador, definicao, origemAtor, opcoes);
+  }
+  /** Curandeiros que hoje seguram esta imunidade sobre este ator. */
+  cooldownEntries(ator, definicao) { return detalharGrupo(ator, definicao); }
+  /** Este efeito é um grupo do módulo? (menu de contexto do painel de efeitos) */
+  groupOf(efeito) { return efeitoAgrupado(efeito); }
+
+  // --- resolução (pedido 2) -------------------------------------------------
+
+  async resolve(ator, spec, alvos) { return resolverAcao(ator, spec, alvos); }
+  probeResolution(ator, spec) { return sondar(ator, spec); }
 
   /**
    * Por que este alvo não pode receber a ação agora.
@@ -152,5 +166,4 @@ export class PF2eAdapter extends SystemAdapter {
   async triggerShieldBlock(ator, opcoes) { return dispararShieldBlock(ator, opcoes); }
   hasShieldCantrip(ator) { return temCantripShieldAtivo(ator); }
 
-  // TODO(FASE 5): matchAction, rollCheck, applyHealing, injectSheetUI
 }

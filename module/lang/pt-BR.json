@@ -35,6 +35,10 @@
       "debugLog": {
         "Name": "Log detalhado",
         "Hint": "Escreve no console o que o módulo está decidindo. Útil para reportar problemas."
+      },
+      "enforceCooldowns": {
+        "Name": "Imunidade impede de verdade",
+        "Hint": "Recusa o lançamento e a aplicação do efeito enquanto a imunidade ou a recarga estiverem valendo. Desligue para o módulo apenas informar, sem bloquear nada."
       }
     },
     "Conflict": {
@@ -118,7 +122,9 @@
       "BattleMedicine": "Medicina de Batalha",
       "Shield": "Escudo",
       "Active": "imune a {nome} até {ate} (faltam {falta})",
-      "ActiveNoTime": "imune a {nome}"
+      "ActiveNoTime": "imune a {nome}",
+      "ActiveFrom": "imune ao {nome} de {de} até {ate} (faltam {falta})",
+      "ActiveNoTimeFrom": "imune ao {nome} de {de}"
     },
     "Assist": {
       "Button": "Assistente do Trovador",
@@ -160,7 +166,12 @@
         "unwilling": "indisposto",
         "not-applicable": "não se aplica",
         "already-affected": "já afetado"
-      }
+      },
+      "Short": "Assistant",
+      "ManageImmunity": "Clique para remover a imunidade de um curandeiro",
+      "Resolved": "{acao} resolvido ({via}); {n} imunidade(s) aplicada(s).",
+      "NoResolutionPath": "Não encontrei como resolver {acao} nesta instalação. Rode TrovadorAssistant.probe() no console e me mostre o resultado.",
+      "BlockedTargets": "Não dá para resolver: {nomes} está(ão) bloqueado(s)."
     },
     "GM": {
       "Title": "Trovador — tokens da cena",
@@ -173,6 +184,19 @@
     "Shield": {
       "NoCantrip": "{nome} não está sob o cantrip Escudo — não há nada para bloquear.",
       "Applied": "{nome} usou Shield Block: o escudo some e a recarga de 10 minutos está valendo."
+    },
+    "Enforce": {
+      "Blocked": "{acao} não pode agora — {motivo}"
+    },
+    "Immunity": {
+      "Title": "Remover imunidade",
+      "Hint": "Curandeiros cuja imunidade ainda pesa sobre {alvo}. Marque quem deve sair.",
+      "Until": "até {ate} (faltam {falta})",
+      "RemoveSelected": "Remover marcados",
+      "RemoveAll": "Remover todos",
+      "Cancel": "Cancelar",
+      "Removed": "Imunidade de {nomes} removida de {alvo}.",
+      "NothingToRemove": "Não há imunidade agrupada para remover aqui."
     }
   }
 }
