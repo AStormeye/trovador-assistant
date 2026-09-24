@@ -11,7 +11,7 @@ próximo agente lê.
 | 0 | Diagnóstico do ambiente e da ponte de tempo | **concluída** | 2026-09-18 | Claude |
 | 1 | Scaffold (módulo carrega) | **concluída** | 2026-09-18 | Claude |
 | 2 | TimeService + Diagnostics | **concluída** | 2026-09-24 | Claude |
-| 3 | TargetResolver (pedido 1) | **código pronto, aguardando verificação** | 2026-09-24 | Claude |
+| 3 | TargetResolver (pedido 1) | **concluída** | 2026-09-24 | Claude |
 | 4 | CooldownRegistry (pedidos 3 e 4) | pendente | | |
 | 5 | ActionCatalog + ResolutionEngine + AssistDialog (pedido 2) | pendente | | |
 | 6 | PendingQueue + PendingPanel (pedido 6) | pendente | | |
@@ -96,12 +96,22 @@ próximo agente lê.
     `TA3.parede("Nome")`, que nomeia as paredes que interceptam os raios, com
     coordenadas, se bloqueiam movimento e se são portas abertas.
 
-- **P7 (quarta rodada) — o que falta para fechar a FASE 3:**
-  1. `TA3.parede("Nyssara")` e `TA3.parede("Mykhael")` → conferir no mapa se
-     aquelas paredes existem mesmo entre os dois. Se alguma aparecer com
-     "bloqueia movimento: NÃO", é defeito meu.
-  2. Ward Medic com um personagem Expert+ em Medicine (ou subir a Medicine da
-     Sylveth numa cópia de teste): Treat Wounds tem de passar a "até 2 alvo(s)".
+- **FASE 3 FECHADA (2026-09-24, quarta rodada).** Os dois pontos em aberto
+  caíram:
+  - **Linha de efeito: verdadeiro positivo, confirmado.** `TA3.parede("Nyssara")`
+    nomeou a parede `ZowKo81US2BOmvde`, de (2805, 1815) a (2310, 1856), que
+    bloqueia movimento e não é porta — 25 de 25 raios barrados por ela. A prova
+    definitiva foi do Will: ele **removeu e recriou a parede**, e o Mykhael mudou
+    de `BLOQUEADA` para `livre` na mesma hora. A geometria responde à cena, e os
+    bloqueios eram paredes de verdade. Nada a corrigir.
+  - **Ward Medic: verificado fora do Foundry.** O teste em mesa não conseguia
+    exercitar o escalonamento, porque a personagem é `untrained` em Medicine e
+    "1 alvo" era o resultado certo. Criado `testes/condicoes.test.mjs`
+    (`node testes/condicoes.test.mjs`), 15 asserções cobrindo a escada
+    untrained/trained → 1, expert → 2, master → 4, legendary → 8, o "rank melhor
+    também conta", roll options e spec sem escalonamento. Todas passam.
+    **Continua valendo conferir uma vez em mesa** com alguém Expert+ em Medicine,
+    porque o teste dublê não cobre a leitura do rank real da ficha.
 
 - **Empacotamento corrigido.** Eu estava gerando dois zips e nomeando o segundo
   com a versão antiga; o Will instalou o errado uma vez e perdemos uma rodada.

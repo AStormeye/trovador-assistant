@@ -88,6 +88,22 @@ código — "testes unitários para o texto". Para cada item do escopo da fase:
 A checklist vai no bloco de handoff do `FASE_N`. Item marcado significa que o
 **requisito** está bom, não que a implementação está pronta.
 
+### 4.3 Quando o teste em mesa não consegue exercitar o caminho
+
+A FASE 3 esbarrou nisto: o escalonamento do Ward Medic não podia ser verificado
+porque a personagem de teste era `untrained` em Medicine — o resultado "1 alvo"
+estava certo e não provava nada. Ficar esperando a ficha certa trava a fase.
+
+A saída é separar as duas perguntas. A **lógica** (a escada de proficiência, a
+avaliação de condições, o cálculo de duração) roda fora do Foundry, com dublês,
+em `testes/*.test.mjs` — `node testes/condicoes.test.mjs`. A **integração** (ler
+o rank real de uma ficha, medir numa cena real) só o teste em mesa prova, e fica
+registrada como pendência explícita no handoff em vez de virar um item marcado
+por otimismo.
+
+Regra prática: se um caminho não pôde ser exercitado, **não marque a caixa**.
+Escreva por que não deu, e o que exatamente falta para dar.
+
 ## 5. Padrão de commit
 
 `fase-N: <verbo no infinitivo> <o quê>` — ex.: `fase-3: implementar TargetResolver`.

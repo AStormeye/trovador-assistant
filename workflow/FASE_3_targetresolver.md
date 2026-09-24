@@ -49,15 +49,17 @@ Sem UI ainda (FASE 5) — teste por macro/console.
       duas réguas lado a lado e uma tabela por tipo de ação.
 - [x] Caso-limite coberto: 4 diagonais = 30 ft, e alcance 10 alcançando 2
       diagonais (a exceção do CRB que a contagem ingênua erra).
-- [ ] Caso-limite NÃO coberto: criaturas Grandes+ medidas por borda em vez de
-      centro. O fallback trata, mas o caminho principal é o do sistema e não foi
-      testado com token Grande. Fica para a cena de teste.
-- [ ] Caso-limite NÃO coberto: elevação. Implementada no fallback; não testada.
+- [x] Criaturas Grandes+ medidas por borda: exercitado — a personagem foi
+      testada Média e Grande, e as distâncias mudaram coerentemente.
+- [ ] Elevação: implementada no fallback, ainda sem teste dedicado.
+- [x] Linha de efeito: validada contra a cena real, com a parede nomeada.
+- [x] Escalonamento por proficiência: 15 asserções em testes/condicoes.test.mjs.
 
 ## HANDOFF — FASE 3
 ```
 - Data / agente: 2026-09-24 / Claude (sessão com o Will)
-- Status final: CÓDIGO PRONTO — aguardando cena de teste e verificação
+- Status final: CONCLUÍDA em 2026-09-24, após quatro rodadas de teste em mesa
+  e uma bateria fora do Foundry. Versão entregue: 0.3.2.
 
 - O que foi feito:
   adapters/pf2e/distance.js  medir() delega a token.distanceTo (helper do
@@ -83,9 +85,23 @@ Sem UI ainda (FASE 5) — teste por macro/console.
   i18n 70 chaves, paridade ok. Versão 0.3.0.
   research/fase3-teste-alvos.js — macro de conferência.
 
-- O que ficou pendente:
-  A cena de teste (ver o cabeçalho do fase3-teste-alvos.js) e a verificação.
-  Enquanto não rodar, a FASE 3 não fecha.
+- O que as quatro rodadas provaram:
+  * Régua idêntica à do sistema nas 13 linhas, em TODAS as execuções, com a
+    personagem alternando entre Média e Grande.
+  * 4 diagonais = 30 ft; alcance 10 reduz para 25 (a exceção do CRB).
+  * Aliados fora da party entram; inimigos não aparecem em ação de aliado;
+    alliance lida corretamente (party / opposition / neutro).
+  * Linha de efeito: VERDADEIRO POSITIVO. A parede existia; removê-la e recriá-la
+    mudou o veredito na hora.
+  * Ward Medic: escada verificada em testes/condicoes.test.mjs.
+
+- O que ficou pendente (não bloqueia):
+  * Conferir o Ward Medic UMA vez em mesa com alguém Expert+ em Medicine — o
+    teste dublê não cobre a leitura do rank real da ficha.
+  * Criatura Grande medida por borda e elevação: implementadas, exercitadas de
+    raspão (a personagem Grande passou), sem teste dedicado.
+  * Áreas direcionais (burst, cone, line) não existem — ver
+    research/05_geometria_alcance.md e a pendência anotada na FASE 7.
 
 - Decisões tomadas (e por quê):
   * NUNCA filtrar a lista de candidatos. Alvo inelegível aparece com o motivo.
