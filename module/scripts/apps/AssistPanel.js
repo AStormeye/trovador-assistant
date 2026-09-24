@@ -522,11 +522,29 @@ export class AssistPanel extends ApplicationV2 {
       }
     }
 
+    // SEM BENEFÍCIO, SEM IMUNIDADE. Apontado pelo Will na 0.9.0: o Rousing
+    // Splash avisava a imunidade mas os PV temporários não entravam, então o
+    // alvo saía imune sem ter ganhado nada. Quando a ação declara um efeito,
+    // ele é a prova de que aconteceu; se nenhum foi aplicado, a imunidade não
+    // nasce e o painel diz por quê.
+    // Só vale a pena barrar quando há imunidade em jogo: se a ação não gera
+    // cooldown, "já tinha o efeito" não é problema nenhum (o Escudo relançado
+    // é o caso).
+    if (spec.effectUuid && spec.cooldowns?.length && saida.efeitos && saida.efeitos.aplicados === 0) {
+      ui.notifications?.warn(t("Assist.NoEffectApplied", {
+        acao: rotulo(spec.label, spec.id),
+        motivo: saida.efeitos.pulados ? t("Assist.AlreadyHadEffect") : t("Assist.EffectRefused"),
+      }));
+      if (this.rendered) await this.render();
+      return;
+    }
+
     const aplicados = await this.#aplicarCooldowns(spec, escolhidos, { todos: false, inicioEm: inicio });
     ui.notifications?.info(t("Assist.Resolved", {
       acao: rotulo(spec.label, spec.id),
       via: saida.via,
       n: aplicados,
+      efeitos: saida.efeitos?.aplicados ?? 0,
     }));
     if (this.rendered) await this.render();
   }

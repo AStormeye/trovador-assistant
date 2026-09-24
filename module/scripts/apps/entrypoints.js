@@ -24,19 +24,31 @@ import { abrirPainelGM, registrarAtualizacoesGM } from "./GMTokenPanel.js";
 import { abrirPorEfeito } from "./ImmunityDialog.js";
 
 const ICONE = "fa-solid fa-hand-holding-medical";
-const MARCA = "ta-entrada";
+const MARCA = "trovador-assistant-open";
 
-/** Nomes de gancho de render de ficha que podem existir. Registrar um que nunca
- *  dispara não custa nada; deixar de registrar o certo custa o botão. */
-const GANCHOS_FICHA = [
-  "renderActorSheet",          // ApplicationV1, se sobrar alguma
-  "renderActorSheetV2",        // genérico, quando o core o emite
-  "renderCharacterSheetPF2e",
-  "renderNPCSheetPF2e",
-  "renderFamiliarSheetPF2e",
-  "renderCreatureSheetPF2e",
-  "renderVehicleSheetPF2e",
-];
+/**
+ * Ganchos de render de ficha.
+ *
+ * Em vez de uma lista escrita à mão, o nome da classe de ficha é PERGUNTADO ao
+ * Foundry — `CONFIG.Actor.sheetClasses`. É como o Trovador Shapeshift faz, e é
+ * melhor: cobre ficha de módulo de terceiro e sobrevive a o PF2e renomear uma
+ * classe. Os nomes fixos ficam como rede, porque registrar um gancho que nunca
+ * dispara não custa nada e deixar de registrar o certo custa o botão.
+ */
+function ganchosDeFicha() {
+  const nomes = new Set(["renderActorSheet", "renderActorSheetV2"]);
+  try {
+    for (const tipo of Object.keys(CONFIG.Actor?.sheetClasses ?? {})) {
+      for (const sc of Object.values(CONFIG.Actor.sheetClasses[tipo] ?? {})) {
+        const n = sc?.cls?.name;
+        if (n) nomes.add(`render${n}`);
+      }
+    }
+  } catch (err) {
+    log.warn("não consegui enumerar as fichas:", err?.message ?? err);
+  }
+  return [...nomes];
+}
 
 function raizDe(app, html) {
   if (app?.element instanceof HTMLElement) return app.element;
@@ -50,31 +62,43 @@ function tokenDoAtor(ator) {
       ?? null;
 }
 
+/**
+ * Botão no cabeçalho da ficha, AO LADO DO SHAPESHIFT.
+ *
+ * Pedido do Will na 0.9.0: *"deve ficar ao lado do Shapeshifter e deve ter o
+ * mesmo tamanho/hud/cor por causa da identidade visual"*. Os dois módulos são
+ * dele; parecerem um só é o certo. Então este botão copia a forma do outro —
+ * um `<a>` logo depois do `.window-title`, ícone sozinho, sem moldura — e se
+ * posiciona DEPOIS do botão do Shapeshift quando ele existe, para a ordem ser
+ * sempre a mesma independentemente de qual módulo desenhou primeiro.
+ */
 function injetarNaFicha(app, html) {
   const ator = app?.document ?? app?.actor ?? null;
   if (!(ator instanceof Actor)) return;
   if (!ator.isOwner) return;
 
   const raiz = raizDe(app, html);
-  const cabecalho = raiz?.querySelector(".window-header");
-  if (!cabecalho || cabecalho.querySelector(`.${MARCA}`)) return;
+  const quadro = raiz?.closest?.(".application") ?? raiz?.closest?.(".app") ?? raiz;
+  if (!quadro || app?._minimized) return;
 
-  // À ESQUERDA, e com o nome ao lado do ícone. Pedido do Will na primeira
-  // rodada da 0.4.0: o canto superior direito é do botão de fechar, e um ícone
-  // sozinho no meio dos controles não diz o que faz.
-  const botao = document.createElement("button");
-  botao.type = "button";
-  botao.className = `${MARCA} ta-ficha`;
-  botao.dataset.tooltip = t("Assist.Button");
-  botao.setAttribute("aria-label", t("Assist.Button"));
-  botao.innerHTML = `<i class="${ICONE}"></i><span>${t("Assist.Short")}</span>`;
-  botao.addEventListener("click", (ev) => {
+  quadro.querySelectorAll?.(`.${MARCA}`)?.forEach((n) => n.remove());
+  const titulo = quadro.querySelector?.(".window-title");
+  if (!titulo) return;
+
+  const rotulo = t("Assist.Button");
+  const a = document.createElement("a");
+  a.className = MARCA;
+  a.setAttribute("title", rotulo);
+  a.setAttribute("aria-label", rotulo);
+  a.innerHTML = `<i class="${ICONE}"></i>`;
+  a.addEventListener("click", (ev) => {
     ev.preventDefault();
     ev.stopPropagation();
     abrirPara(ator);
   });
 
-  cabecalho.prepend(botao);
+  const vizinho = quadro.querySelector(".trovador-shapeshift-open");
+  (vizinho ?? titulo).after(a);
 }
 
 /**
@@ -105,13 +129,13 @@ function injetarNoHud(hud, html) {
   if (!token?.actor || !token.actor.isOwner) return;
 
   const raiz = html instanceof HTMLElement ? html : html?.[0];
-  if (!raiz || raiz.querySelector(`.${MARCA}`)) return;
+  if (!raiz || raiz.querySelector(".trovador-assistant-hud")) return;
 
   const coluna = raiz.querySelector(".col.left") ?? raiz.querySelector(".left") ?? raiz;
 
   const botao = document.createElement("button");
   botao.type = "button";
-  botao.className = `control-icon ${MARCA}`;
+  botao.className = "control-icon trovador-assistant-hud";
   botao.dataset.tooltip = t("Assist.Button");
   botao.setAttribute("aria-label", t("Assist.Button"));
   botao.innerHTML = `<i class="${ICONE}"></i>`;
@@ -146,15 +170,26 @@ function injetarNosControles(controls) {
     ? controls.find((c) => c.name === "token" || c.layer === "tokens")
     : (controls?.tokens ?? controls?.token ?? null);
 
-  if (!grupo) { log.warn("não encontrei o grupo de controles de token; o painel do Mestre fica só na API"); return; }
+  if (!grupo) {
+    // O Will não achou o botão na 0.9.0. Se o grupo de token mudou de nome,
+    // este log diz exatamente o que existe — em vez de eu adivinhar de novo.
+    log.warn("não encontrei o grupo de controles de token. Grupos disponíveis:",
+      Array.isArray(controls) ? controls.map((c) => c.name) : Object.keys(controls ?? {}));
+    log.warn("enquanto isso, o painel do Mestre abre por: TrovadorAssistant.openGM()");
+    return;
+  }
 
   if (Array.isArray(grupo.tools)) grupo.tools.push(ferramenta);
   else if (grupo.tools && typeof grupo.tools === "object") grupo.tools[ferramenta.name] = ferramenta;
+  else { log.warn("o grupo de token não tem lista de ferramentas reconhecível"); return; }
+
+  log.info(`painel do Mestre instalado no menu de controles, grupo "${grupo.name ?? "?"}" ` +
+           `(ícone de mão, título "${game.i18n.localize(ferramenta.title)}")`);
 }
 
 /** Chamado uma vez, no `ready`. */
 export function registrarEntradas(adaptador) {
-  for (const gancho of GANCHOS_FICHA) Hooks.on(gancho, injetarNaFicha);
+  for (const gancho of ganchosDeFicha()) Hooks.on(gancho, injetarNaFicha);
   Hooks.on("renderTokenHUD", injetarNoHud);
   Hooks.on("getSceneControlButtons", injetarNosControles);
 

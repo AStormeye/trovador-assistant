@@ -94,18 +94,27 @@ export const CooldownRegistry = {
   descrever(def, achado, restante) {
     const nome = rotulo(def.label, def.id);
     const origens = achado.origens ?? [];
-    const de = origens.length === 1 ? origens[0]
-             : origens.length > 1 ? origens.join(", ")
-             : null;
+    const de = origens.length ? origens.join(", ") : null;
+
+    // O TEXTO TEM DE DIZER A REGRA CERTA. Apontado pelo Will na 0.9.0: dizer
+    // "imune ao Tratar Ferimentos DE SYLVETH" sugere que outro curandeiro
+    // poderia tratar — e não poderia, porque essa imunidade é global. O
+    // possessivo só cabe quando o escopo é per-origin, que é o caso da Medicina
+    // de Batalha. Na imunidade global, quem causou vai entre parênteses, como
+    // informação, não como condição.
+    const global = def.scope !== "per-origin";
+
     if (achado.endsAt == null) {
-      return de ? t("Cooldown.ActiveNoTimeFrom", { nome, de }) : t("Cooldown.ActiveNoTime", { nome });
+      if (!de) return t("Cooldown.ActiveNoTime", { nome });
+      return t(global ? "Cooldown.ActiveNoTimeBy" : "Cooldown.ActiveNoTimeFrom", { nome, de });
     }
     const dados = {
       nome, de,
       ate: TimeService.format(achado.endsAt),
       falta: TimeService.formatDuration(Math.max(0, restante ?? 0)),
     };
-    return de ? t("Cooldown.ActiveFrom", dados) : t("Cooldown.Active", dados);
+    if (!de) return t("Cooldown.Active", dados);
+    return t(global ? "Cooldown.ActiveBy" : "Cooldown.ActiveFrom", dados);
   },
 
   /**

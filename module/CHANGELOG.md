@@ -2,6 +2,42 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.0.0] — 2026-09-24
+A rodada em que o pedido 3 original do Will — *"aplicar o efeito no alvo"* —
+finalmente foi cumprido. Ele estava aberto desde o primeiro dia.
+
+### Corrigido
+- **O efeito da ação agora é aplicado em quem foi escolhido.** O Pathfinder
+  manda o card ao chat e espera alguém arrastar o efeito; o módulo passou a
+  aplicá-lo. Era a causa de dois relatos de uma vez: o Escudo que resolvia sem
+  pôr o efeito na ficha, e o Rousing Splash que deixava o alvo imune sem lhe
+  dar os PV temporários. Nunca aplica em duplicata, e quando o efeito **não**
+  entra a imunidade também não nasce — imunidade sem benefício é o pior dos
+  dois mundos.
+- **Toda imunidade tem ícone.** As que o sistema não publica como efeito viviam
+  em flags, invisíveis no painel de efeitos — foi o caso do Glass Shield. Agora
+  o módulo constrói o efeito, com nome e ícone próprios, e elas passam a ser
+  agrupáveis e removíveis pelo pop-up como qualquer outra.
+- **O texto da imunidade agora diz a regra certa.** "Imune ao Tratar Ferimentos
+  de Sylveth" sugeria que outro curandeiro poderia tratar — e não pode, porque
+  essa imunidade é global. O possessivo ficou só para o escopo por curandeiro;
+  na imunidade global, quem causou vai entre parênteses.
+- **Parou de anunciar sucesso quando a conjuração falhou.** O Foundry dizia
+  "Cannot cast Harm: slot is already expended" e o módulo respondia "Harm
+  resolved". O `cast()` do sistema recusa em silêncio; agora o sinal é o card
+  de chat — sem card, não aconteceu.
+
+### Mudado
+- **Botão da ficha ao lado do Shapeshift, com a mesma forma.** Os dois módulos
+  são do mesmo autor e agora leem como um só: um link discreto depois do
+  título, sem moldura. Ele se posiciona depois do botão do Shapeshift quando
+  este existe, para a ordem não depender de quem desenhou primeiro.
+- **As fichas são descobertas pelo Foundry** (`CONFIG.Actor.sheetClasses`) em
+  vez de uma lista escrita à mão, como o Shapeshift já fazia.
+- **O painel do Mestre passou a se explicar.** Se o grupo de controles não for
+  encontrado, o log diz quais existem e lembra que `TrovadorAssistant.openGM()`
+  abre o painel de qualquer jeito.
+
 ## [0.9.0] — 2026-09-24
 Pesquisa do Kineticist e incorporação de Heal e Harm, a pedido do Will.
 

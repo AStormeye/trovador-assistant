@@ -301,37 +301,9 @@
 
 .trovador-assistant .ta-interruptor input { width: auto; flex: 0 0 auto; }
 
-/* Botão injetado no HUD do token e no cabeçalho da ficha. */
-.ta-entrada.control-icon i { color: var(--ta-laranja); }
-.ta-entrada.header-control { color: var(--ta-laranja); }
+/* (o botão da ficha mudou de forma na 1.0.0 — ver o bloco no fim do arquivo) */
 
 /* --- 0.5.0: botão da ficha, resolução e imunidade agrupada -------------- */
-
-/* Botão no cabeçalho da ficha: à esquerda, com o nome ao lado do ícone. */
-.ta-entrada.ta-ficha {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  width: auto;
-  flex: 0 0 auto;
-  margin-right: 0.5rem;
-  padding: 0.05rem 0.45rem;
-  background: rgba(74, 42, 94, 0.55);
-  border: 1px solid var(--ta-laranja-sub);
-  border-radius: 3px;
-  color: var(--ta-laranja);
-  font-size: 0.78rem;
-  line-height: 1.5;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.ta-entrada.ta-ficha:hover {
-  background: rgba(123, 79, 150, 0.75);
-  border-color: var(--ta-laranja);
-}
-
-.ta-entrada.ta-ficha span { font-weight: 600; letter-spacing: 0.02em; }
 
 .trovador-assistant .ta-botoes button.ta-primario {
   border-color: var(--ta-laranja);
@@ -419,3 +391,21 @@
   background: rgba(163, 58, 58, 0.12);
   opacity: 0.85;
 }
+
+/* --- 1.0.0: botão da ficha alinhado ao Trovador Shapeshift --------------- */
+
+/* Mesma forma do `.trovador-shapeshift-open`: um link discreto ao lado do
+   título, sem moldura, para os dois módulos lerem como uma coisa só. */
+.trovador-assistant-open {
+  flex: 0 0 auto;
+  margin: 0 4px;
+  cursor: pointer;
+  opacity: 0.8;
+}
+
+.trovador-assistant-open:hover {
+  opacity: 1;
+  text-shadow: 0 0 8px var(--color-shadow-primary, #ff0);
+}
+
+.trovador-assistant-hud i { color: var(--ta-laranja); }

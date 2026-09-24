@@ -148,7 +148,9 @@
       "TorrentInTheBlood": "Torrent in the Blood",
       "FreshProduce": "Fresh Produce satiety",
       "SpikeSkin": "Spike Skin",
-      "RebirthInLivingStone": "Rebirth in Living Stone"
+      "RebirthInLivingStone": "Rebirth in Living Stone",
+      "ActiveBy": "immune to {nome} until {ate} ({falta} left) — applied by {de}",
+      "ActiveNoTimeBy": "immune to {nome} — applied by {de}"
     },
     "Assist": {
       "Button": "Trovador Assistant",
@@ -193,7 +195,7 @@
       },
       "Short": "Assistant",
       "ManageImmunity": "Click to remove one healer's immunity",
-      "Resolved": "{acao} resolved ({via}); {n} immunity(ies) applied.",
+      "Resolved": "{acao} resolved ({via}); {efeitos} effect(s) and {n} immunity(ies) applied.",
       "NoResolutionPath": "I couldn't find a way to resolve {acao} in this install. Run TrovadorAssistant.probe() in the console and show me the result.",
       "BlockedTargets": "Can't resolve: {nomes} is/are blocked.",
       "Missing": "missing",
@@ -202,7 +204,10 @@
       "WaitingResult": "{acao}: waiting for the result in chat before applying the immunity…",
       "NoResult": "{acao}: no result reached the chat, so NO immunity was applied.",
       "AllTargets": "everyone in the area",
-      "SelectedAll": "{n} selected"
+      "SelectedAll": "{n} selected",
+      "NoEffectApplied": "{acao}: the effect did not land ({motivo}), so NO immunity was applied.",
+      "AlreadyHadEffect": "the target already had the effect",
+      "EffectRefused": "the application was refused"
     },
     "GM": {
       "Title": "Trovador — scene tokens",

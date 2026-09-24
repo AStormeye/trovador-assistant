@@ -226,6 +226,36 @@ próximo agente lê.
   exatamente no caso que aparece em mesa. O nome da propriedade no sistema
   continua `negativeHealing` mesmo depois do Remaster.
 
+- **Primeiro teste completo em mesa (0.9.0 → 1.0.0, 2026-09-24).** A parte
+  automática passou inteira: 0 falhas nas duas execuções, catálogo e cooldowns
+  coerentes, régua igual à do sistema nas 14 linhas, `negativeHealing` correto
+  (a Nyssara apareceu como void healing), imunidade global e agrupamento
+  confirmados, e a recarga do Escudo soltando no tempo certo. Sete apontamentos
+  do Will, e o log trouxe mais dois:
+  1. **Ícone do Glass Shield ausente** — as imunidades sem efeito de compêndio
+     viviam em flags, invisíveis. Corrigido: o módulo constrói o efeito.
+  2. **Painel do Mestre não encontrado** no menu. Acrescentado log diagnóstico
+     e `TrovadorAssistant.openGM()` como saída garantida.
+  3. **Texto da imunidade misturava os escopos.** "Imune ao Tratar Ferimentos
+     DE Sylveth" sugeria que outro curandeiro poderia tratar. O possessivo
+     agora é só do escopo per-origin.
+  4. **Cura não aplicada direto** — o Will aprovou o comportamento atual.
+  5. **Efeito do Escudo não entrava na ficha** e (6) **Rousing Splash deixava
+     imune sem dar os PV temporários**: o mesmo buraco, e era o **pedido 3
+     original dele**, aberto desde o primeiro dia. O módulo passou a aplicar o
+     efeito da ação nos alvos, e a imunidade só nasce se o efeito entrou.
+  7. **Botão da ficha** alinhado ao do Shapeshift, mesma forma e posição.
+  - *(do log)* **`cast()` recusado em silêncio era anunciado como sucesso** —
+    "Cannot cast Harm: slot is already expended" seguido de "Harm resolved".
+    Agora o sinal é o card de chat.
+  - *(do log)* Sintaxe legada `-=chave` em updates de flag; some junto com o
+    caminho de flags.
+
+- **PENDENTE (dado):** Heroísmo, Acalmar e Impor as Mãos ainda não têm
+  `effectUuid`, então o efeito delas não é aplicado automaticamente. Os
+  arquivos existem no sistema (`spell-effect-heroism`, `spell-effect-soothe`,
+  `spell-effect-lay-on-hands`); falta pegar os `_id`. Uma linha de JSON cada.
+
 ## Bloqueios / decisões pendentes (aguardando o Will)
 
 - **FASE 3, primeira rodada de teste (2026-09-24): régua CONFIRMADA, três
@@ -316,6 +346,13 @@ próximo agente lê.
      → a recarga some.
   6. Repetir o passo 4 com um **encontro aberto** e adiantar 1 h: é o reteste do
      A17.
+
+- **P14 — Instalar a 1.0.0 e reconferir os sete pontos.** O roteiro é o mesmo
+  (`research/TESTE.js`, `await TA.tudo(true)`), com dois itens novos na lista
+  manual: **5b**, que é o efeito entrando na ficha, e o **7a** com o botão ao
+  lado do Shapeshift. Se o painel do Mestre continuar sumido, mande a linha
+  `painel do Mestre instalado...` (ou o aviso com a lista de grupos) que o
+  console agora imprime.
 
 - **P13 — TESTE CONSOLIDADO da 0.9.0.** Substitui P10, P11 e P12, que se
   acumularam sem teste em mesa. Instalar (arrastar,

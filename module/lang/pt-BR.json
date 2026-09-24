@@ -148,7 +148,9 @@
       "TorrentInTheBlood": "Torrente no Sangue",
       "FreshProduce": "saciedade da Colheita Fresca",
       "SpikeSkin": "Pele de Espinhos",
-      "RebirthInLivingStone": "Renascer em Pedra Viva"
+      "RebirthInLivingStone": "Renascer em Pedra Viva",
+      "ActiveBy": "imune a {nome} até {ate} (faltam {falta}) — aplicado por {de}",
+      "ActiveNoTimeBy": "imune a {nome} — aplicado por {de}"
     },
     "Assist": {
       "Button": "Assistente do Trovador",
@@ -193,7 +195,7 @@
       },
       "Short": "Assistant",
       "ManageImmunity": "Clique para remover a imunidade de um curandeiro",
-      "Resolved": "{acao} resolvido ({via}); {n} imunidade(s) aplicada(s).",
+      "Resolved": "{acao} resolvido ({via}); {efeitos} efeito(s) e {n} imunidade(s) aplicada(s).",
       "NoResolutionPath": "Não encontrei como resolver {acao} nesta instalação. Rode TrovadorAssistant.probe() no console e me mostre o resultado.",
       "BlockedTargets": "Não dá para resolver: {nomes} está(ão) bloqueado(s).",
       "Missing": "falta",
@@ -202,7 +204,10 @@
       "WaitingResult": "{acao}: esperando o resultado no chat para aplicar a imunidade…",
       "NoResult": "{acao}: nenhum resultado chegou ao chat, então NÃO apliquei imunidade nenhuma.",
       "AllTargets": "todos na área",
-      "SelectedAll": "{n} selecionado(s)"
+      "SelectedAll": "{n} selecionado(s)",
+      "NoEffectApplied": "{acao}: o efeito não entrou ({motivo}), então NÃO apliquei imunidade nenhuma.",
+      "AlreadyHadEffect": "o alvo já estava sob o efeito",
+      "EffectRefused": "a aplicação foi recusada"
     },
     "GM": {
       "Title": "Trovador — tokens da cena",

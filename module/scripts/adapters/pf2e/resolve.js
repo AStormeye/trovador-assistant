@@ -15,6 +15,7 @@
  */
 
 import { log } from "../../core/constants.js";
+import { aplicarEfeitoDaAcao } from "./effects.js";
 
 /**
  * A ação registrada no sistema, aceitando as duas formas que o PF2e já usou:
@@ -48,6 +49,23 @@ export function itemDaAcao(ator, match) {
   return null;
 }
 
+/**
+ * Roda uma via que DEVERIA mandar um card ao chat, e responde `undefined` se
+ * nenhum card apareceu.
+ *
+ * Achado do teste da 0.9.0: o Foundry avisou *"Cannot cast Harm: slot is
+ * already expended"* e o módulo respondeu *"Harm resolved (spell)"*. O
+ * `cast()` do sistema recusa em silêncio — devolve `undefined` tanto quando
+ * conjura quanto quando se recusa — e eu transformava esse `undefined` em
+ * `true`. Contar o card de chat é o sinal honesto: sem card, não aconteceu.
+ */
+async function comCard(fn) {
+  const antes = game.messages?.size ?? 0;
+  const saida = await fn();
+  if (saida === undefined && (game.messages?.size ?? 0) === antes) return undefined;
+  return saida ?? true;
+}
+
 const VIAS = {
   /** Ação registrada no sistema — o caminho preferido quando existe. */
   "system-action": async (ator, spec, res) => {
@@ -61,9 +79,11 @@ const VIAS = {
   item: async (ator, spec) => {
     const item = itemDaAcao(ator, spec.match);
     if (!item) return undefined;
-    if (typeof item.use === "function") return (await item.use()) ?? true;
-    if (typeof item.toMessage === "function") return (await item.toMessage()) ?? true;
-    return undefined;
+    return comCard(async () => {
+      if (typeof item.use === "function") return item.use();
+      if (typeof item.toMessage === "function") return item.toMessage();
+      return undefined;
+    });
   },
 
   /** Magia: passa pela entrada de conjuração, para gastar slot e rank certos. */
@@ -72,11 +92,13 @@ const VIAS = {
       .find((s) => (spec.match?.slugs ?? []).includes(s.slug));
     if (!magia) return undefined;
     const entrada = magia.spellcasting ?? magia.parentItem ?? null;
-    if (entrada && typeof entrada.cast === "function") {
-      return (await entrada.cast(magia, { message: true, ...(res.options ?? {}) })) ?? true;
-    }
-    if (typeof magia.toMessage === "function") return (await magia.toMessage()) ?? true;
-    return undefined;
+    return comCard(async () => {
+      if (entrada && typeof entrada.cast === "function") {
+        return entrada.cast(magia, { message: true, ...(res.options ?? {}) });
+      }
+      if (typeof magia.toMessage === "function") return magia.toMessage();
+      return undefined;
+    });
   },
 
   /** Macro de compêndio — como várias ações do PF2e ainda são distribuídas. */
@@ -226,7 +248,8 @@ export async function resolverAcao(ator, spec, alvos = []) {
       const resultado = await fn(ator, spec, res, alvos);
       if (resultado !== undefined) {
         log.info(`${spec.id} resolvido pela via "${via}"`);
-        return { via, resultado, aguardando };
+        const efeitos = await aplicarEfeitos(ator, spec, alvos, res);
+        return { via, resultado, aguardando, efeitos };
       }
     } catch (err) {
       log.error(`via "${via}" falhou em ${spec.id}:`, err?.message ?? err);
@@ -235,6 +258,22 @@ export async function resolverAcao(ator, spec, alvos = []) {
   }
   log.warn(`nenhuma via resolveu ${spec.id} — vias tentadas: ${ordem.join(", ")}`);
   return null;
+}
+
+/**
+ * Aplica o efeito da ação em quem foi escolhido.
+ *
+ * Alcance `self` aplica em quem age — é o caso do Escudo, que não tem "alvo" e
+ * mesmo assim precisa do efeito na ficha para o Shield Block existir.
+ */
+async function aplicarEfeitos(ator, spec, alvos, res) {
+  if (!spec.effectUuid || res.applyEffect === false) return null;
+  const destinos = (spec.targeting?.rangeType === "self" || !alvos.length)
+    ? [ator]
+    : alvos.map((a) => a.actor).filter(Boolean);
+  const r = await aplicarEfeitoDaAcao(spec, destinos, { origem: ator });
+  log.info(`${spec.id}: efeito aplicado em ${r.aplicados}/${r.total} (${r.pulados} já tinham)`);
+  return r;
 }
 
 /**

@@ -1,5 +1,5 @@
 /* ============================================================================
- * TROVADOR ASSISTANT — ARQUIVO ÚNICO DE TESTE  (módulo 0.9.0)
+ * TROVADOR ASSISTANT — ARQUIVO ÚNICO DE TESTE  (módulo 1.0.0)
  * ============================================================================
  *
  * COMO USAR
@@ -67,7 +67,7 @@
     titulo("1. o módulo subiu");
     const m = game.modules.get("trovador-assistant");
     ok("módulo ativo", !!m?.active);
-    ok("versão 0.9.0", m?.version === "0.9.0", `${m?.version} — se for menor, o Foundry serviu a antiga`);
+    ok("versão 1.0.0", m?.version === "1.0.0", `${m?.version} — se for menor, o Foundry serviu a antiga`);
     ok("não está inerte (adaptador de sistema ativo)", api()?.inert === false);
     ok("socketlib respondeu", !!api()?.socket?.disponivel);
     ok("bloqueio de imunidade LIGADO",
@@ -447,6 +447,14 @@
 
  5. OS DOIS ESCUDOS
     Bloquear com Glass Shield NÃO pode impedir de lançar Escudo, nem o contrário.
+    E o ÍCONE das duas recargas tem de aparecer no painel de efeitos (era o que
+    faltava no Glass Shield).
+
+ 5b. O EFEITO ENTRA NA FICHA  ← o pedido 3 original, enfim cumprido
+    Resolver o Escudo → "Spell Effect: Shield" aparece na ficha de quem lançou.
+    Resolver o Rousing Splash num aliado → os PV temporários entram NELE.
+    Resolver de novo em 10 min → o efeito é recusado E a imunidade não nasce
+    de novo; o painel diz por quê.
 
  6. APAGAR IMUNIDADE COM DOIS CURANDEIROS
     (a bateria de escrita já deixou duas prontas no alvo)
@@ -454,10 +462,13 @@
     abre o pop-up perguntando de qual. Confirmar sem marcar → não remove nada.
 
  7. OS TRÊS CAMINHOS ATÉ O PAINEL
-    a) botão à ESQUERDA do cabeçalho da ficha, com "Assistant" ao lado;
+    a) botão do Assistant AO LADO do botão do Shapeshift, logo depois do título
+       da ficha, com a mesma forma e o mesmo tamanho;
     b) botão no HUD do token;
-    c) botão do Mestre no menu à esquerda → lista só tokens SEM dono de
-       jogador, e o interruptor inclui os dos jogadores.
+    c) botão do Mestre no menu de controles (o da ESQUERDA, junto das
+       ferramentas de token) → lista só tokens SEM dono de jogador.
+       Se não achar, rode TrovadorAssistant.openGM() e me mande a linha
+       "painel do Mestre instalado..." ou o aviso que aparecer no console.
 
  8. MEDICINA DE BATALHA PUXA O TRATAR FERIMENTOS
     Resolver → o chat mostra o card da MEDICINA DE BATALHA e abre o diálogo

@@ -29,7 +29,7 @@
  * Tudo aqui roda no Mestre eleito, chamado pelo SocketBridge.
  */
 
-import { FLAG_SCOPE, log } from "../../core/constants.js";
+import { FLAG_SCOPE, log, rotulo } from "../../core/constants.js";
 
 const UNIDADES = { rounds: 6, minutes: 60, hours: 3600, days: 86400 };
 
@@ -187,7 +187,7 @@ export async function aplicarCooldown(portador, definicao, { origem, alvo, item,
   const inicio = comeco ?? agora;
   const fim = inicio + (definicao.durationSeconds ?? 0);
 
-  if (ehAgrupado(definicao) && definicao.effectUuid) {
+  if (ehAgrupado(definicao)) {
     const entrada = {
       origem: origem?.uuid ?? null,
       nome: origem?.name ?? "?",
@@ -220,17 +220,67 @@ export async function aplicarCooldown(portador, definicao, { origem, alvo, item,
     return { tipo: "grupo", id: criado?.id ?? null, entradas: 1 };
   }
 
-  if (definicao.effectUuid) {
-    const fonte = await montarFonte(definicao, { origem, alvo, item, comeco: inicio });
-    ajustarDuracao(fonte, definicao.durationSeconds);
-    const [criado] = await portador.createEmbeddedDocuments("Item", [fonte], NOSSO);
-    log.info(`cooldown ${definicao.id} aplicado em ${portador.name}`);
-    return { tipo: "effect", id: criado?.id ?? null };
+  const fonte = await montarFonte(definicao, { origem, alvo, item, comeco: inicio });
+  ajustarDuracao(fonte, definicao.durationSeconds);
+  const [criado] = await portador.createEmbeddedDocuments("Item", [fonte], NOSSO);
+  log.info(`cooldown ${definicao.id} aplicado em ${portador.name}`);
+  return { tipo: "effect", id: criado?.id ?? null };
+}
+
+/**
+ * Aplica o EFEITO da própria ação nos alvos escolhidos.
+ *
+ * Achado do teste da 0.9.0: *"Os efeitos de shield, no resolve, não estão sendo
+ * aplicados"* e *"aparece o alerta do Rousing Splash porém como os PVT não são
+ * adicionados, o personagem fica imune sem receber o benefício"*. Os dois são o
+ * mesmo buraco: o Pathfinder manda o card ao chat e espera alguém arrastar o
+ * efeito. Era o pedido 3 do Will desde o começo — *"aplicar o efeito no alvo"* —
+ * e ficou faltando.
+ *
+ * Nunca aplica em duplicata: se o alvo já está sob o efeito e ele não venceu,
+ * essa aplicação é pulada. E devolve QUANTOS foram aplicados, porque quem chama
+ * usa esse número para decidir se a imunidade nasce — imunidade sem benefício
+ * é o pior dos dois mundos.
+ */
+export async function aplicarEfeitoDaAcao(spec, alvos, { origem, item = null } = {}) {
+  if (!spec?.effectUuid) return { aplicados: 0, pulados: 0, total: 0 };
+  const doc = await fromUuid(spec.effectUuid);
+  if (!doc) {
+    log.warn(`efeito ${spec.effectUuid} de ${spec.id} não encontrado no compêndio`);
+    return { aplicados: 0, pulados: 0, total: alvos.length };
   }
 
-  const registro = { id: definicao.id, startedAt: inicio, endsAt: fim, origem: origem?.id ?? null };
-  await portador.update({ [`flags.${FLAG_SCOPE}.cooldowns.${chaveFlag(definicao, origem)}`]: registro });
-  return { tipo: "flag", ...registro };
+  let aplicados = 0, pulados = 0;
+  for (const ator of alvos) {
+    if (!ator) continue;
+    const jaTem = (ator.itemTypes?.effect ?? []).some(
+      (e) => e.sourceId === spec.effectUuid && !e.isExpired);
+    if (jaTem) { pulados++; continue; }
+
+    const fonte = doc.toObject();
+    fonte._id = null;
+    fonte.system.context = {
+      origin: {
+        actor: origem?.uuid ?? null,
+        token: origem?.getActiveTokens?.(true, true)?.[0]?.uuid ?? null,
+        item: item?.uuid ?? null,
+        spellcasting: null,
+        rollOptions: [],
+      },
+      target: { actor: ator.uuid, token: ator.getActiveTokens?.(true, true)?.[0]?.uuid ?? null },
+      roll: null,
+    };
+    fonte.system.start = { value: game.time.worldTime, initiative: game.combat?.combatant?.initiative ?? null };
+
+    try {
+      const [criado] = await ator.createEmbeddedDocuments("Item", [fonte]);
+      if (criado) { aplicados++; log.info(`efeito de ${spec.id} aplicado em ${ator.name}`); }
+      else log.info(`efeito de ${spec.id} RECUSADO em ${ator.name} (bloqueio ou imunidade)`);
+    } catch (err) {
+      log.error(`aplicar efeito de ${spec.id} em ${ator.name}:`, err?.message ?? err);
+    }
+  }
+  return { aplicados, pulados, total: alvos.length };
 }
 
 /** Grava a lista de entradas, o nome e a duração do efeito agrupado. */
@@ -252,16 +302,54 @@ async function aplicarEntradas(portador, efeito, base, definicao, entradas, agor
 }
 
 /**
+ * Efeito construído do zero, para as imunidades que o sistema NÃO publica.
+ *
+ * Achado do teste da 0.9.0, nas palavras do Will: *"Ícone de Glass Shield não
+ * aparece nas imunidades."* Estava certo, e a causa era uma decisão minha: sem
+ * efeito no compêndio, eu guardava em flags — invisível no painel de efeitos,
+ * e portanto inútil na hora de jogar. Uma imunidade que ninguém vê não avisa
+ * ninguém.
+ *
+ * Agora toda imunidade vira efeito de verdade. As que o sistema publica usam o
+ * documento dele; as outras usam este, com o nome e o ícone declarados no JSON.
+ * De quebra, elas passam a ser agrupáveis, removíveis pelo pop-up e expiradas
+ * pelo `EffectTracker` como qualquer outra.
+ */
+function fonteSintetica(definicao, comeco) {
+  const nome = rotulo(definicao.label, definicao.id);
+  const d = duracaoDe(Math.max(1, definicao.durationSeconds ?? 60));
+  return {
+    name: nome,
+    type: "effect",
+    img: definicao.img ?? "icons/magic/time/hourglass-tilted-orange.webp",
+    system: {
+      description: { value: `<p>${definicao.regra ?? nome}</p>` },
+      duration: { value: d.value, unit: d.unit, expiry: "turn-start", sustained: false },
+      start: { value: comeco, initiative: null },
+      tokenIcon: { show: true },
+      unidentified: false,
+      traits: { value: [], rarity: "common" },
+      level: { value: 1 },
+      slug: `trovador-${definicao.id}`,
+    },
+  };
+}
+
+/**
  * Monta o documento do efeito a partir do compêndio, com o `system.context`
  * completo — é ele que torna o escopo per-origin possível: sem
  * `context.origin.actor` gravado não há como distinguir "imune ao Battle
  * Medicine DELE" de "imune ao de qualquer um".
  */
 async function montarFonte(definicao, { origem, alvo, item, comeco }) {
-  const doc = await fromUuid(definicao.effectUuid);
-  if (!doc) throw new Error(`efeito ${definicao.effectUuid} não encontrado no compêndio`);
-
-  const fonte = doc.toObject();
+  let fonte;
+  if (definicao.effectUuid) {
+    const doc = await fromUuid(definicao.effectUuid);
+    if (!doc) throw new Error(`efeito ${definicao.effectUuid} não encontrado no compêndio`);
+    fonte = doc.toObject();
+  } else {
+    fonte = fonteSintetica(definicao, comeco ?? game.time.worldTime);
+  }
   fonte._id = null;
   fonte.system.context = {
     origin: {
