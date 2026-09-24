@@ -38,8 +38,9 @@
       ]
     },
     "cooldowns": [],
-    "regra": "Alcance 30 pés, 1 criatura viva disposta. Cura e ainda dá bônus contra mental. Nenhuma imunidade.",
-    "heals": true
+    "regra": "Alcance 30 pés, 1 criatura viva disposta. Cura e ainda dá bônus contra mental. Nenhuma imunidade. EFEITO (1.2.1): `Spell Effect: Soothe`, 1 minuto, +2 de status em salvaguardas contra efeitos mentais. É o único dos três que NÃO escala com o rank — a cura escala, mas ela é rolada na conjuração e não mora neste efeito. Pode ser aplicado sem saber o rank.",
+    "heals": true,
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.nkk4O5fyzrC0057i"
   },
   "lay-on-hands": {
     "label": "TROVADOR-ASSISTANT.Action.LayOnHands",
@@ -78,8 +79,9 @@
       ]
     },
     "cooldowns": [],
-    "regra": "Magia de foco (devotion spell no Player Core 2), 1 ação, alcance toque, Targets '1 willing living creature or 1 undead creature'. O caso do morto-vivo é ATAQUE e está fora do escopo deste módulo, que é ação em aliado; por isso allyOnly. Sem imunidade — o limite é o pool de foco, que o sistema já controla.",
-    "heals": true
+    "regra": "Magia de foco (devotion spell no Player Core 2), 1 ação, alcance toque, Targets '1 willing living creature or 1 undead creature'. O caso do morto-vivo é ATAQUE e está fora do escopo deste módulo, que é ação em aliado; por isso allyOnly. Sem imunidade — o limite é o pool de foco, que o sistema já controla. EFEITO (1.2.1): `Spell Effect: Lay on Hands`, **1 rodada** (não 1 minuto — é o mais curto dos três), +2 de status na CA. O efeito já inverte sozinho para morto-vivo, por um `AdjustModifier` predicado em `self:mode:undead` que vira o bônus em −2. O módulo NÃO ramifica por morto-vivo: aplica o efeito e deixa a regra do sistema fazer o resto.",
+    "heals": true,
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.lyLMiauxIVUM3oF1"
   },
   "rousing-splash": {
     "label": "TROVADOR-ASSISTANT.Action.RousingSplash",

@@ -37,6 +37,7 @@
       ]
     },
     "cooldowns": [],
-    "regra": "Rank 3, alcance toque, Targets '1 creature' — NÃO diz 'willing', então não é alvo disposto pela letra. Duração 10 minutos. SEM imunidade e SEM recarga: está aqui justamente para provar que o motor não inventa cooldown onde a regra não tem."
+    "regra": "Rank 3, alcance toque, Targets '1 creature' — NÃO diz 'willing', então não é alvo disposto pela letra. Duração 10 minutos. SEM imunidade e SEM recarga: está aqui justamente para provar que o motor não inventa cooldown onde a regra não tem. EFEITO (1.2.1): `Spell Effect: Heroism`, 10 minutos. O bônus NÃO é fixo — a regra do efeito é `ternary(gte(@item.level,9),3,ternary(gte(@item.level,6),2,1))`, ou seja +1 nos ranks 3–5, +2 nos 6–8 e +3 do 9 em diante, lido do nível DO PRÓPRIO EFEITO. Por isso o módulo carimba o rank da conjuração em `system.level.value` ao criar; sem isso o efeito entraria como rank 3 e daria +1 sempre.",
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.l9HRQggofFGIxEse"
   }
 }

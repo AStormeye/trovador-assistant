@@ -48,9 +48,9 @@ crítica, e é uma penalidade em *quem falou*.
 |---|---|---|---|---|---|---|
 | Bon Mot | Diplomacia (exige o **feat**) | CD de **Vontade** | **30 pés** | **nenhuma** | SC: efeito −3 Percepção/Vontade 1 min · S: −2 · **FC: −2 em si mesmo** | **não registrado** (só `game.pf2e.actions.bonMot()`) |
 | Desmoralizar | Intimidação (destreinado) | CD de **Vontade** | **30 pés**, "de quem você tem ciência" | **10 min, POR ORIGEM** | SC: assustado 2 · S: assustado 1 | `demoralize` |
-| Empurrar | Atletismo (destreinado) | CD de **Fortitude** | **não verificado** | nenhuma | SC: 10 pés · S: 5 pés · **FC: você cai** | `shove` |
-| Derrubar | Atletismo (destreinado) | CD de **Reflexos** | **não verificado** | nenhuma | SC: derrubado + 1d6 · S: derrubado · **FC: você cai** | `trip` |
-| Desarmar | Atletismo (**treinado**) | CD de **Reflexos** | **não verificado** | nenhuma (repetir fica **mais fácil**: +2) | SC: item no chão · S: par de efeitos · **FC: você fica desprevenido** | `disarm` |
+| Empurrar | Atletismo (destreinado) | CD de **Fortitude** | seu alcance, ou o da arma `shove` | nenhuma | SC: 10 pés · S: 5 pés · **FC: você cai** | `shove` |
+| Derrubar | Atletismo (destreinado) | CD de **Reflexos** | seu alcance, a arma `trip`, ou `ranged-trip` à distância | nenhuma | SC: derrubado + 1d6 · S: derrubado · **FC: você cai** | `trip` |
+| Desarmar | Atletismo (**treinado**) | CD de **Reflexos** | seu alcance, ou o da arma `disarm` | nenhuma (repetir fica **mais fácil**: +2) | SC: item no chão · S: par de efeitos · **FC: você fica desprevenido** | `disarm` |
 
 **Nenhuma das cinco tem entrada de "Falha".** Só Sucesso Crítico, Sucesso e
 (em três delas) Falha Crítica. Falhar simplesmente não faz nada — no
@@ -280,3 +280,95 @@ Macro        pf2e.action-macros.Macro.i95kcGLIQKOTsnv6 Grapple: Athletics
 - **Soltar voluntariamente.** Não há regra impressa. O Release cobre objetos na
   mão, não criaturas agarradas — o texto dele não menciona agarrado nem preso,
   e o do Agarrar não menciona Release. Decisão de Mestre.
+
+
+---
+
+## A lacuna do alcance, fechada
+
+Eu tinha marcado o alcance das manobras de Atletismo como "não verificado" duas
+versões seguidas, procurando no lugar errado. A regra existe — só não está nas
+entradas das ações, e sim **nos traits das armas**. Trait `trip` (*Player Core*
+pg. 283):
+
+> You can use this weapon to Trip with the Athletics skill even if you don't
+> have a free hand. **This uses the weapon's reach (if different from your
+> own)** and adds the weapon's item bonus to attack rolls as an item bonus to
+> the Athletics check.
+
+Os traits `shove`, `disarm` e `grapple` repetem palavra por palavra. **O "if
+different from your own" é a prova**: a frase só faz sentido se a manobra, sem
+arma, usasse o seu próprio alcance. Dito por implicação, mas impresso, quatro
+vezes, com as mesmas palavras.
+
+E o `ranged-trip` mostra que Derrubar nem sempre é corpo a corpo:
+
+> This weapon can be used to Trip with the Athletics skill at a distance up to
+> the weapon's first range increment. The skill check takes a −2 circumstance
+> penalty.
+
+**Seu próprio alcance** (*Player Core* pg. 426): *"Your reach is typically 5
+feet, but weapons with the reach trait can extend this."* E a tabela de Tamanho
+e Alcance (pg. 421) tem **duas colunas**, o que é fácil de perder: Grande
+**alto** (a maioria dos bípedes) tem 10 pés; Grande **longo** (a maioria dos
+quadrúpedes) tem **5**. Dizer "Grande = 10" está certo para um ogro e errado
+para um cavalo.
+
+Armadilha de VTT, da mesma página: *"Unlike with measuring most distances,
+10-foot reach can reach 2 squares diagonally."* Alcance de 10 pés **não** segue
+a contagem 5/10/5 das diagonais. Quem calcula distância à mão erra nos cantos —
+o `distanceTo` do sistema já trata isso quando recebe `reach`.
+
+### Como o módulo implementa
+
+`alcanceDeManobra` (em `adapters/pf2e/party.js`): sem arma com o trait, o
+alcance é `getReach({action: "interact"})`, que é o alcance base do ator. Com
+arma, `getReach({action: "attack", weapon})`. Com `ranged-trip`, o primeiro
+incremento de alcance da arma.
+
+**Não** se usa `getReach({action: "attack"})` sem arma, e a razão é concreta:
+nessa forma o sistema devolve o `Math.max` do alcance de **todos** os ataques
+prontos na ficha, então quem tem uma alabarda guardada "derrubaria" a 10 pés
+desarmado.
+
+**Continua não verificado:** não existe regra geral impressa ligando ações com o
+trait `attack` e sem alcance declarado ao alcance corpo a corpo. O texto do
+trait `attack` fala só de penalidade de ataques múltiplos.
+
+---
+
+## O rank da conjuração — o defeito que apareceu fechando as lacunas
+
+Buscando os UUIDs que faltavam, apareceu isto, e vale mais que todas as lacunas
+juntas: **os efeitos que escalam leem o nível do próprio documento de efeito**,
+não o de quem lançou.
+
+| Efeito | Regra | Escala por |
+|---|---|---|
+| Spell Effect: Shield | dureza `5*ceil(@item.level/2)` | `@item.level` |
+| Spell Effect: Glass Shield | dureza 2/4/7/10/12 | `@item.level` |
+| Spell Effect: Rousing Splash | PV temp `(@item.level)d4` (badge) | `@item.level` |
+| Spell Effect: Heroism | +1 / +2 / +3 | `@item.level` |
+| Spell Effect: Soothe | +2 fixo | — |
+| Spell Effect: Lay on Hands | +2 CA fixo (−2 em morto-vivo) | — |
+| Effect: Shield Immunity | sem regras | — |
+
+`system.level.value` vem 1 de fábrica no documento do compêndio. O módulo não o
+tocava. Resultado: Escudo de nível 10 com dureza 5, Rousing Splash com 1d4. Sem
+erro no console.
+
+Corrigido na 1.2.1, com teste em `testes/efeitos.test.mjs`. Nenhum dos sete
+carrega `ChoiceSet`, então nenhum abre pop-up — o modo de falha aqui é mais
+quieto: número errado, calado.
+
+### UUIDs acrescentados
+
+```
+pf2e.spell-effects.Item.l9HRQggofFGIxEse   Spell Effect: Heroism        10 min, escala
+pf2e.spell-effects.Item.nkk4O5fyzrC0057i   Spell Effect: Soothe          1 min, fixo
+pf2e.spell-effects.Item.lyLMiauxIVUM3oF1   Spell Effect: Lay on Hands    1 RODADA, fixo
+```
+
+Os quatro UUIDs que eu já usava (Rousing Splash `IYvzqymG4xOhqFir`, Glass Shield
+`oDDS6D2KTjpbA491`, Shield `Jemq5UknGdMO7b73`, Shield Immunity
+`QF6RDlCoTvkVHRo4`) foram reconferidos contra o 8.5.1 e continuam válidos.

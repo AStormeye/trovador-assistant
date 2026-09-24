@@ -2,6 +2,72 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.2.1] — 2026-09-24
+A rodada de fechar lacunas. O Will: *"Você consegue preencher essas lacunas
+detectadas?"* — as que eu mesmo tinha marcado como "não verificado" nas duas
+versões anteriores. Fechando-as, apareceu um defeito que estava no módulo desde
+a 1.0.0 e que ninguém tinha como ver.
+
+### Corrigido
+- **O RANK DA CONJURAÇÃO. Este é o importante.** Os efeitos do Pathfinder que
+  escalam não leem o nível de quem lançou: leem o nível **do próprio documento
+  de efeito**. O `Spell Effect: Shield` calcula a dureza como
+  `5*ceil(@item.level/2)`; o `Rousing Splash` dá `(@item.level)d4` de PV
+  temporários; o `Heroism` dá +1, +2 ou +3 por faixa. O módulo criava o efeito a
+  partir do compêndio e **não tocava em `system.level.value`**, que vem 1 de
+  fábrica. Ou seja: o Escudo de uma personagem de nível 10 (rank 5, dureza 15)
+  entrava com **dureza 5**, e o Rousing Splash dava **1d4** em vez de 5d4. Sem
+  erro, sem aviso — só o número errado na ficha, no meio do combate. Agora o
+  rank efetivo da magia é carimbado no efeito. Só para MAGIA: o nível de um feat
+  é o nível em que ele é aprendido, e carimbá-lo daria outro número errado.
+
+### Adicionado
+- **Heroísmo, Soothe e Impor as Mãos aplicam o efeito.** Os três tinham o
+  efeito no compêndio e o UUID nunca fora buscado, então a resolução mandava o
+  card e mais nada. Nota: o de Impor as Mãos dura **1 rodada**, não 1 minuto, e
+  já inverte sozinho para morto-vivo (−2 na CA em vez de +2) por uma regra do
+  próprio efeito — o módulo não ramifica, aplica e deixa o sistema decidir.
+- **Escapar.** Fecha o laço do Agarrar, que na 1.2.0 aplicava a condição sem ter
+  como desfazê-la a pedido do agarrado. O alvo da ação é **quem agarrou**,
+  porque é a CD dele que vale — e o sistema não tem como saber quem é, então
+  quem responde é a marca que o módulo grava. Solta só os agarres daquele
+  agarrador: a regra diz *"conditions imposed by your chosen target"*, de uma
+  fonte, não de todas. Quem está preso por dois inimigos escapa de um por vez.
+- **Botão "Soltar".** Para largar de propósito quem você agarrou. Aparece só
+  quando há alguém para soltar, e com o nome de quem. Não existe regra impressa
+  para isso — o Release do sistema cobre objetos na mão, não criaturas — então
+  é alavanca de mesa declarada como tal, não automação de regra.
+- **Alcance de manobra ciente da arma.** Nenhuma das manobras de Atletismo
+  imprime cláusula de alcance, e eu tinha marcado isso como "não verificado" nas
+  duas versões anteriores. A regra existe — só não está nas ações, está nos
+  **traits das armas**: *"This uses the weapon's reach (if different from your
+  own)"*, a mesma frase em `trip`, `shove`, `disarm` e `grapple`. O "if
+  different from your own" é o que prova que, sem arma, a manobra usa o seu
+  alcance. Então: com uma alabarda você derruba a 10 pés, e o `ranged-trip`
+  derruba até o primeiro incremento de alcance da arma. Tratar as quatro como 5
+  pés fixos tornava impossível uma jogada comum.
+
+### Novos testes
+- `node testes/efeitos.test.mjs` — o rank da conjuração, e as invariantes de
+  `effectUuid` do catálogo inteiro. Ele existe por causa do defeito acima: é a
+  classe de erro que teste de mesa não pega, porque não quebra nada.
+- `testes/manobras.test.mjs` cresceu para cobrir o Escape e o alcance de
+  manobra.
+
+### O que continua em aberto, e por quê
+- **Não existe regra geral impressa** dizendo que uma ação com o trait `attack`
+  e sem alcance declarado usa o alcance corpo a corpo. A conclusão acima vem das
+  quatro frases de trait de arma, que são consistentes e explícitas, mas
+  indiretas. Registrado como tal.
+- **O que conta como "você se move"** para encerrar um agarre não é qualificado
+  no texto. O módulo trata qualquer mudança de posição do agarrador como
+  movimento, e não faz nada quando quem se move é o agarrado — a regra não diz
+  que o agarre cai nesse caso.
+- **O texto exato do Bon Mot no AON** continua não reproduzível (recusa por
+  direito autoral). A conferência campo a campo — nível, fonte, traits,
+  pré-requisitos, custo, alcance, ausência de imunidade, quais graus existem —
+  bate com a reprodução licenciada do sistema.
+
 ## [1.2.0] — 2026-09-24
 As sete ações ofensivas. O Will: *"Seria interessante incorporar, nesse estágio,
 as ações ofensivas certo? Bon Mott, Desmoralizar, Shove, Pull, Disarm... Por que

@@ -150,7 +150,8 @@
       "Shove": "Shove",
       "Reposition": "Reposition",
       "Trip": "Trip",
-      "Disarm": "Disarm"
+      "Disarm": "Disarm",
+      "Escape": "Escape"
     },
     "Cooldown": {
       "TreatWounds": "Treat Wounds",
@@ -234,8 +235,13 @@
         "fortitude": "against the target's Fortitude DC",
         "reflex": "against the target's Reflex DC",
         "ac": "against the target's AC",
-        "perception": "against the target's Perception DC"
-      }
+        "perception": "against the target's Perception DC",
+        "athletics": "against the target's Athletics DC"
+      },
+      "Release": "Release ({n})",
+      "ReleaseHint": "Release whoever you are holding: {nomes}. No printed rule covers letting go deliberately — this is a table lever.",
+      "Released": "{n} grapple(s) released.",
+      "NothingHeld": "This character is not holding anyone."
     },
     "GM": {
       "Title": "Trovador — scene tokens",
@@ -290,7 +296,8 @@
       "FeatRebirthInLivingStone": "have the Rebirth in Living Stone impulse",
       "FeatSpikeSkin": "have the Spike Skin impulse",
       "FeatBonMot": "requires the Bon Mot feat",
-      "AthleticsTrained": "requires trained in Athletics"
+      "AthleticsTrained": "requires trained in Athletics",
+      "Held": "requires being grabbed, restrained or immobilized"
     },
     "Variant": {
       "Action1": "1 action",
@@ -318,7 +325,9 @@
       "BonMotCritFail": "Your quip was atrocious: the penalty landed on <strong>you</strong>, not the target. It lasts 1 minute, or until you land another Bon Mot.",
       "GrappleHold": "Lasts <strong>until the end of your next turn</strong>, and ends sooner if you move or the target Escapes. The module handles the first two; Escape is the target’s action.",
       "GrappleFail": "You failed to grab the target. If you already had it grabbed or restrained <em>using a Grapple</em>, those conditions have now ended.",
-      "GrappleCritFail": "If you already had the target grabbed or restrained, it has broken free. The target <strong>can</strong> either grab you (as though it had succeeded at a Grapple) <strong>or</strong> force you prone. That choice belongs to whoever controls the target."
+      "GrappleCritFail": "If you already had the target grabbed or restrained, it has broken free. The target <strong>can</strong> either grab you (as though it had succeeded at a Grapple) <strong>or</strong> force you prone. That choice belongs to whoever controls the target.",
+      "EscapeCrit": "You get free and can <strong>Stride up to 5 feet</strong>.",
+      "EscapeCritFail": "You don't get free, and you can't attempt to Escape again until your next turn."
     },
     "Grapple": {
       "Released": "{n} grapple(s) by {quem} released: {motivo}.",
@@ -326,7 +335,8 @@
       "Reason": {
         "movimento": "the grappler moved",
         "regra": "the manoeuvre's own rule",
-        "manual": "removed by hand"
+        "manual": "removed by hand",
+        "escape": "the target Escaped"
       }
     }
   }

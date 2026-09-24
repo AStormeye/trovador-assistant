@@ -90,6 +90,24 @@ export async function aplicarPorGrau(ator, spec, alvos, msg) {
     }) ?? 0;
   }
 
+  // ESCAPE: os papéis se invertem. Quem age é o AGARRADO, e o "alvo" da ação é
+  // quem o segura — porque é a CD DELE que vale. Então a soltura procura os
+  // agarres cuja ORIGEM é o alvo e cujo portador sou eu.
+  //
+  // E solta só os DAQUELE agarrador: a regra diz "the grabbed, immobilized, and
+  // restrained conditions imposed by YOUR CHOSEN TARGET" — de uma fonte, não de
+  // todas. Quem está preso por dois inimigos escapa de um por vez.
+  if (regra.escape) {
+    soltos = await SocketBridge.executeAsGM("grapple.soltar", {
+      origemUuid: alvoAtor?.uuid ?? null,
+      alvoUuid: ator?.uuid ?? null,
+      motivo: "escape",
+    }) ?? 0;
+    if (!soltos) {
+      log.info(`${spec.id}: o teste passou, mas não havia agarre deste alvo para soltar`);
+    }
+  }
+
   let aplicados = 0;
   for (const passo of regra.apply ?? []) {
     const lista = destinos[passo.to ?? "target"] ?? [];

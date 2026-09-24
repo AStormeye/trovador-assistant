@@ -71,6 +71,8 @@ const PADRAO = {
    * não cura, e a natureza do alvo não importa.
    */
   healingType: null,
+  /** Traits de arma que estendem o alcance desta manobra (`rangeType: "maneuver"`). */
+  maneuverTraits: [],
   maxTargets: { base: 1, scaling: [] },
 };
 
@@ -85,6 +87,15 @@ function alcanceEfetivo(spec, origemToken, adaptador) {
   switch (spec.rangeType) {
     case "self": return 0;
     case "touch": return adaptador?.getUnarmedReach?.(origemToken) ?? 5;
+    /**
+     * MANOBRA. Como `touch`, mas ciente da arma: o trait `trip` (e os gêmeos
+     * `shove`, `disarm`, `grapple`) diz que a manobra "uses the weapon's reach
+     * (if different from your own)". Uma alabarda derruba a 10 pés. O
+     * `ranged-trip` vai mais longe ainda. Ver `alcanceDeManobra`.
+     */
+    case "maneuver":
+      return adaptador?.getManeuverReach?.(origemToken, spec.maneuverTraits ?? [])
+          ?? adaptador?.getUnarmedReach?.(origemToken) ?? 5;
     case "ranged":
       return spec.rangeFeet ?? 0;
     case "emanation":

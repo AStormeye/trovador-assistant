@@ -25,12 +25,15 @@
  *   2. solta ao fim do turno SEGUINTE de quem agarrou;
  *   3. solta quando quem agarrou se move;
  *   4. solta quando um novo Agarrar do mesmo agarrador falha (a falha do
- *      Agarrar é destrutiva — é a única falha destrutiva das sete).
+ *      Agarrar é destrutiva — é a única falha destrutiva das sete);
+ *   5. solta quando o agarrado ESCAPA (1.2.1: o Escape entrou no catálogo).
  *
- * O QUE ELE NÃO FAZ. O Escape é ação do ALVO, não de quem abre o painel, e o
- * catálogo do assistente é de ações que o personagem faz em si ou nos outros.
- * Quando o Escape passar a existir no catálogo, ele chama `soltar()` daqui. Por
- * ora, o Mestre remove a condição à mão e a marca morre junto.
+ * O Escape merece uma nota. Ele inverte os papéis — quem age é o agarrado, e o
+ * "alvo" da ação é quem o segura, porque é a CD DELE que vale. O sistema não
+ * tem como saber quem é o agarrador (não guarda isso em lugar nenhum), então
+ * quem responde é a marca que este arquivo grava. E a regra manda soltar "the
+ * conditions imposed by your chosen target": de UMA fonte, não de todas. Quem
+ * está preso por dois inimigos escapa de um por vez.
  *
  * QUEM EXECUTA. Os ganchos rodam em todo cliente, mas só o GM eleito escreve —
  * senão quatro jogadores tentariam apagar a mesma condição ao mesmo tempo.

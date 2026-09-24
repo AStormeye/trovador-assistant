@@ -20,6 +20,41 @@ próximo agente lê.
 
 ## Achados / pendências
 
+- **1.2.1 (2026-09-24) — fechando as lacunas, apareceu um defeito de 1.0.0.**
+  O Will pediu para preencher as lacunas que eu mesmo tinha marcado como "não
+  verificado". Fechando-as, descobri que **os efeitos que escalam leem o nível
+  do PRÓPRIO DOCUMENTO DE EFEITO**, não o de quem lançou — e o módulo nunca
+  tocava em `system.level.value`, que vem 1 de fábrica. O Escudo de um nível 10
+  (rank 5, dureza 15) entrava com **dureza 5**; o Rousing Splash dava **1d4** em
+  vez de 5d4. Sem erro, sem aviso, desde a 1.0.0. **É a classe de defeito que
+  nenhum teste de mesa pega**, porque não quebra nada — por isso agora tem teste
+  (`testes/efeitos.test.mjs`).
+
+- **A lacuna do alcance estava no lugar errado o tempo todo.** Nenhuma manobra
+  de Atletismo imprime cláusula de alcance, e eu procurei duas versões seguidas
+  no capítulo de Combate. A regra está **nos traits das armas**: *"This uses the
+  weapon's reach (if different from your own)"*, a mesma frase em `trip`,
+  `shove`, `disarm` e `grapple`. O "if different from your own" é o que prova
+  que, sem arma, vale o seu alcance. **Lição: quando uma regra não aparece onde
+  deveria, procurar no trait antes de declarar que não existe.**
+
+- **Duas coisas sobre alcance que valem para qualquer coisa futura:** a tabela
+  de Tamanho e Alcance tem DUAS colunas (Grande alto = 10 pés, Grande longo =
+  5), e **alcance de 10 pés alcança 2 quadrados na diagonal**, fora da contagem
+  5/10/5 — quem calcula distância à mão erra nos cantos.
+
+- **O Escape entrou e fechou o laço do Agarrar.** Era a pendência declarada da
+  1.2.0. Papéis invertidos: quem age é o agarrado e o "alvo" é quem segura,
+  porque é a CD dele que vale — e o sistema não sabe quem é, então quem responde
+  é a marca do módulo. Solta só daquele agarrador, como a regra manda.
+
+- **Continua em aberto, e provavelmente para sempre:** não existe regra geral
+  impressa ligando o trait `attack` ao alcance corpo a corpo; "o que conta como
+  você se move" para encerrar um agarre não é qualificado; e o texto exato do
+  Bon Mot no AON não é reproduzível por direito autoral (a conferência campo a
+  campo bate com a reprodução licenciada do sistema).
+
+
 - **1.2.0 (2026-09-24) — as sete ações ofensivas.** Bon Mot, Desmoralizar,
   Agarrar, Empurrar, Reposicionar, Derrubar, Desarmar. Duas coisas estruturais
   entraram com elas, e as duas valem para tudo que vier depois:

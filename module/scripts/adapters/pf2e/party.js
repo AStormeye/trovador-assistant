@@ -136,3 +136,62 @@ export function reachDesarmado(token) {
   } catch { /* segue */ }
   return 5;
 }
+
+/**
+ * O alcance de uma MANOBRA de combate (Empurrar, Derrubar, Desarmar, Agarrar).
+ *
+ * Esta é a lacuna do alcance, fechada — e ela estava num lugar que ninguém
+ * procuraria: **nos traits das armas**, não nas entradas das ações. Nenhuma das
+ * quatro manobras imprime cláusula de alcance. Mas o trait `trip` diz, e os
+ * traits `shove`, `disarm` e `grapple` repetem palavra por palavra:
+ *
+ *   > You can use this weapon to Trip with the Athletics skill even if you
+ *   > don't have a free hand. **This uses the weapon's reach (if different from
+ *   > your own)** and adds the weapon's item bonus to attack rolls as an item
+ *   > bonus to the Athletics check.
+ *
+ * "If different from your own" só faz sentido se a manobra, sem arma, usasse **o
+ * seu próprio alcance**. A regra está dita por implicação, mas está impressa,
+ * em quatro lugares, com as mesmas palavras.
+ *
+ * Consequência prática: tratar as quatro como 5 pés fixos tornaria IMPOSSÍVEL
+ * derrubar com uma alabarda a 10 pés, que é jogada comum. E o `ranged-trip`
+ * derruba à distância, com −2 — ou seja, Derrubar nem sempre é corpo a corpo.
+ *
+ * NÃO uso `getReach({action:"attack"})` sem arma de propósito: nessa forma o
+ * sistema devolve o `Math.max` do alcance de TODOS os ataques prontos na ficha,
+ * então quem tem uma alabarda guardada "derrubaria" a 10 pés desarmado.
+ */
+export function alcanceDeManobra(token, traits = []) {
+  const ator = token?.actor;
+  const proprio = reachDesarmado(token);
+  if (!ator || !traits.length) return proprio;
+
+  try {
+    const armas = (ator.itemTypes?.weapon ?? [])
+      .filter((w) => w.isEquipped && traits.some((t) => w.traits?.has?.(t)));
+    if (!armas.length) return proprio;
+
+    const alcances = armas.map((w) => {
+      try {
+        // `ranged-trip` não é alcance de corpo a corpo: é "até o primeiro
+        // incremento de alcance da arma".
+        if (traits.includes("ranged-trip") && w.traits?.has?.("ranged-trip")) {
+          const inc = w.range ?? w.system?.range?.value ?? null;
+          if (Number.isFinite(inc) && inc > 0) return inc;
+        }
+        return ator.getReach({ action: "attack", weapon: w });
+      } catch { return null; }
+    }).filter((n) => Number.isFinite(n));
+
+    if (!alcances.length) return proprio;
+    const melhor = Math.max(proprio, ...alcances);
+    if (melhor !== proprio) {
+      log.debug(`alcance de manobra: ${melhor} ft pela arma (próprio seria ${proprio})`);
+    }
+    return melhor;
+  } catch (err) {
+    log.debug("alcance de manobra falhou, usando o próprio:", err?.message ?? err);
+    return proprio;
+  }
+}

@@ -520,6 +520,60 @@
     return true;
   };
 
+  /**
+   * 1.2.1 — o rank da conjuração e o alcance das manobras.
+   *
+   * As duas lacunas que mais doíam, e as duas que NÃO dão erro no console: o
+   * efeito que entra com o número errado, e a manobra que não alcança quem
+   * deveria.
+   */
+  T.rank = () => {
+    titulo("14. rank da conjuração e alcance das manobras");
+    const eu = ator();
+    if (!eu) return ok("selecione um token", false);
+
+    // (a) as magias que escalam. O que importa é o `rank` EFETIVO: num cantrip
+    // ele sobe sozinho com o nível, e era exatamente aí que o módulo errava.
+    const ESCALAM = { shield: "dureza 5×ceil(rank/2)", "glass-shield": "dureza 2/4/7/10/12",
+                      "rousing-splash": "(rank)d4 de PV temp", heroism: "+1 / +2 / +3" };
+    const linhas = [];
+    for (const [slug, oQue] of Object.entries(ESCALAM)) {
+      const m = (eu.itemTypes?.spell ?? []).find((x) => x.slug === slug);
+      if (!m) continue;
+      linhas.push({ magia: m.name, "rank efetivo": m.rank ?? "?",
+                    "nível base": m.system?.level?.value ?? "?", "o que escala": oQue });
+    }
+    if (linhas.length) {
+      console.table(linhas);
+      const erradas = linhas.filter((l) => l["rank efetivo"] === "?");
+      ok("todas as magias que escalam informam o rank", erradas.length === 0,
+        erradas.map((l) => l.magia).join(", "));
+      nota("RESOLVA uma delas e confira o número NA FICHA: a dureza do Escudo e os PV " +
+           "temporários do Rousing Splash tinham de sair errados antes da 1.2.1.");
+    } else {
+      nota(`${eu.name} não tem nenhuma das magias que escalam — use quem tem Escudo ou Rousing Splash.`);
+    }
+
+    // (b) o alcance das manobras, com e sem arma.
+    const ad = api().adapter;
+    const tk = canvas.tokens.controlled[0];
+    if (tk) {
+      const proprio = ad.getUnarmedReach(tk);
+      const manobras = [["shove", ["shove"]], ["trip", ["trip", "ranged-trip"]],
+                        ["disarm", ["disarm"]], ["grapple", ["grapple"]]];
+      console.table(manobras.map(([nome, traits]) => {
+        const arma = (eu.itemTypes?.weapon ?? []).find(
+          (w) => w.isEquipped && traits.some((t) => w.traits?.has?.(t)));
+        return { manobra: nome, "seu alcance": proprio,
+                 "alcance efetivo": ad.getManeuverReach(tk, traits),
+                 "arma que estende": arma?.name ?? "—" };
+      }));
+      nota("Se você empunha uma arma com trait trip/shove/disarm/grapple, o alcance dela " +
+           "tem de aparecer maior que o seu — é o que a regra do trait manda.");
+    }
+    return true;
+  };
+
   /** Quantos agarres estão vivos agora, e de quem. */
   T.agarres = () => {
     const achados = [];
@@ -658,6 +712,24 @@
     Ou passe o turno dele duas vezes → cai no fim do segundo.
     TA.agarres() lista o que está vivo, se você quiser conferir.
 
+18. O NÚMERO DO EFEITO ESTÁ CERTO?  ← defeito silencioso, corrigido na 1.2.1
+    Com um personagem de nível alto, resolva o Escudo. A dureza na ficha tem
+    de ser 5×arredonda-pra-cima(rank/2) — num nível 10, rank 5, dureza 15.
+    Antes da 1.2.1 saía SEMPRE 5. O mesmo com Rousing Splash: os PV
+    temporários são (rank)d4, não 1d4.
+    TA.rank() mostra a tabela antes de você resolver.
+
+19. ESCAPAR  ← fecha o laço do agarre
+    Com alguém agarrado: abra o painel DELE. "Escapar" tem de aparecer (e só
+    aparece para quem está agarrado/preso/imobilizado). Resolver com sucesso
+    → a condição some. O alvo da ação é QUEM AGARROU, porque a CD é a dele.
+    Preso por dois inimigos: escapar de um não solta o outro. É a regra.
+
+20. SOLTAR DE PROPÓSITO
+    No painel de quem está segurando alguém aparece "Soltar (1)". Apertar
+    solta. Não existe regra impressa para soltar de propósito — é alavanca
+    de mesa, e o botão só aparece quando há alguém para soltar.
+
 10. EXPIRAÇÃO DENTRO DE UM ENCONTRO
     Combate ABERTO, adiantar 1 hora → uma imunidade de 1 h tem de sumir.
     Repita com um token que NÃO está na iniciativa — foi o que te confundiu
@@ -679,6 +751,7 @@
   TA.novidades()                 confere as correções da 1.1.0
   TA.manobras()                  a tabela das sete manobras ofensivas
   TA.agarres()                   quem está agarrado, e por quem
+  TA.rank()                      rank das magias que escalam e alcance das manobras
   TA.manual()                    relê a lista do que é manual
 `, "color:#b07de8");
 
@@ -687,7 +760,7 @@
     console.log("%c\nTROVADOR ASSISTANT — teste completo",
       "font-size:15px;font-weight:bold;color:#b07de8");
     T.versao(); T.dados(); T.autoteste(); T.marcacao();
-    T.regua(); T.natureza(); T.requisitos(); T.probe(); T.variantes(); T.novidades(); T.manobras();
+    T.regua(); T.natureza(); T.requisitos(); T.probe(); T.variantes(); T.novidades(); T.manobras(); T.rank();
     if (escrever) await T.escrita();
     else console.log("%c\n  A bateria que ESCREVE não rodou. Para incluí-la:  await TA.tudo(true)" +
       "\n  Ela adianta o relógio em 20 minutos — use em cena de teste.",

@@ -8,7 +8,7 @@
 import { SystemAdapter } from "../../core/SystemAdapter.js";
 import { log, setting, SETTINGS } from "../../core/constants.js";
 import { medir, temLinhaDeEfeito } from "./distance.js";
-import { membros, tokensDe, universo, ehAliado, ehDisposto, reachDesarmado } from "./party.js";
+import { membros, tokensDe, universo, ehAliado, ehDisposto, reachDesarmado, alcanceDeManobra } from "./party.js";
 import { procurarCooldown, aplicarCooldown, limparCooldown, temFeat, imuneA,
          detalharGrupo, efeitoAgrupado } from "./effects.js";
 import { registrarVigias, dispararShieldBlock, temCantripShieldAtivo, escudoAtivo } from "./reactions.js";
@@ -17,7 +17,8 @@ import { registrarBloqueios } from "./enforcement.js";
 import { resolverAcao, sondar, itemDaAcao } from "./resolve.js";
 import { registrarCuraAutomatica } from "./healing.js";
 import { registrarAplicacaoPorGrau } from "./outcomes.js";
-import { registrarAgarre } from "./grapple.js";
+import { registrarAgarre, agarresNaCena } from "./grapple.js";
+import { SocketBridge } from "../../core/SocketBridge.js";
 import { CooldownRegistry } from "../../core/CooldownRegistry.js";
 
 export class PF2eAdapter extends SystemAdapter {
@@ -94,6 +95,8 @@ export class PF2eAdapter extends SystemAdapter {
   getPartyMembers() { return membros(); }
   getTokensFor(ator) { return tokensDe(ator); }
   getUnarmedReach(token) { return reachDesarmado(token); }
+  /** Alcance de uma manobra: o seu, ou o da arma com o trait dela. Ver party.js. */
+  getManeuverReach(token, traits) { return alcanceDeManobra(token, traits); }
   isAlly(origemAtor, alvoAtor) { return ehAliado(origemAtor, alvoAtor); }
   isWilling(origemAtor, alvoAtor) { return ehDisposto(origemAtor, alvoAtor); }
   hasLineOfEffect(origemToken, alvoToken) { return temLinhaDeEfeito(origemToken, alvoToken); }
@@ -213,6 +216,26 @@ export class PF2eAdapter extends SystemAdapter {
     registrarVigias((ator, spec) => CooldownRegistry.aplicar(spec.reaction.cooldown, {
       origem: ator, alvo: ator, adaptador: this,
     }));
+  }
+
+  /** Quem este ator está segurando agora. Vazio na esmagadora maioria das vezes. */
+  heldGrapples(ator) {
+    if (!ator) return [];
+    return agarresNaCena().filter((a) => a.marca.origem === ator.uuid);
+  }
+
+  /**
+   * Solta os agarres que este ator segura.
+   *
+   * Não há regra impressa para soltar de propósito — o Release do sistema cobre
+   * OBJETOS na mão, não criaturas agarradas, e nem o texto do Agarrar nem o do
+   * Release mencionam o outro. É decisão de Mestre. Então isto não é automação
+   * de regra: é uma alavanca para a mesa, ao lado das outras do painel.
+   */
+  async releaseGrapples(ator) {
+    return SocketBridge.executeAsGM("grapple.soltar", {
+      origemUuid: ator?.uuid ?? null, alvoUuid: null, motivo: "manual",
+    });
   }
 
   async triggerShieldBlock(ator, opcoes) { return dispararShieldBlock(ator, opcoes); }

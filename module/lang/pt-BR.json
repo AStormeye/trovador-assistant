@@ -150,7 +150,8 @@
       "Shove": "Empurrar",
       "Reposition": "Reposicionar",
       "Trip": "Derrubar",
-      "Disarm": "Desarmar"
+      "Disarm": "Desarmar",
+      "Escape": "Escapar"
     },
     "Cooldown": {
       "TreatWounds": "Tratar Ferimentos",
@@ -234,8 +235,13 @@
         "fortitude": "contra a CD de Fortitude do alvo",
         "reflex": "contra a CD de Reflexos do alvo",
         "ac": "contra a CA do alvo",
-        "perception": "contra a CD de Percepção do alvo"
-      }
+        "perception": "contra a CD de Percepção do alvo",
+        "athletics": "contra a CD de Atletismo do alvo"
+      },
+      "Release": "Soltar ({n})",
+      "ReleaseHint": "Soltar quem você está segurando: {nomes}. Não há regra impressa para soltar de propósito — isto é alavanca de mesa.",
+      "Released": "{n} agarre(s) soltos.",
+      "NothingHeld": "Este personagem não está segurando ninguém."
     },
     "GM": {
       "Title": "Trovador — tokens da cena",
@@ -290,7 +296,8 @@
       "FeatRebirthInLivingStone": "ter a impulse Renascer em Pedra Viva",
       "FeatSpikeSkin": "ter a impulse Pele de Espinhos",
       "FeatBonMot": "exige o feat Bon Mot",
-      "AthleticsTrained": "exige treinamento em Atletismo"
+      "AthleticsTrained": "exige treinamento em Atletismo",
+      "Held": "exige estar agarrado, preso ou imobilizado"
     },
     "Variant": {
       "Action1": "1 ação",
@@ -318,7 +325,9 @@
       "BonMotCritFail": "A piada foi péssima: a penalidade caiu em <strong>você</strong>, não no alvo. Ela dura 1 minuto, ou até você acertar outro Bon Mot.",
       "GrappleHold": "Dura <strong>até o fim do seu próximo turno</strong>, e cai antes disso se você se mover ou se o alvo Escapar. O módulo cuida das duas primeiras; o Escape é ação do alvo.",
       "GrappleFail": "Você não conseguiu agarrar. Se já tinha o alvo agarrado ou preso <em>por um Agarrar</em>, essas condições terminaram agora.",
-      "GrappleCritFail": "Se você já tinha o alvo agarrado ou preso, ele se soltou. O alvo <strong>pode</strong> agarrar você (como se tivesse tido sucesso num Agarrar) <strong>ou</strong> derrubar você. A escolha é de quem controla o alvo."
+      "GrappleCritFail": "Se você já tinha o alvo agarrado ou preso, ele se soltou. O alvo <strong>pode</strong> agarrar você (como se tivesse tido sucesso num Agarrar) <strong>ou</strong> derrubar você. A escolha é de quem controla o alvo.",
+      "EscapeCrit": "Você se soltou e pode <strong>Deslocar-se até 5 pés</strong>.",
+      "EscapeCritFail": "Você não se soltou, e não pode tentar Escapar de novo até o seu próximo turno."
     },
     "Grapple": {
       "Released": "{n} agarre(s) de {quem} desfeito(s): {motivo}.",
@@ -326,7 +335,8 @@
       "Reason": {
         "movimento": "quem agarrava se moveu",
         "regra": "a própria regra da manobra",
-        "manual": "removido à mão"
+        "manual": "removido à mão",
+        "escape": "o alvo Escapou"
       }
     }
   }

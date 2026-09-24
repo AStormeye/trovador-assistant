@@ -63,6 +63,7 @@ export class AssistPanel extends ApplicationV2 {
       aplicar: AssistPanel.#aplicar,
       limpar: AssistPanel.#limpar,
       shieldBlock: AssistPanel.#shieldBlock,
+      soltarAgarre: AssistPanel.#soltarAgarre,
       resolver: AssistPanel.#resolver,
       gerirImunidade: AssistPanel.#gerirImunidade,
       alternarIndisponiveis: AssistPanel.#alternarIndisponiveis,
@@ -168,6 +169,7 @@ export class AssistPanel extends ApplicationV2 {
       selecao: this.#selecao,
       agora: TimeService.format(),
       temShield: adaptador?.hasShieldCantrip?.(ator) ?? false,
+      agarrando: adaptador?.heldGrapples?.(ator) ?? [],
       temVolta: typeof this.#voltar === "function",
       cdSlug,
       cds,
@@ -327,6 +329,14 @@ export class AssistPanel extends ApplicationV2 {
     if (ctx.temShield) {
       botoes.push(`<button type="button" data-action="shieldBlock">` +
         `<i class="fa-solid fa-shield-halved"></i> ${t("Assist.ShieldBlock")}</button>`);
+    }
+    // Só aparece para quem está segurando alguém — e aí o nome de quem é,
+    // porque "soltar" sem dizer o quê é um botão que dá medo de apertar.
+    if (ctx.agarrando.length) {
+      const nomes = ctx.agarrando.map((a) => a.ator.name).join(", ");
+      botoes.push(`<button type="button" data-action="soltarAgarre" ` +
+        `data-tooltip="${esc(t("Assist.ReleaseHint", { nomes }))}">` +
+        `<i class="fa-solid fa-hand-back-fist"></i> ${t("Assist.Release", { n: ctx.agarrando.length })}</button>`);
     }
 
     return `<footer class="ta-rodape">` +
@@ -516,6 +526,14 @@ export class AssistPanel extends ApplicationV2 {
     const entradas = this.#entradas(id, this.actor);
     if (!def || !entradas.length) return void ui.notifications?.info(t("Immunity.NothingToRemove"));
     await escolherOrigens(this.actor, def, entradas, { adaptador: this.#adaptador });
+    await this.render();
+  }
+
+  /** Soltar de propósito quem este personagem agarrou. Alavanca de mesa. */
+  static async #soltarAgarre() {
+    const n = await this.#adaptador?.releaseGrapples?.(this.actor);
+    ui.notifications?.[n ? "info" : "warn"](
+      n ? t("Assist.Released", { n }) : t("Assist.NothingHeld"));
     await this.render();
   }
 

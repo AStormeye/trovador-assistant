@@ -308,8 +308,14 @@ async function aplicarEfeitos(ator, spec, alvos, res) {
   const destinos = (spec.targeting?.rangeType === "self" || !alvos.length)
     ? [ator]
     : alvos.map((a) => a.actor).filter(Boolean);
-  const r = await aplicarEfeitoDaAcao(spec, destinos, { origem: ator });
-  log.info(`${spec.id}: efeito aplicado em ${r.aplicados}/${r.total} (${r.pulados} já tinham)`);
+
+  // O ITEM viaja junto porque ele carrega o RANK, e o rank decide o número.
+  // Sem ele, o Escudo de uma personagem de nível 10 entrava com dureza 5 e o
+  // Rousing Splash dava 1d4 — ver `nivelDeConjuracao` em effects.js.
+  const item = itemDaAcao(ator, spec.match);
+  const r = await aplicarEfeitoDaAcao(spec, destinos, { origem: ator, item });
+  log.info(`${spec.id}: efeito aplicado em ${r.aplicados}/${r.total} (${r.pulados} já tinham)` +
+           (item?.type === "spell" ? `, rank ${item.rank ?? "?"}` : ""));
   return r;
 }
 

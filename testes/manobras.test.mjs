@@ -51,7 +51,10 @@ const GRAUS = ["criticalSuccess", "success", "failure", "criticalFailure"];
 // Slugs que o `isValidDifficultyClass` do sistema aceita. Um slug fora desta
 // lista NÃO dá erro no PF2e: ele cai no padrão da ação, em silêncio. Digitar
 // "wil" em vez de "will" rolaria contra Vontade assim mesmo e ninguém saberia.
-const DEFESAS = ["will", "fortitude", "reflex", "ac", "perception"];
+// Também vale QUALQUER perícia: o `isValidDifficultyClass` do sistema aceita
+// as chaves de `CONFIG.PF2E.skills`, e é assim que o Escape rola contra a CD de
+// Atletismo de quem está segurando.
+const DEFESAS = ["will", "fortitude", "reflex", "ac", "perception", "athletics", "acrobatics"];
 
 const OFF_GUARD  = "Compendium.pf2e.conditionitems.Item.AJh5ex99aV6VTggg";
 const PRONE      = "Compendium.pf2e.conditionitems.Item.j91X7x0XSomq8d60";
@@ -62,7 +65,7 @@ const IMMOBILIZED = "Compendium.pf2e.conditionitems.Item.eIcWbB5o3pP6OIMe";
 // --- o catálogo é carregado? ----------------------------------------------
 ok("maneuvers está no _index.json", indice.arquivos.includes("maneuvers"),
   indice.arquivos.join(", "));
-ok("as sete manobras estão no arquivo", acoes.length === 7, `${acoes.length} encontradas`);
+ok("as oito entradas ofensivas estão no arquivo", acoes.length === 8, `${acoes.length} encontradas`);
 
 // --- o eixo inimigo -------------------------------------------------------
 for (const [id, a] of acoes) {
@@ -84,6 +87,7 @@ const ESPERADO = {
   demoralize: "will", "bon-mot": "will",
   grapple: "fortitude", shove: "fortitude", reposition: "fortitude",
   trip: "reflex", disarm: "reflex",
+  escape: "athletics",
 };
 for (const [id, esperado] of Object.entries(ESPERADO)) {
   ok(`${id}: rola contra ${esperado}`, catalogo[id]?.resolution?.dc === esperado,
@@ -158,6 +162,47 @@ for (const grau of ["failure", "criticalFailure"]) {
     catalogo.grapple.outcomes[grau].release === true);
 }
 
+// --- alcance de manobra ------------------------------------------------------
+// Nenhuma das manobras de Atletismo imprime alcance; a regra está nos TRAITS
+// DAS ARMAS ("uses the weapon's reach if different from your own"). Modelar as
+// quatro como 5 pés fixos tornaria impossível derrubar com uma alabarda.
+for (const id of ["shove", "trip", "disarm", "grapple", "reposition", "escape"]) {
+  ok(`${id}: usa alcance de manobra`, catalogo[id].targeting?.rangeType === "maneuver",
+    `está "${catalogo[id].targeting?.rangeType}"`);
+  ok(`${id}: declara os traits de arma que estendem o alcance`,
+    Array.isArray(catalogo[id].targeting?.maneuverTraits));
+}
+// O trait tem de bater com o nome da manobra, senão a arma certa não é achada.
+for (const [id, esperado] of Object.entries({
+  shove: ["shove"], trip: ["trip", "ranged-trip"], disarm: ["disarm"], grapple: ["grapple"],
+})) {
+  ok(`${id}: traits ${esperado.join("/")}`,
+    JSON.stringify(catalogo[id].targeting.maneuverTraits) === JSON.stringify(esperado),
+    JSON.stringify(catalogo[id].targeting.maneuverTraits));
+}
+// O Reposicionar não tem trait de arma correspondente; o Escape também não.
+for (const id of ["reposition", "escape"]) {
+  ok(`${id}: sem trait de arma (não existe um)`,
+    catalogo[id].targeting.maneuverTraits.length === 0);
+}
+
+// --- o Escape fecha o laço do agarre -----------------------------------------
+for (const grau of ["criticalSuccess", "success"]) {
+  ok(`escape/${grau}: solta o agarre`, catalogo.escape.outcomes[grau].escape === true);
+}
+ok("escape: não aplica condição nenhuma",
+  Object.values(catalogo.escape.outcomes).every((r) => !(r.apply ?? []).length));
+ok("escape: exige estar preso de alguma forma",
+  (catalogo.escape.requirements ?? []).some((r) =>
+    (r.anyOf ?? []).includes("self:condition:grabbed")));
+// `escape` e `release` são coisas diferentes e não podem coexistir num grau:
+// um solta o que EU seguro, o outro o que seguram EM MIM.
+for (const [id, a] of acoes) {
+  for (const [grau, regra] of Object.entries(a.outcomes ?? {})) {
+    ok(`${id}/${grau}: não mistura soltar com escapar`, !(regra.release && regra.escape));
+  }
+}
+
 // --- imunidades -------------------------------------------------------------
 ok("só o Desmoralizar tem imunidade",
   acoes.filter(([, a]) => (a.cooldowns ?? []).length).map(([id]) => id).join() === "demoralize");
@@ -179,6 +224,7 @@ ok("bon-mot exige o feat",
   (catalogo["bon-mot"].requirements ?? []).some((r) => r.when === "feat:bon-mot"));
 ok("disarm exige treinamento em Atletismo",
   (catalogo.disarm.requirements ?? []).some((r) => r.when === "proficiency:athletics:trained"));
+ok("escape exige estar agarrado", (catalogo.escape.requirements ?? []).length === 1);
 for (const id of ["shove", "trip", "grapple", "reposition", "demoralize"]) {
   ok(`${id}: sem pré-requisito (é ação básica, destreinada)`,
     (catalogo[id].requirements ?? []).length === 0);

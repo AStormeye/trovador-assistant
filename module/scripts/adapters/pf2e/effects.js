@@ -257,7 +257,38 @@ export async function aplicarCooldown(portador, definicao, { origem, alvo, item,
  */
 export async function aplicarEfeitoDaAcao(spec, alvos, { origem, item = null } = {}) {
   if (!spec?.effectUuid) return { aplicados: 0, pulados: 0, total: 0 };
-  return aplicarUuid(spec.effectUuid, alvos, { origem, item, etiqueta: spec.id });
+  return aplicarUuid(spec.effectUuid, alvos, {
+    origem, item, etiqueta: spec.id, nivel: nivelDeConjuracao(item),
+  });
+}
+
+/**
+ * O RANK EM QUE A MAGIA FOI CONJURADA — e o defeito silencioso que ele conserta.
+ *
+ * Achado de 1.2.1, e ele estava lá desde a 1.0.0. Os efeitos do Pathfinder que
+ * escalam NÃO leem o nível de quem lançou: eles leem o nível DO PRÓPRIO
+ * DOCUMENTO DE EFEITO. Três exemplos, direto das regras dos itens:
+ *
+ *   Spell Effect: Shield        hardness  `5*ceil(@item.level/2)`
+ *   Spell Effect: Glass Shield  hardness  ternário 2/4/7/10/12 por @item.level
+ *   Spell Effect: Rousing Splash  PV temp `(@item.level)d4`
+ *   Spell Effect: Heroism       bônus     +1/+2/+3 por @item.level
+ *
+ * O módulo criava o efeito a partir do compêndio e NÃO mexia em
+ * `system.level.value`, que vem 1 de fábrica. Resultado: o Escudo de uma
+ * personagem de nível 10 (rank 5, dureza 15) entrava com **dureza 5**, e o
+ * Rousing Splash dava **1d4** de PV temporários em vez de 5d4. Sem erro no
+ * console, sem aviso, sem nada — só o número errado na ficha.
+ *
+ * Só vale para MAGIA. O nível de um feat ou de uma ação é o nível em que ela é
+ * aprendida, e carimbá-lo num efeito daria outro número errado.
+ */
+export function nivelDeConjuracao(item) {
+  if (item?.type !== "spell") return null;
+  // `rank` é o rank EFETIVO, já heightened — é o que vale para um cantrip, que
+  // sobe sozinho com o nível do personagem.
+  const r = item.rank ?? item.system?.location?.heightenedLevel ?? item.system?.level?.value ?? null;
+  return Number.isFinite(r) && r > 0 ? r : null;
 }
 
 /**
@@ -283,7 +314,7 @@ export async function aplicarEfeitoDaAcao(spec, alvos, { origem, item = null } =
  */
 export async function aplicarUuid(uuid, alvos, {
   origem, item = null, valor = null, selecoes = null, repetir = false, etiqueta = "?",
-  marcas = null,
+  marcas = null, nivel = null,
 } = {}) {
   if (!uuid) return { aplicados: 0, pulados: 0, total: 0 };
   const doc = await fromUuid(uuid);
@@ -341,6 +372,9 @@ export async function aplicarUuid(uuid, alvos, {
       };
     }
     if (valor != null) foundry.utils.setProperty(fonte, "system.value.value", valor);
+    // O rank da conjuração. Ver `nivelDeConjuracao`: sem isto, todo efeito que
+    // escala entra como rank 1, em silêncio.
+    if (nivel != null && fonte.system?.level) fonte.system.level.value = nivel;
     // `marcas` grava flags NOSSAS no documento criado. É como o agarre lembra
     // quem agarrou: a condição `grabbed` do Pathfinder não tem campo para isso
     // (o `references.parent` dela guarda só um id de item do MESMO ator), então
