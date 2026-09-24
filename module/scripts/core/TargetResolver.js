@@ -57,8 +57,19 @@ function alcanceEfetivo(spec, origemToken, adaptador) {
     case "self": return 0;
     case "touch": return adaptador?.getUnarmedReach?.(origemToken) ?? 5;
     case "ranged":
+      return spec.rangeFeet ?? 0;
     case "emanation":
-    case "burst": return spec.rangeFeet ?? 0;
+      // Correto por consequência: a medição é borda a borda, e a regra diz que
+      // a emanação parte "from each side of your space" — então uma criatura
+      // Grande já irradia de mais longe, sem tratamento especial.
+      return spec.rangeFeet ?? 0;
+    case "burst":
+      // APROXIMAÇÃO CONHECIDA: um burst de verdade se origina de um CANTO DE
+      // QUADRADO escolhido dentro do alcance, não de quem lança. Aqui ele é
+      // tratado como raio a partir da origem, o que basta para saber quem
+      // *poderia* ser pego. Área direcional de verdade (burst, cone, line) fica
+      // para a FASE 7. Ver research/05_geometria_alcance.md.
+      return spec.rangeFeet ?? 0;
     default: return spec.rangeFeet ?? adaptador?.getUnarmedReach?.(origemToken) ?? 5;
   }
 }

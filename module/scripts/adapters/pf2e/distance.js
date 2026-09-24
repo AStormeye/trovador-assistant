@@ -111,15 +111,30 @@ export function medir(origem, alvo, { reach = null } = {}) {
  * é irrelevante; só barreira física sólida bloqueia). Por isso testamos contra
  * as paredes que bloqueiam MOVIMENTO, não visão — janela e grade deixam passar.
  *
- * DEFEITO CORRIGIDO EM 2026-09-24: eu traçava um único raio de centro a centro.
- * No teste da FASE 3, numa cena com muitas paredes, aliados ADJACENTES apareciam
- * como bloqueados — o raio raspava a quina de uma parede. A regra diz o oposto:
- * *"usually a 1-foot-square gap is enough to maintain a line of effect"*. Um
- * único raio é severo demais para representar isso.
+ * DEFEITO CORRIGIDO EM 2026-09-24: eu traçava um único raio de centro a centro,
+ * e numa cena com muitas paredes até aliados ADJACENTES apareciam bloqueados.
  *
- * Agora amostramos vários pontos do alvo (centro e os quatro cantos, recuados
- * para dentro) e basta UM caminho livre. Dois tokens adjacentes também passam
- * direto, porque encostados não há barreira entre eles.
+ * A JUSTIFICATIVA DA AMOSTRAGEM MÚLTIPLA é textual, e é a palavra "entirely":
+ *
+ *     "You have line of effect unless a creature is ENTIRELY behind a solid
+ *      physical barrier."  (Player Core pg. 426)
+ *
+ * Se basta o alvo NÃO estar inteiramente atrás da barreira, então qualquer
+ * parte exposta garante linha de efeito — e um único raio centro a centro
+ * reprovaria um alvo com metade do corpo à vista. A regra complementar diz o
+ * mesmo por outro lado: "usually a 1-foot-square gap is enough".
+ *
+ * Por isso amostramos vários pontos dos DOIS espaços e basta um caminho livre.
+ * Tokens encostados passam direto, porque não há espaço para barreira entre eles.
+ *
+ * NÃO CONFUNDIR COM COBERTURA: cobertura tem, sim, procedimento geométrico
+ * explícito no PF2e, e é centro a centro — "draw a line from the center of your
+ * space to the center of the target's space". São mecânicas diferentes, com
+ * efeitos diferentes. Cobertura não é assunto deste módulo por ora; se vier a
+ * ser, use aquela regra, não esta.
+ *
+ * E a fórmula "de um canto do seu espaço ao primeiro canto do alvo" NÃO existe
+ * em PF2e — é de D&D 5e. Detalhes e citações em research/05_geometria_alcance.md.
  *
  * Continua sendo aproximação, e o julgamento final é do Mestre — é por isso que
  * a setting `enforceLineOfEffect` vem desligada por padrão.

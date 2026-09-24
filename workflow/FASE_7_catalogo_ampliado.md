@@ -5,6 +5,17 @@
 `research/03_mercado_modulos.md` (o `ACTIONS.md` do pf2e-action-support é um
 catálogo pronto do que automatizar — **referência, não dependência**).
 
+## Pendência herdada da FASE 3
+
+**Áreas direcionais não existem ainda.** `burst`, `cone` e `line` são tratados
+como raio a partir de quem age. As regras reais (citadas em
+`research/05_geometria_alcance.md`): burst nasce de um **canto de quadrado**
+escolhido dentro do alcance; cone parte da **borda** de um quadrado do seu espaço
+(ou do canto, se diagonal) e nunca sobrepõe você; line parte de você e atinge
+quem tiver o espaço sobreposto. Bless, que entra nesta fase, é emanação — e
+emanação já funciona, porque a medição borda a borda coincide com "from each
+side of your space".
+
 ## Objetivo
 Cumprir o "não deve se limitar às interações mencionadas" **sem tocar no motor**
 (R4): tudo é JSON.

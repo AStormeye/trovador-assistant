@@ -10,6 +10,8 @@ Tudo aqui foi verificado contra fonte primária: o **código do sistema PF2e**
 | `01_tempo_calendario.md` | `game.time`, calendários, padrão de `updateWorldTime` |
 | `02_regras_pf2e.md` | Treat Wounds, Refocus, Shield, imunidades, alcance |
 | `03_mercado_modulos.md` | O que já existe e onde está a lacuna |
+| `04_ambiente.md` | O servidor do Will: versões, settings, calendário, party |
+| `05_geometria_alcance.md` | De onde se traça cada reta no PF2e — alcance, área, linha de efeito, cobertura |
 
 **R5 do protocolo:** antes de escrever qualquer coisa sobre duração, imunidade
 ou distância, leia `00_api_pf2e.md`. O sistema já faz mais do que parece.
