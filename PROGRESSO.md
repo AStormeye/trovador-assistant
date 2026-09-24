@@ -317,7 +317,18 @@ próximo agente lê.
   6. Repetir o passo 4 com um **encontro aberto** e adiantar 1 h: é o reteste do
      A17.
 
-- **P12 — Instalar a 0.9.0 e testar o par Heal/Harm.** O teste que mais vale a
+- **P13 — TESTE CONSOLIDADO da 0.9.0.** Substitui P10, P11 e P12, que se
+  acumularam sem teste em mesa. Instalar (arrastar,
+  `sudo systemctl restart foundryvtt`, **Ctrl+Shift+R**), colar
+  `research/fase7-teste-consolidado.js` no console com o curandeiro
+  selecionado e rodar `await TA.tudo()`. Ele confere sozinho: versão,
+  catálogo (16 ações, 11 cooldowns), cooldown órfão, se dá para marcar alvo,
+  a tabela de quem é curado por Curar e por Ferir, o filtro de requisitos,
+  as vias de resolução e as três variantes do Curar. No fim imprime a lista
+  curta do que só olho e clique resolvem. **Mandar o console inteiro** — foi
+  o log, não o sintoma, que pegou os dois defeitos mais graves até agora.
+
+- *(absorvido pelo P13)* P12 — Instalar a 0.9.0 e testar o par Heal/Harm. O teste que mais vale a
   pena, porque é o que o módulo passa a fazer e ninguém faz:
   1. Um personagem com **Heal** na ficha, com um aliado normal e, se der, um
      **dhampir** ou morto-vivo aliado na cena. Abrir o painel, escolher Curar:
