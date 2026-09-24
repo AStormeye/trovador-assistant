@@ -39,6 +39,10 @@
       "enforceCooldowns": {
         "Name": "Immunity actually blocks",
         "Hint": "Refuses the cast and the effect application while an immunity or cooldown is running. Turn off to have the module only report, blocking nothing."
+      },
+      "autoApplyHealing": {
+        "Name": "Apply healing automatically",
+        "Hint": "When the resolved action's healing card reaches chat, the module applies the hit points to the chosen targets instead of waiting for the heart button. The system still rolls and computes everything. Heal and Harm respect the target's void healing: a creature harmed by that energy takes the damage through IWR rather than being healed."
       }
     },
     "Conflict": {
@@ -215,7 +219,14 @@
       "Hint": "Tokens in this scene that no player controls.",
       "Empty": "No unowned tokens in this scene.",
       "PlayerOwned": "player-owned",
-      "ShowPlayers": "include player tokens"
+      "ShowPlayers": "include player tokens",
+      "Back": "Back",
+      "BackHint": "Back to the character list",
+      "InCombat": "In combat",
+      "Available": "Available to act",
+      "Down": "Down",
+      "Acting": "acting",
+      "Initiative": "initiative"
     },
     "Shield": {
       "NoCantrip": "{nome} is not under the Shield cantrip — there is nothing to block with.",
@@ -259,6 +270,10 @@
       "Action1": "1 action",
       "Action2": "2 actions",
       "Action3": "3 actions"
+    },
+    "Healing": {
+      "Applied": "{acao}: {n} HP to {nomes}.",
+      "Damaged": "{acao}: {n} damage to {nomes} — this energy harms creatures of that nature."
     }
   }
 }

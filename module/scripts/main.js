@@ -27,8 +27,9 @@ import { ActionCatalog } from "./core/ActionCatalog.js";
 import { CooldownRegistry } from "./core/CooldownRegistry.js";
 import { abrirPara } from "./apps/AssistPanel.js";
 import { abrirPainelGM } from "./apps/GMTokenPanel.js";
-import { registrarEntradas } from "./apps/entrypoints.js";
+import { registrarEntradas, registrarControles } from "./apps/entrypoints.js";
 import { PF2eAdapter } from "./adapters/pf2e/PF2eAdapter.js";
+import { auditarIcones } from "./adapters/pf2e/effects.js";
 import { Dnd5eAdapter } from "./adapters/dnd5e/Dnd5eAdapter.js";
 
 const registry = new AdapterRegistry();
@@ -41,6 +42,11 @@ Hooks.once("init", () => {
   log.info("init");
   registerSettings();
   registry.register(PF2eAdapter).register(Dnd5eAdapter);
+
+  // O botão do Mestre no menu à esquerda TEM de ser registrado aqui. O
+  // `getSceneControlButtons` dispara na montagem da interface, antes do
+  // `ready` — era por isso que o botão nunca aparecia para o Will.
+  registrarControles();
 });
 
 Hooks.once("setup", () => {
@@ -96,6 +102,11 @@ Hooks.once("ready", async () => {
   // Os dados do catálogo são arquivos, não código (D6) — carregam em runtime.
   await ActionCatalog.carregar();
   await CooldownRegistry.carregar();
+
+  // Confere os ícones declarados ANTES de qualquer efeito ser criado com eles:
+  // o Foundry recusa um caminho inexistente com "Invalid Asset" e o efeito
+  // nasce sem ícone. O que não existir cai num ícone do núcleo, com aviso.
+  await auditarIcones(Object.fromEntries(CooldownRegistry.ids.map((id) => [id, CooldownRegistry.definicao(id)])));
 
   // Os handlers de socket são registrados em TODO cliente: quem executa é o GM
   // eleito, mas quem chama pode ser qualquer um (R7).

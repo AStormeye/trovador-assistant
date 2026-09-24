@@ -16,6 +16,7 @@
 
 import { log } from "../../core/constants.js";
 import { aplicarEfeitoDaAcao } from "./effects.js";
+import { aguardarCura } from "./healing.js";
 
 /**
  * A ação registrada no sistema, aceitando as duas formas que o PF2e já usou:
@@ -239,6 +240,11 @@ export async function resolverAcao(ator, spec, alvos = []) {
   const aguardando = res.cooldownOn === "result"
     ? escutarResultado(ator, spec, { timeoutMs: (res.resultTimeout ?? 120) * 1000 })
     : null;
+
+  // O bilhete da cura, pela mesma razão e com mais pressa: o card de cura do
+  // Tratar Ferimentos chega em menos de um segundo depois da perícia, e um
+  // bilhete deixado depois da via chegaria tarde demais.
+  aguardarCura(ator, spec, alvos);
 
   const ordem = res.via?.length ? res.via : ["system-action", "item", "spell", "macro"];
   for (const via of ordem) {

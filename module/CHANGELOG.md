@@ -2,6 +2,64 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.1.0] — 2026-09-24
+A rodada da cura. O Will tinha dito, na 0.9.0, que a cura não ser aplicada
+sozinha *"está ok se a ideia era essa pra ter algum controle"*; na 1.0.0 ele
+mudou de ideia e cobrou as duas — Tratar Ferimentos e Heal/Harm. Ele tinha
+razão: uma imunidade que nasce sem os pontos de vida entrarem é o pior dos dois
+mundos, e era exatamente o que estava acontecendo.
+
+### Adicionado
+- **A cura entra sozinha.** Quando o card de cura da ação resolvida chega ao
+  chat, o módulo lê o total que o *sistema* rolou e manda o *sistema* aplicá-lo
+  nos alvos escolhidos — o mesmo caminho do botão de coração
+  (`actor.applyDamage` com número negativo), sem recalcular nada.
+  Há uma setting para desligar, `Aplicar a cura automaticamente`.
+  - **Heal e Harm respeitam o void healing alvo a alvo.** Quem é curado pela
+    energia recebe PV; quem é ferido por ela leva o dano **com IWR** — passar
+    só o número pularia resistência e imunidade em silêncio, então o dano viaja
+    como rolagem inteira. Quem decide é `actor.isAffectedBy`, nunca uma lista
+    de traits nossa: um dhampir é vivo e mesmo assim é curado por void.
+  - **Quem for ferido em vez de curado aparece num aviso separado.** Com o Heal
+    de 3 ações numa emanação, o mesmo card cura uns e fere outros; ninguém deve
+    descobrir isso pela barra de vida.
+- **O painel do Mestre virou uma navegação.** Clicar num token não abre mais
+  uma janela nova: a lista cede o lugar ao assistente, no mesmo ponto da tela,
+  com um botão **Voltar** no topo. Uma janela de cada vez — antes, dez tokens
+  viravam onze janelas.
+- **Três blocos na lista do Mestre**, cada um na sua `div`: quem está na
+  iniciativa (em ordem de iniciativa, com o turno atual destacado), quem está
+  disponível, e quem caiu (apagado, no fim, mas presente — o Mestre precisa dos
+  caídos para o Tratar Ferimentos). Cada linha mostra iniciativa e PV.
+
+### Corrigido
+- **O botão do Mestre no menu de controles, enfim.** Três versões seguidas ele
+  não apareceu. A causa: `getSceneControlButtons` dispara na montagem da
+  interface, **antes** do `ready`, e eu registrava o gancho no `ready` — o
+  console do Will não tinha nem a linha de sucesso nem o aviso de erro, e foi
+  essa ausência que entregou o diagnóstico. Agora o gancho é registrado no
+  `init` e os controles são redesenhados no `ready`.
+- **Regressão da 1.0.0: recarga sem efeito de compêndio era escrita e nunca
+  mais encontrada.** A 1.0.0 passou a criar um efeito de verdade para elas, mas
+  a busca continuou exigindo `effectUuid` — então Glass Shield e Rousing Splash
+  bloqueavam coisa nenhuma. As duas pontas agora usam o mesmo slug, vindo da
+  mesma função. (Era o que o `TA.escrita()` do Will acusou em três linhas.)
+- **Ícones inexistentes.** Eu tinha escrito caminhos de ícone de cabeça e
+  vários não existem — o log do Will trazia `Invalid Asset` e 404. Agora o
+  ícone vem, em ordem: de um documento do compêndio (`imgFrom`), do **item que
+  a personagem realmente usou**, do caminho declarado **se** a auditoria do
+  `ready` confirmar que ele existe, e por fim de um ícone do núcleo do Foundry.
+  O que não existir entra numa lista negra e nunca mais é escrito num efeito.
+
+### Mudado
+- **Identidade visual unificada com o Trovador Shapeshift.** Pedido do Will,
+  com a captura dos dois botões lado a lado. O botão da ficha agora tem o nome
+  *Assistant* escrito ao lado do ícone, na mesma forma, no mesmo laranja e com
+  as mesmas medidas do botão do outro módulo, e as janelas do Assistant usam o
+  mesmo degradê roxo/vinho no cabeçalho. Os valores de cor foram copiados de
+  `trovador-shapeshift.css`, um a um: antes eram dois roxos parecidos e dois
+  laranjas parecidos, que é o jeito mais rápido de parecer defeito.
+
 ## [1.0.0] — 2026-09-24
 A rodada em que o pedido 3 original do Will — *"aplicar o efeito no alvo"* —
 finalmente foi cumprido. Ele estava aberto desde o primeiro dia.

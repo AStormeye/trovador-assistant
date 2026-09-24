@@ -85,12 +85,19 @@ function injetarNaFicha(app, html) {
   const titulo = quadro.querySelector?.(".window-title");
   if (!titulo) return;
 
-  const rotulo = t("Assist.Button");
+  // O Will, na 1.0.0, com a captura de tela ao lado: *"perceba que o Shapeshift
+  // possui o nome, preciso que apareça Assistant também, e a identidade visual
+  // do Shapeshift precisa ser usada no Assistant"*. Então o botão passa a ter
+  // ícone E nome, exatamente como o outro — `<i>` + `<span>`, sem moldura — e o
+  // CSS repete a paleta da logo do Trovador. São dois módulos do mesmo autor;
+  // parecerem um só é o certo.
+  const nome = t("Assist.Short");
+  const dica = t("Assist.Button");
   const a = document.createElement("a");
   a.className = MARCA;
-  a.setAttribute("title", rotulo);
-  a.setAttribute("aria-label", rotulo);
-  a.innerHTML = `<i class="${ICONE}"></i>`;
+  a.setAttribute("title", dica);
+  a.setAttribute("aria-label", dica);
+  a.innerHTML = `<i class="${ICONE}"></i> <span>${foundry.utils.escapeHTML(nome)}</span>`;
   a.addEventListener("click", (ev) => {
     ev.preventDefault();
     ev.stopPropagation();
@@ -152,7 +159,12 @@ function injetarNoHud(hud, html) {
  * Foundry (array até a v12, objeto a partir da v13), então as duas são aceitas.
  */
 function injetarNosControles(controls) {
-  if (!game.user.isGM) return;
+  // Este log sai SEMPRE, antes de qualquer decisão. Nas versões 0.9.0 e 1.0.0 o
+  // console do Will não trazia nem o sucesso nem o aviso, e foi essa AUSÊNCIA
+  // que apontou a causa: a função não estava rodando. Um gancho que não deixa
+  // rastro nenhum é um gancho que não dá para diagnosticar à distância.
+  log.debug("getSceneControlButtons disparou; GM =", game.user?.isGM === true);
+  if (!game.user?.isGM) return;
 
   const ferramenta = {
     name: "trovador-assistant",
@@ -162,19 +174,31 @@ function injetarNosControles(controls) {
     button: true,
     visible: true,
     toggle: false,
-    onChange: () => abrirPainelGM(),
-    onClick: () => abrirPainelGM(),
+    onChange: () => abrirPainelGM({ alternar: true }),
+    onClick: () => abrirPainelGM({ alternar: true }),
   };
 
-  const grupo = Array.isArray(controls)
-    ? controls.find((c) => c.name === "token" || c.layer === "tokens")
+  // O Foundry mudou a forma de `controls` entre versões (array até a v12,
+  // objeto a partir da v13) E os nomes do grupo de tokens. Em vez de apostar
+  // num, procuramos por qualquer sinal de "este é o grupo dos tokens" — nome,
+  // layer ou chave — e, se nada servir, o primeiro grupo que existir, porque um
+  // botão no lugar errado ainda é melhor que botão nenhum.
+  const lista = Array.isArray(controls) ? controls : Object.values(controls ?? {});
+  const chaves = Array.isArray(controls) ? controls.map((c) => c?.name) : Object.keys(controls ?? {});
+
+  let grupo = Array.isArray(controls)
+    ? controls.find((c) => c?.name === "tokens" || c?.name === "token" || c?.layer === "tokens")
     : (controls?.tokens ?? controls?.token ?? null);
 
+  if (!grupo) grupo = lista.find((c) => c?.layer === "tokens") ?? null;
+
   if (!grupo) {
-    // O Will não achou o botão na 0.9.0. Se o grupo de token mudou de nome,
-    // este log diz exatamente o que existe — em vez de eu adivinhar de novo.
-    log.warn("não encontrei o grupo de controles de token. Grupos disponíveis:",
-      Array.isArray(controls) ? controls.map((c) => c.name) : Object.keys(controls ?? {}));
+    grupo = lista[0] ?? null;
+    if (grupo) log.warn(`não achei o grupo de tokens; usando "${grupo.name ?? "?"}". Grupos:`, chaves);
+  }
+
+  if (!grupo) {
+    log.warn("nenhum grupo de controles disponível. Grupos vistos:", chaves);
     log.warn("enquanto isso, o painel do Mestre abre por: TrovadorAssistant.openGM()");
     return;
   }
@@ -187,11 +211,39 @@ function injetarNosControles(controls) {
            `(ícone de mão, título "${game.i18n.localize(ferramenta.title)}")`);
 }
 
+/**
+ * O gancho dos controles, registrado CEDO — no `init`, não no `ready`.
+ *
+ * ISTO É O BUG DO BOTÃO SUMIDO. O Will cobrou três vezes: *"não consigo achar
+ * no menu da direita o assistant do mestre"*, *"o botão de assistant do mestre
+ * ainda não apareceu"*. O log dele não tinha NEM a linha de sucesso NEM o aviso
+ * de "grupo não encontrado" — ou seja, `injetarNosControles` nunca rodou. O
+ * `getSceneControlButtons` dispara durante a montagem da interface, que acontece
+ * ANTES do `ready`; registrar o ouvinte no `ready` é chegar depois da festa.
+ *
+ * Duas medidas, porque uma só não basta: registrar no `init` (para os desenhos
+ * seguintes) e mandar redesenhar os controles no `ready` (para o desenho que já
+ * aconteceu). Redesenhar é barato e idempotente.
+ */
+export function registrarControles() {
+  Hooks.on("getSceneControlButtons", injetarNosControles);
+  log.debug("gancho getSceneControlButtons registrado (init)");
+}
+
+/** Força o redesenho dos controles, para o botão aparecer já nesta sessão. */
+export function redesenharControles() {
+  try {
+    ui.controls?.render({ force: true });
+    log.debug("controles redesenhados");
+  } catch (err) {
+    log.warn("não consegui redesenhar os controles:", err?.message ?? err);
+  }
+}
+
 /** Chamado uma vez, no `ready`. */
 export function registrarEntradas(adaptador) {
   for (const gancho of ganchosDeFicha()) Hooks.on(gancho, injetarNaFicha);
   Hooks.on("renderTokenHUD", injetarNoHud);
-  Hooks.on("getSceneControlButtons", injetarNosControles);
 
   for (const gancho of ["renderEffectsPanel", "renderEffectsPanelPF2e"]) {
     Hooks.on(gancho, (app, html) => ligarPainelDeEfeitos(raizDe(app, html), adaptador));
@@ -199,5 +251,6 @@ export function registrarEntradas(adaptador) {
 
   registrarAtualizacoesGM();
   registrarAtualizacoesDoPainel();
+  redesenharControles();
   log.debug("entradas de UI registradas (ficha, HUD, controles, painel de efeitos)");
 }

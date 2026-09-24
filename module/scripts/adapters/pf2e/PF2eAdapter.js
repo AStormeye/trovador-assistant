@@ -14,7 +14,8 @@ import { procurarCooldown, aplicarCooldown, limparCooldown, temFeat, imuneA,
 import { registrarVigias, dispararShieldBlock, temCantripShieldAtivo, escudoAtivo } from "./reactions.js";
 import { possuiAcao, temMagia, temItemFisico, temQualquerItem } from "./actions.js";
 import { registrarBloqueios } from "./enforcement.js";
-import { resolverAcao, sondar } from "./resolve.js";
+import { resolverAcao, sondar, itemDaAcao } from "./resolve.js";
+import { registrarCuraAutomatica } from "./healing.js";
 import { CooldownRegistry } from "../../core/CooldownRegistry.js";
 
 export class PF2eAdapter extends SystemAdapter {
@@ -24,6 +25,7 @@ export class PF2eAdapter extends SystemAdapter {
     log.info(`PF2e ${game.system.version} sobre Foundry ${game.version}`);
     this.#avisarSettingsDoSistema();
     this.registerReactionWatchers();
+    registrarCuraAutomatica();
     registrarBloqueios(this);
   }
 
@@ -155,6 +157,8 @@ export class PF2eAdapter extends SystemAdapter {
   // --- resolução (pedido 2) -------------------------------------------------
 
   async resolve(ator, spec, alvos) { return resolverAcao(ator, spec, alvos); }
+  /** O item da ficha por trás desta ação — usado como fonte de ícone e de contexto. */
+  actionItem(ator, spec) { return itemDaAcao(ator, spec?.match); }
   probeResolution(ator, spec) { return sondar(ator, spec); }
 
   /**

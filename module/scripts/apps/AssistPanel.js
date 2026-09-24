@@ -35,11 +35,16 @@ export class AssistPanel extends ApplicationV2 {
   /** @type {Set<string>} */      #selecao = new Set();
   /** @type {boolean} */          #mostrarIndisponiveis = false;
   /** @type {string|null} */      #varianteId = null;
+  /** @type {Function|null} */    #voltar = null;
 
   constructor(token, options = {}) {
     super(options);
     this.#token = token;
+    this.#voltar = options.voltar ?? null;
   }
+
+  /** Redefine para onde o botão "voltar" leva (o painel do Mestre reaproveita a janela). */
+  definirVolta(fn) { this.#voltar = fn ?? null; }
 
   static DEFAULT_OPTIONS = {
     id: "trovador-assist-panel",
@@ -63,6 +68,7 @@ export class AssistPanel extends ApplicationV2 {
       alternarIndisponiveis: AssistPanel.#alternarIndisponiveis,
       escolherVariante: AssistPanel.#escolherVariante,
       atualizar: AssistPanel.#atualizar,
+      voltar: AssistPanel.#voltarParaLista,
       focar: AssistPanel.#focar,
     },
   };
@@ -146,6 +152,7 @@ export class AssistPanel extends ApplicationV2 {
       selecao: this.#selecao,
       agora: TimeService.format(),
       temShield: adaptador?.hasShieldCantrip?.(ator) ?? false,
+      temVolta: typeof this.#voltar === "function",
     };
   }
 
@@ -200,8 +207,17 @@ export class AssistPanel extends ApplicationV2 {
   }
 
   #colunaAlvos(ctx) {
+    // O "voltar" só existe quando o painel foi aberto PELA lista do Mestre.
+    // Num painel aberto da ficha não há para onde voltar, e um botão que não
+    // faz nada é pior que botão nenhum.
+    const volta = ctx.temVolta
+      ? `<button type="button" class="ta-voltar" data-action="voltar" ` +
+        `data-tooltip="${t("GM.BackHint")}"><i class="fa-solid fa-chevron-left"></i> ${t("GM.Back")}</button>`
+      : "";
+
     const cabeca = [
       `<header class="ta-cabecalho">`,
+      volta,
       `<img src="${esc(ctx.token?.document?.texture?.src ?? ctx.ator?.img ?? "")}" alt="">`,
       `<div><p class="ta-titulo">${esc(ctx.token?.name ?? "—")}</p>`,
       `<p class="ta-motivo">${esc(ctx.agora)}</p></div>`,
@@ -341,6 +357,14 @@ export class AssistPanel extends ApplicationV2 {
 
   static async #atualizar() { await this.render(); }
 
+  /** Fecha esta tela e devolve a lista do Mestre no mesmo lugar. */
+  static async #voltarParaLista() {
+    const volta = this.#voltar;
+    if (typeof volta !== "function") return;
+    await this.close();
+    volta();
+  }
+
   static async #escolherVariante(_evento, alvo) {
     const id = alvo?.dataset?.varianteId;
     if (!id || id === this.#varianteId) return;
@@ -386,6 +410,12 @@ export class AssistPanel extends ApplicationV2 {
     const portadores = escolhidos.length ? escolhidos : [{ actor: this.actor, name: this.actor?.name }];
     let aplicados = 0;
 
+    // O item que a ação usa viaja junto porque é a melhor fonte de ÍCONE para
+    // as recargas que não têm efeito no compêndio: o ícone da magia na ficha
+    // sempre existe, ao contrário dos caminhos que eu escrevia de cabeça no
+    // JSON — o log da 1.0.0 estava cheio de "Invalid Asset" por causa disso.
+    const item = this.#adaptador?.actionItem?.(this.actor, spec) ?? null;
+
     for (const id of spec.cooldowns ?? []) {
       const def = CooldownRegistry.definicao(id);
       if (!todos && def?.applyOn?.length) {
@@ -397,7 +427,7 @@ export class AssistPanel extends ApplicationV2 {
       for (const c of destinos) {
         try {
           await CooldownRegistry.aplicar(id, {
-            origem: this.actor, alvo: c.actor, adaptador: this.#adaptador, inicioEm: inicio,
+            origem: this.actor, alvo: c.actor, adaptador: this.#adaptador, inicioEm: inicio, item,
           });
           aplicados++;
         } catch (err) {
@@ -553,15 +583,47 @@ export class AssistPanel extends ApplicationV2 {
 /** Um painel por token; reabrir traz o mesmo à frente em vez de empilhar. */
 const abertos = new Map();
 
-export function abrirPainel(token) {
+/**
+ * `voltar` liga a navegação do painel do Mestre: com ele, TODOS os tokens
+ * compartilham uma janela só (chave "gm"), porque o fluxo lá é lista → ficha →
+ * lista, e não dez janelas empilhadas. Sem ele, cada token tem a sua, que é o
+ * certo para quem abriu da própria ficha.
+ */
+export function abrirPainel(token, { voltar = null, posicao = null } = {}) {
   if (!token) { ui.notifications?.warn(t("Assist.NoToken")); return null; }
-  const chave = token.id ?? token.actor?.id ?? "?";
+  const chave = voltar ? "gm" : (token.id ?? token.actor?.id ?? "?");
+
   let painel = abertos.get(chave);
-  if (painel && painel.rendered) { painel.bringToFront?.(); return painel; }
-  painel = new AssistPanel(token, { id: `trovador-assist-${chave}` });
+  if (painel && painel.rendered) {
+    painel.definirVolta(voltar);
+    if (painel.token !== token) painel.trocarToken(token);
+    else painel.render();
+    painel.bringToFront?.();
+    return painel;
+  }
+
+  painel = new AssistPanel(token, { id: `trovador-assist-${chave}`, voltar });
   abertos.set(chave, painel);
-  painel.render({ force: true });
+  painel.render({ force: true, ...(posicao ? { position: posicao } : {}) });
   return painel;
+}
+
+/**
+ * Fecha um painel pela chave, guardando onde ele estava.
+ *
+ * Só a posição da JANELA viaja entre as duas telas, nunca o tamanho: a lista é
+ * estreita e o assistente é largo, e herdar a largura um do outro deixaria as
+ * duas erradas.
+ */
+export function fecharPainel(chave, { guardarPosicaoEm = null } = {}) {
+  const painel = abertos.get(chave);
+  if (!painel?.rendered) return false;
+  if (typeof guardarPosicaoEm === "function") {
+    const p = painel.position ?? {};
+    guardarPosicaoEm({ left: p.left, top: p.top });
+  }
+  painel.close();
+  return true;
 }
 
 /**

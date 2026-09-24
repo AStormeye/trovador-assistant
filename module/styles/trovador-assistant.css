@@ -1,12 +1,24 @@
-/* Trovador Assistant — identidade O Trovador: roxo/vinho + laranja.
-   FASE 1: só os tokens de cor e o básico. A UI chega nas FASES 5 e 6. */
+/* Trovador Assistant — identidade visual.
+ *
+ * 1.1.0: as cores agora são AS MESMAS do Trovador Shapeshift, valor por valor,
+ * copiadas de `trovador-shapeshift.css`. Pedido do Will, com a captura de tela
+ * dos dois botões lado a lado: *"a identidade visual do Shapeshift precisa ser
+ * usada no Assistant"*. São dois módulos do mesmo autor, na mesma mesa, e antes
+ * disto eles usavam dois roxos parecidos e dois laranjas parecidos — que é o
+ * jeito mais rápido de parecer que um dos dois está quebrado.
+ *
+ * Os NOMES continuam em português e continuam os mesmos (`--ta-roxo`,
+ * `--ta-laranja`): quem muda são os valores, então todo o resto da folha segue
+ * valendo sem uma linha reescrita. */
 
 :root {
-  --ta-roxo:        #4a2a5e;
-  --ta-roxo-claro:  #7b4f96;
-  --ta-vinho:       #5e1f35;
-  --ta-laranja:     #e08a2e;
-  --ta-laranja-sub: #b06a1e;
+  --ta-roxo:        #6a1060;   /* --ts-purple      */
+  --ta-vinho:       #7a0f3a;   /* --ts-wine        */
+  --ta-laranja:     #f06000;   /* --ts-orange      */
+  --ta-laranja-sub: #f4922e;   /* --ts-orange-soft */
+  --ta-grad:        linear-gradient(90deg, #6a1060 0%, #7a0f3a 100%);
+
+  --ta-roxo-claro:  #9a3a90;
   --ta-tinta:       #f2ecf5;
   --ta-apagado:     #b9a8c4;
 
@@ -21,6 +33,12 @@
   --color-text-dark-primary: var(--ta-tinta);
   color: var(--ta-tinta);
 }
+
+/* O cabeçalho em degradê é a marca visível do Shapeshift; as janelas deste
+   módulo passam a usar o mesmo, para as duas famílias de janela se reconhecerem
+   na tela do Mestre. */
+.trovador-assistant .window-header { background: var(--ta-grad); }
+.trovador-assistant .window-content { border: 1px solid var(--ta-roxo); }
 
 .trovador-assistant .ta-titulo {
   font-weight: 700;
@@ -392,20 +410,136 @@
   opacity: 0.85;
 }
 
-/* --- 1.0.0: botão da ficha alinhado ao Trovador Shapeshift --------------- */
+/* --- botão da ficha, gêmeo do Trovador Shapeshift ------------------------ */
 
-/* Mesma forma do `.trovador-shapeshift-open`: um link discreto ao lado do
-   título, sem moldura, para os dois módulos lerem como uma coisa só. */
+/* Estas regras são cópia literal de `.trovador-shapeshift-open`, inclusive as
+   medidas. Na 1.0.0 eu tinha feito "parecido" — só o ícone, sem nome, com outro
+   espaçamento — e a captura do Will mostrou os dois botões vizinhos parecendo
+   de módulos diferentes. Igual é igual. */
 .trovador-assistant-open {
   flex: 0 0 auto;
-  margin: 0 4px;
+  margin: 0 6px;
   cursor: pointer;
-  opacity: 0.8;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ta-laranja-sub);
 }
+
+.trovador-assistant-open span { font-size: 12px; }
 
 .trovador-assistant-open:hover {
-  opacity: 1;
-  text-shadow: 0 0 8px var(--color-shadow-primary, #ff0);
+  color: var(--ta-laranja);
+  text-shadow: 0 0 8px var(--ta-laranja);
 }
 
-.trovador-assistant-hud i { color: var(--ta-laranja); }
+/* Botão no HUD do token (anel de ícones) */
+.trovador-assistant-hud i { line-height: inherit; color: var(--ta-laranja-sub); }
+.trovador-assistant-hud:hover { color: var(--ta-laranja); }
+
+/* --- 1.1.0: grupos do painel do Mestre ---------------------------------- */
+
+.trovador-assistant .ta-gm-grupos {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* A div por grupo que o Will pediu. A borda esquerda grossa é o que faz "em
+   combate" ler como um bloco e não como mais uma linha da mesma lista. */
+.trovador-assistant .ta-gm-grupo {
+  border: 1px solid var(--ta-roxo);
+  border-left: 4px solid var(--ta-vinho);
+  border-radius: 6px;
+  padding: 0.3rem 0.4rem;
+  background: rgba(106, 16, 96, 0.08);
+}
+
+.trovador-assistant .ta-gm-grupo[data-grupo="combate"] {
+  border-left-color: var(--ta-laranja);
+  background: rgba(240, 96, 0, 0.1);
+}
+
+/* Caídos: presentes, legíveis, e visivelmente fora da fila de quem age. */
+.trovador-assistant .ta-gm-grupo[data-apagado="true"] {
+  opacity: 0.6;
+  border-left-color: var(--ta-bloqueado);
+  background: rgba(163, 58, 58, 0.08);
+}
+
+.trovador-assistant .ta-gm-grupo-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.25rem;
+  padding: 0;
+  border: none;
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ta-laranja-sub);
+}
+
+.trovador-assistant .ta-gm-contador {
+  margin-left: auto;
+  font-size: 0.92em;
+  color: var(--ta-apagado);
+}
+
+.trovador-assistant .ta-gm-ordem {
+  flex: 0 0 1.1rem;
+  text-align: right;
+  font-size: 0.8em;
+  color: var(--ta-apagado);
+}
+
+.trovador-assistant .ta-gm-ini,
+.trovador-assistant .ta-gm-pv {
+  flex: 0 0 auto;
+  font-size: 0.8em;
+  color: var(--ta-apagado);
+  font-variant-numeric: tabular-nums;
+}
+
+.trovador-assistant .ta-gm-pv[data-zerado="true"] { color: var(--ta-bloqueado); font-weight: 700; }
+
+/* Quem está no turno tem de saltar aos olhos: é a única linha da tela que
+   responde "agora é este". */
+.trovador-assistant .ta-token[data-agindo="true"] {
+  border-left-color: var(--ta-laranja);
+  background: rgba(240, 96, 0, 0.18);
+  font-weight: 600;
+}
+
+.trovador-assistant .ta-tag-turno {
+  background: var(--ta-grad);
+  color: #fff;
+  border-radius: 3px;
+  padding: 0 0.3rem;
+}
+
+.trovador-assistant .ta-token[data-caido="true"] img { filter: grayscale(0.8); }
+
+/* --- botão "voltar" do assistente do Mestre ----------------------------- */
+
+.trovador-assistant .ta-voltar {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0.1rem 0.5rem;
+  background: none;
+  border: 1px solid var(--ta-roxo);
+  border-left: 3px solid var(--ta-laranja);
+  border-radius: 4px;
+  color: var(--ta-laranja-sub);
+  font-size: 0.85em;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.trovador-assistant .ta-voltar:hover {
+  background: var(--ta-grad);
+  color: #fff;
+  box-shadow: 0 0 8px var(--ta-laranja);
+}

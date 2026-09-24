@@ -128,9 +128,22 @@ export function procurarCooldown(ator, definicao, origemAtor) {
   }
 
   // 2. efeito simples — o Escudo, e o que a 0.4.0 tiver deixado pelo caminho
-  if (definicao.effectUuid) {
+  //
+  // REGRESSÃO DA 1.0.0, achada no teste do Will (`TA.escrita()` acusou
+  // "Glass Shield em recarga NÃO bloqueia o Escudo comum" e as duas do Rousing
+  // Splash). A 1.0.0 passou a criar um efeito DE VERDADE mesmo para a recarga
+  // que não tem documento no compêndio — mas esta busca continuou exigindo
+  // `definicao.effectUuid`. Resultado: o efeito era escrito e nunca mais
+  // encontrado, então a recarga existia na ficha e não bloqueava nada. Agora a
+  // busca conhece as duas assinaturas: o `sourceId` do compêndio e o slug que
+  // `fonteSintetica` carimba.
+  {
+    const slugSintetico = slugSintetizado(definicao);
     const achado = ator.itemTypes?.effect?.find((e) => {
-      if (e.sourceId !== definicao.effectUuid) return false;
+      const nosso = definicao.effectUuid
+        ? e.sourceId === definicao.effectUuid
+        : (e.system?.slug ?? e.slug) === slugSintetico;
+      if (!nosso) return false;
       if (grupoDe(e)) return false;          // já tratado acima
       if (e.isExpired) return false;
       // ACHADO DO TESTE DA 0.5.0: adiantar exatamente 600 s não liberava o
@@ -315,13 +328,90 @@ async function aplicarEntradas(portador, efeito, base, definicao, entradas, agor
  * De quebra, elas passam a ser agrupáveis, removíveis pelo pop-up e expiradas
  * pelo `EffectTracker` como qualquer outra.
  */
-function fonteSintetica(definicao, comeco) {
+/**
+ * O slug que identifica um efeito sintético nosso na ficha. Uma função só, para
+ * `fonteSintetica` e `procurarCooldown` nunca discordarem — foi exatamente a
+ * discordância entre as duas que produziu a regressão da 1.0.0.
+ */
+export function slugSintetizado(definicao) {
+  return `trovador-${definicao.id}`;
+}
+
+/**
+ * O ícone do efeito sintético, sem adivinhação.
+ *
+ * Achado do log da 1.0.0: `Invalid Asset icons/magic/water/water-hand-bubbles.webp`,
+ * e mais alguns 404. Eu tinha ESCRITO caminhos de ícone de cabeça, sem ter como
+ * conferir o que a instalação do Will realmente tem. Três camadas agora, em
+ * ordem de confiança:
+ *
+ *   1. `imgFrom` — o ícone vem de um documento do compêndio do próprio sistema.
+ *   2. o ÍTEM QUE FOI USADO. Se a recarga nasceu da Explosão Revigorante da
+ *      Alisha, o ícone certo é o da magia na ficha dela. Este caminho não pode
+ *      dar errado: o item existe, está carregado, e o ícone dele é o que o
+ *      jogador já associa àquela magia.
+ *   3. `img` — o caminho declarado no JSON, mas só se a auditoria do `ready`
+ *      confirmou que ele existe nesta instalação.
+ *   4. `icons/svg/aura.svg` — do núcleo do Foundry desde sempre.
+ */
+const ICONE_RESERVA = "icons/svg/aura.svg";
+const iconesRuins = new Set();
+
+async function iconeDe(definicao, item) {
+  if (definicao.imgFrom) {
+    try {
+      const doc = await fromUuid(definicao.imgFrom);
+      if (doc?.img) return doc.img;
+      log.warn(`imgFrom de ${definicao.id} não resolveu: ${definicao.imgFrom}`);
+    } catch (err) {
+      log.warn(`imgFrom de ${definicao.id} falhou:`, err?.message ?? err);
+    }
+  }
+  if (item?.img) return item.img;
+  if (definicao.img && !iconesRuins.has(definicao.img)) return definicao.img;
+  return ICONE_RESERVA;
+}
+
+/**
+ * Confere, uma vez no `ready`, quais dos ícones declarados existem mesmo.
+ * O que não existir entra na lista negra e nunca mais é escrito num efeito —
+ * em vez de o Foundry cuspir "Invalid Asset" a cada aplicação.
+ */
+export async function auditarIcones(definicoes) {
+  const caminhos = [...new Set(Object.values(definicoes ?? {})
+    .map((d) => d?.img).filter((c) => typeof c === "string" && c))];
+  if (!caminhos.length) return [];
+
+  const existe = async (caminho) => {
+    try {
+      if (typeof foundry.utils.srcExists === "function") return await foundry.utils.srcExists(caminho);
+    } catch { /* tenta o HEAD */ }
+    try {
+      const r = await foundry.utils.fetchWithTimeout(caminho, { method: "HEAD" }, { timeoutMs: 4000 });
+      return r?.ok === true;
+    } catch { return false; }
+  };
+
+  const ruins = [];
+  for (const caminho of caminhos) {
+    if (!(await existe(caminho))) { iconesRuins.add(caminho); ruins.push(caminho); }
+  }
+  if (ruins.length) {
+    log.warn(`${ruins.length} ícone(s) declarado(s) em cooldowns.json não existem nesta instalação ` +
+             `e foram trocados por "${ICONE_RESERVA}":`, ruins);
+  } else {
+    log.debug(`${caminhos.length} ícone(s) de cooldown conferidos — todos existem`);
+  }
+  return ruins;
+}
+
+async function fonteSintetica(definicao, comeco, item = null) {
   const nome = rotulo(definicao.label, definicao.id);
   const d = duracaoDe(Math.max(1, definicao.durationSeconds ?? 60));
   return {
     name: nome,
     type: "effect",
-    img: definicao.img ?? "icons/magic/time/hourglass-tilted-orange.webp",
+    img: await iconeDe(definicao, item),
     system: {
       description: { value: `<p>${definicao.regra ?? nome}</p>` },
       duration: { value: d.value, unit: d.unit, expiry: "turn-start", sustained: false },
@@ -330,7 +420,7 @@ function fonteSintetica(definicao, comeco) {
       unidentified: false,
       traits: { value: [], rarity: "common" },
       level: { value: 1 },
-      slug: `trovador-${definicao.id}`,
+      slug: slugSintetizado(definicao),
     },
   };
 }
@@ -348,7 +438,7 @@ async function montarFonte(definicao, { origem, alvo, item, comeco }) {
     if (!doc) throw new Error(`efeito ${definicao.effectUuid} não encontrado no compêndio`);
     fonte = doc.toObject();
   } else {
-    fonte = fonteSintetica(definicao, comeco ?? game.time.worldTime);
+    fonte = await fonteSintetica(definicao, comeco ?? game.time.worldTime, item);
   }
   fonte._id = null;
   fonte.system.context = {

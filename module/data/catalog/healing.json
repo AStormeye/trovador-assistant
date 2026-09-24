@@ -38,7 +38,8 @@
       ]
     },
     "cooldowns": [],
-    "regra": "Alcance 30 pés, 1 criatura viva disposta. Cura e ainda dá bônus contra mental. Nenhuma imunidade."
+    "regra": "Alcance 30 pés, 1 criatura viva disposta. Cura e ainda dá bônus contra mental. Nenhuma imunidade.",
+    "heals": true
   },
   "lay-on-hands": {
     "label": "TROVADOR-ASSISTANT.Action.LayOnHands",
@@ -77,7 +78,8 @@
       ]
     },
     "cooldowns": [],
-    "regra": "Magia de foco (devotion spell no Player Core 2), 1 ação, alcance toque, Targets '1 willing living creature or 1 undead creature'. O caso do morto-vivo é ATAQUE e está fora do escopo deste módulo, que é ação em aliado; por isso allyOnly. Sem imunidade — o limite é o pool de foco, que o sistema já controla."
+    "regra": "Magia de foco (devotion spell no Player Core 2), 1 ação, alcance toque, Targets '1 willing living creature or 1 undead creature'. O caso do morto-vivo é ATAQUE e está fora do escopo deste módulo, que é ação em aliado; por isso allyOnly. Sem imunidade — o limite é o pool de foco, que o sistema já controla.",
+    "heals": true
   },
   "rousing-splash": {
     "label": "TROVADOR-ASSISTANT.Action.RousingSplash",
@@ -121,5 +123,6 @@
       "rousing-splash-immunity"
     ],
     "regra": "Cantrip de Rage of Elements, 2 ações, alcance 60 pés, Targets '1 creature' (não exige disposto). Dá 1d4 PV temporários por 1 minuto. A imunidade é de 10 minutos e é GLOBAL: o texto diz 'immune to the temporary Hit Points from rousing splash', sem possessivo, e a regra de Temporary Immunity (Player Core pg. 408) diz que sem menção a 'a certain creature's ability' não importa quem criou o efeito. DETALHE QUE MUDA A IMPLEMENTAÇÃO: a imunidade é aos PV TEMPORÁRIOS, não à magia inteira — pela letra, reconjurar dentro dos 10 minutos ainda permite a flat check contra dano persistente. Por isso o `effectUuid` aponta para o efeito dos PV temporários: o bloqueio recusa o EFEITO, e não o lançamento."
-  }
+  },
+  "_heals": "Declara que a ação produz uma rolagem de CURA. É o que autoriza o módulo a aplicar os PV sozinho quando o card chega ao chat, em vez de esperar o clique no coração. Quem tem `targeting.healingType` não precisa deste campo: lá a energia já diz."
 }

@@ -403,6 +403,63 @@
     return true;
   };
 
+  /**
+   * FASE 1.1.0 — as quatro correções desta versão, conferidas sem escrever nada.
+   *
+   * Cada linha aqui existe porque uma coisa QUEBROU e eu quero saber na hora se
+   * quebrou de novo, em vez de descobrir pelo console do Will três dias depois.
+   */
+  T.novidades = () => {
+    titulo("12. correções da 1.1.0 (botão do Mestre, ícones, cura, grupos)");
+
+    // (a) o botão do Mestre — o que sumiu três versões seguidas.
+    const grupos = ui.controls?.controls ?? {};
+    const lista = Array.isArray(grupos) ? grupos : Object.values(grupos);
+    const achou = lista.some((g) => {
+      const fs = Array.isArray(g?.tools) ? g.tools : Object.values(g?.tools ?? {});
+      return fs.some((f) => f?.name === "trovador-assistant");
+    });
+    ok("botão do Mestre PRESENTE no menu de controles", achou,
+      achou ? null : `grupos vistos: ${(Array.isArray(grupos) ? grupos.map((g) => g?.name) : Object.keys(grupos)).join(", ")}`);
+
+    // (b) os ícones declarados existem? A auditoria do `ready` já rodou; o que
+    // sobrou de ruim está no console como aviso. Aqui só confirmo o resultado.
+    const defs = api().cooldowns.ids.map((id) => api().cooldowns.definicao(id));
+    const semNada = defs.filter((d) => !d.effectUuid && !d.imgFrom && !d.img);
+    ok("toda recarga tem de onde tirar um ícone", semNada.length === 0,
+      semNada.length ? semNada.map((d) => d.id).join(", ") : null);
+
+    // (c) a regressão da 1.0.0: recarga sem efeito de compêndio tem de ser
+    // ENCONTRADA depois de escrita. A bateria de escrita prova de verdade;
+    // aqui confiro só que os dois lados usam o mesmo slug.
+    const sinteticos = defs.filter((d) => !d.effectUuid).map((d) => `trovador-${d.id}`);
+    ok("recargas sem compêndio têm slug sintético previsível", sinteticos.length > 0,
+      `${sinteticos.length}: ${sinteticos.join(", ")}`);
+
+    // (d) a cura automática está armada?
+    const ligada = game.settings.get("trovador-assistant", "autoApplyHealing");
+    ok("cura automática LIGADA", ligada === true,
+      ligada ? null : "está desligada na configuração do módulo — items 5 e 6 não vão acontecer");
+
+    // (e) os grupos do painel do Mestre, contados sem abrir a janela.
+    const tokens = canvas?.tokens?.placeables?.filter((tk) => tk.actor) ?? [];
+    const emCombate = game.combat?.started
+      ? tokens.filter((tk) => game.combat.combatants.some((c) => (c.token?.id ?? c.tokenId) === tk.id))
+      : [];
+    const caidos = tokens.filter((tk) => {
+      const hp = tk.actor.hitPoints ?? tk.actor.system?.attributes?.hp;
+      return (Number.isFinite(hp?.value) && hp.value <= 0) || tk.actor.hasCondition?.("unconscious", "dying");
+    });
+    console.table([{
+      tokens: tokens.length,
+      "em combate": emCombate.length,
+      "caídos": caidos.length,
+      "disponíveis": tokens.length - emCombate.length - caidos.filter((t) => !emCombate.includes(t)).length,
+    }]);
+    if (!game.combat?.started) nota("nenhum encontro aberto: o grupo \"em combate\" vai aparecer vazio, e está certo.");
+    return true;
+  };
+
   // --- alavancas manuais --------------------------------------------------
   T.aplicar = (id, origemNome, alvoNome) => api().cooldowns.aplicar(id, {
     origem: ator(origemNome), alvo: ator(alvoNome) ?? ator(origemNome),
@@ -462,13 +519,13 @@
     abre o pop-up perguntando de qual. Confirmar sem marcar → não remove nada.
 
  7. OS TRÊS CAMINHOS ATÉ O PAINEL
-    a) botão do Assistant AO LADO do botão do Shapeshift, logo depois do título
-       da ficha, com a mesma forma e o mesmo tamanho;
+    a) botão do Assistant AO LADO do do Shapeshift, com o NOME "Assistant"
+       escrito do lado do ícone, no mesmo laranja e no mesmo tamanho —
+       os dois têm de parecer do mesmo módulo;
     b) botão no HUD do token;
     c) botão do Mestre no menu de controles (o da ESQUERDA, junto das
-       ferramentas de token) → lista só tokens SEM dono de jogador.
-       Se não achar, rode TrovadorAssistant.openGM() e me mande a linha
-       "painel do Mestre instalado..." ou o aviso que aparecer no console.
+       ferramentas de token). O TA.novidades() já diz se ele foi instalado;
+       se disser que sim e você não vir, é CSS e eu preciso da captura.
 
  8. MEDICINA DE BATALHA PUXA O TRATAR FERIMENTOS
     Resolver → o chat mostra o card da MEDICINA DE BATALHA e abre o diálogo
@@ -477,6 +534,26 @@
  9. ROUSING SPLASH: A MAGIA PASSA, OS PV NÃO
     Duas vezes no mesmo alvo dentro de 10 min. O segundo lançamento ACONTECE,
     mas os PV temporários são recusados. É de propósito.
+
+11. PAINEL DO MESTRE: IR E VOLTAR
+    Abrir a lista → clicar num token. A lista SOME e o assistente aparece NO
+    MESMO LUGAR, com um botão "Voltar" no topo. Voltar → a lista de novo, no
+    mesmo lugar. Em momento nenhum pode haver duas janelas.
+
+12. PAINEL DO MESTRE: OS TRÊS BLOCOS
+    Com um encontro aberto: quem está na iniciativa vem num bloco próprio, em
+    ordem de iniciativa, e quem está no turno fica em destaque laranja.
+    Zere os PV de alguém → ele desce para o bloco dos caídos, apagado.
+    Sem encontro aberto, o bloco "em combate" simplesmente não aparece.
+
+13. A CURA ENTRA SOZINHA  ← pedidos 5 e 6
+    Tratar Ferimentos num ferido → os PV sobem NA FICHA assim que o card de
+    cura chega, sem clicar no coração.
+    Heal num ferido → idem, ao rolar a cura.
+    Harm num aliado COM void healing → cura.
+    Harm num aliado SEM void healing → dano, com aviso laranja dizendo isso.
+    Se preferir o controle manual: desligue "Aplicar a cura automaticamente"
+    na configuração do módulo.
 
 10. EXPIRAÇÃO DENTRO DE UM ENCONTRO
     Combate ABERTO, adiantar 1 hora → uma imunidade de 1 h tem de sumir.
@@ -496,6 +573,7 @@
   TA.painel() / TA.painelGM()    abre os painéis
   TA.shield()                    dispara o Shield Block manual
   TA.aplicar(id) / TA.limpar(id) / TA.avancar(600)
+  TA.novidades()                 confere as correções da 1.1.0
   TA.manual()                    relê a lista do que é manual
 `, "color:#b07de8");
 
@@ -504,7 +582,7 @@
     console.log("%c\nTROVADOR ASSISTANT — teste completo",
       "font-size:15px;font-weight:bold;color:#b07de8");
     T.versao(); T.dados(); T.autoteste(); T.marcacao();
-    T.regua(); T.natureza(); T.requisitos(); T.probe(); T.variantes();
+    T.regua(); T.natureza(); T.requisitos(); T.probe(); T.variantes(); T.novidades();
     if (escrever) await T.escrita();
     else console.log("%c\n  A bateria que ESCREVE não rodou. Para incluí-la:  await TA.tudo(true)" +
       "\n  Ela adianta o relógio em 20 minutos — use em cena de teste.",

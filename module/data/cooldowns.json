@@ -61,8 +61,9 @@
     "applyOn": [
       "reaction:shield-block"
     ],
-    "regra": "O sistema NÃO publica um efeito de recarga próprio do Glass Shield — só existe 'Effect: Shield Immunity', cuja descrição fala do cantrip Escudo. Reaproveitá-lo faria as duas recargas colidirem, e pelas regras são magias diferentes com imunidades independentes. Por isso esta recarga vive em flags, sem ícone no painel de efeitos. Se o Will criar um efeito próprio no mundo dele, basta pôr o UUID aqui — é dado.",
-    "img": "icons/magic/defensive/shield-barrier-blue.webp"
+    "regra": "O sistema NÃO publica um efeito de recarga próprio do Glass Shield — só existe 'Effect: Shield Immunity', cuja descrição fala do cantrip Escudo. Reaproveitá-lo faria as duas recargas colidirem, e pelas regras são magias diferentes com imunidades independentes. Desde a 1.0.0 esta recarga ganha um efeito PRÓPRIO, criado pelo módulo, com o ícone do Spell Effect do Glass Shield (`imgFrom`) — aparece no painel de efeitos e é expirada pelo EffectTracker como qualquer outra. Se o Will criar um efeito próprio no mundo dele, basta pôr o UUID em `effectUuid` — é dado.",
+    "img": "icons/magic/defensive/shield-barrier-blue.webp",
+    "imgFrom": "Compendium.pf2e.spell-effects.Item.oDDS6D2KTjpbA491"
   },
   "rousing-splash-immunity": {
     "label": "TROVADOR-ASSISTANT.Cooldown.RousingSplash",
@@ -72,8 +73,9 @@
     "anchor": "resolution",
     "group": false,
     "effectUuid": null,
-    "regra": "'The target is then temporarily immune to the temporary Hit Points from rousing splash for 10 minutes.' Sem possessivo → global (Temporary Immunity, Player Core pg. 408). O sistema não publica efeito de imunidade para esta magia, então ela vive em flags — é a primeira entrada do catálogo que exercita esse caminho.",
-    "img": "icons/magic/water/water-hand-bubbles.webp"
+    "regra": "'The target is then temporarily immune to the temporary Hit Points from rousing splash for 10 minutes.' Sem possessivo → global (Temporary Immunity, Player Core pg. 408). O sistema não publica efeito de imunidade para esta magia, então o módulo cria o dele, com o ícone do Spell Effect da própria magia.",
+    "img": "icons/magic/water/water-hand-bubbles.webp",
+    "imgFrom": "Compendium.pf2e.spell-effects.Item.IYvzqymG4xOhqFir"
   },
   "oceans-balm-immunity": {
     "label": "TROVADOR-ASSISTANT.Cooldown.OceansBalm",

@@ -12,6 +12,7 @@ const WORLD_SETTINGS = [
   { key: SETTINGS.ENFORCE_COOLDOWNS, default: true },
   { key: SETTINGS.AUTO_SHIELD_IMMUNITY, default: true },
   { key: SETTINGS.REFRESH_EFFECTS_DURING_COMBAT, default: true },
+  { key: SETTINGS.AUTO_APPLY_HEALING, default: true },
 ];
 
 const CLIENT_SETTINGS = [

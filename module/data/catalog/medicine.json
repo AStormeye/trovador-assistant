@@ -68,7 +68,8 @@
         ],
         "label": "TROVADOR-ASSISTANT.Req.HealersTools"
       }
-    ]
+    ],
+    "heals": true
   },
   "battle-medicine": {
     "label": "TROVADOR-ASSISTANT.Action.BattleMedicine",
@@ -122,6 +123,8 @@
         ],
         "label": "TROVADOR-ASSISTANT.Req.HealersTools"
       }
-    ]
-  }
+    ],
+    "heals": true
+  },
+  "_heals": "Declara que a ação produz uma rolagem de CURA. É o que autoriza o módulo a aplicar os PV sozinho quando o card chega ao chat, em vez de esperar o clique no coração. Quem tem `targeting.healingType` não precisa deste campo: lá a energia já diz."
 }

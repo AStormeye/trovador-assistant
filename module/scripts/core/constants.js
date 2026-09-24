@@ -15,6 +15,7 @@ export const SETTINGS = {
   AUTO_SHIELD_IMMUNITY: "autoShieldImmunity",
   ENFORCE_COOLDOWNS: "enforceCooldowns",
   REFRESH_EFFECTS_DURING_COMBAT: "refreshEffectsDuringCombat",
+  AUTO_APPLY_HEALING: "autoApplyHealing",
   SHOW_INELIGIBLE_TARGETS: "showIneligibleTargets",
   DEBUG_LOG: "debugLog",
   /** Estado interno, não aparece na UI. */

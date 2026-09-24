@@ -20,6 +20,50 @@ próximo agente lê.
 
 ## Achados / pendências
 
+- **1.1.0 (2026-09-24) — a rodada da cura, e o botão do Mestre enfim.**
+  Seis itens do Will, todos atendidos. Os três que valem registro:
+
+  * **O botão do Mestre não aparecia havia três versões, e o diagnóstico veio
+    da AUSÊNCIA de log.** O console dele não trazia nem a linha de sucesso nem
+    o aviso de "grupo não encontrado" — logo `injetarNosControles` nunca rodou.
+    Causa: `getSceneControlButtons` dispara na montagem da interface, antes do
+    `ready`, e o gancho era registrado no `ready`. Foi para o `init`, mais
+    `ui.controls.render()` no `ready` para o desenho que já aconteceu. **Lição
+    para a próxima vez: um gancho sem log incondicional é um gancho que não dá
+    para diagnosticar à distância** — agora há um `log.debug` na primeira linha.
+
+  * **A 1.0.0 introduziu uma regressão que o teste do Will pegou e eu não.**
+    Ela passou a criar efeito de verdade para recargas sem documento no
+    compêndio, mas `procurarCooldown` continuou exigindo `effectUuid` — o
+    efeito era escrito e nunca mais encontrado, então Glass Shield e Rousing
+    Splash não bloqueavam nada. As duas pontas agora derivam o slug da MESMA
+    função (`slugSintetizado`), que é a única forma de elas não divergirem de
+    novo.
+
+  * **Os caminhos de ícone eu tinha escrito de cabeça, e vários não existem.**
+    `Invalid Asset` e 404 no log. Não tenho como conferir a árvore de ícones do
+    Foundry daqui, então o código deixou de depender do meu palpite: o ícone
+    vem do compêndio (`imgFrom`), ou do **item que a personagem usou** (sempre
+    válido, e é o ícone que o jogador já reconhece), ou do caminho declarado
+    **se** a auditoria do `ready` confirmar, ou de um ícone do núcleo.
+
+- **Novo teste fora do Foundry: `node testes/cura.test.mjs`.** Curar × ferir
+  para Heal e Harm, com dublê que reproduz a semântica do `isAffectedBy` do
+  PF2e. **Na primeira execução pegou um defeito real:** `ator?.isAffectedBy?.()`
+  num ator sem o método devolve `undefined`, que é falso, que virava "cura" —
+  ou seja, o Harm curaria um vivo, em silêncio, sem erro no console. É
+  exatamente a classe de defeito que teste de mesa não pega.
+
+- **Pesquisa da API de cura do PF2e (v14-dev, 8.5.1) — vale guardar.**
+  Não existe "applyHealing": cura é `applyDamage` com número NEGATIVO, e o
+  sinal é decidido por quem chama (`actor/base.ts:1082`). `applyDamageFromMessage`
+  **não** é exportado nem exposto em `game.pf2e` — só dá para chegar nele pelo
+  botão renderizado, e ele aplica nos tokens SELECIONADOS, não nos alvos da
+  ação. Por isso o módulo chama `applyDamage` direto. Detalhe que custou caro
+  descobrir: `applyDamage` só roda IWR quando recebe um `DamageRoll`; com um
+  número cru ele pula IWR em silêncio — então o lado do DANO tem de passar a
+  rolagem inteira.
+
 - **FASE 0 — coleta feita (2026-09-18), em `research/04_ambiente.md`.**
   Versões confirmadas (Foundry 14.367 / PF2e 8.5.0 → alvo **v14**, G1 não
   disparado). Settings ok. **Calendário escreve em `core.time`** → shim
