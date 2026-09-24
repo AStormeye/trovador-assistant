@@ -108,7 +108,84 @@
                 "color:#1a9c5b");
   };
 
+  /**
+   * Por que um alvo está BLOQUEADO: nomeia as paredes que atrapalham.
+   *
+   * Existe porque eu não consigo ver a cena daqui. "BLOQUEADA" pode ser a
+   * geometria funcionando (há mesmo uma parede) ou um falso positivo do teste.
+   * Esta função mostra a parede: coordenadas, se bloqueia movimento, se é porta
+   * e se está aberta.
+   *
+   *   TA3.parede("Nyssara")
+   */
+  T.parede = (nomeAlvo) => {
+    const origem = canvas.tokens?.controlled?.[0];
+    if (!origem) return console.warn("[TA3] selecione o token de quem age.");
+    const alvo = canvas.tokens.placeables.find(
+      (t) => t.actor && (t.name === nomeAlvo || t.name.toLowerCase().startsWith(String(nomeAlvo).toLowerCase())));
+    if (!alvo) return console.warn(`[TA3] token "${nomeAlvo}" não encontrado na cena.`);
+
+    const pontos = (tk) => {
+      const r = tk.mechanicalBounds ?? tk.bounds;
+      const saida = [{ x: tk.center.x, y: tk.center.y, rotulo: "centro" }];
+      if (!r) return saida;
+      const recuo = Math.min((canvas.grid?.size ?? 100) * 0.2, r.width / 4, r.height / 4);
+      saida.push(
+        { x: r.left + recuo,  y: r.top + recuo,    rotulo: "sup-esq" },
+        { x: r.right - recuo, y: r.top + recuo,    rotulo: "sup-dir" },
+        { x: r.left + recuo,  y: r.bottom - recuo, rotulo: "inf-esq" },
+        { x: r.right - recuo, y: r.bottom - recuo, rotulo: "inf-dir" },
+      );
+      return saida;
+    };
+
+    const backend = CONFIG.Canvas?.polygonBackends?.move;
+    const ESTADO_PORTA = { 0: "fechada", 1: "ABERTA", 2: "trancada" };
+    const TIPO_PORTA = { 0: "não é porta", 1: "porta", 2: "porta secreta" };
+
+    let livres = 0, bloqueados = 0;
+    const culpadas = new Map();
+
+    for (const de of pontos(origem)) {
+      for (const para of pontos(alvo)) {
+        const colide = backend.testCollision(de, para, { type: "move", mode: "any" });
+        if (!colide) { livres++; continue; }
+        bloqueados++;
+        for (const w of canvas.walls.placeables) {
+          const c = w.document.c;
+          const a = { x: c[0], y: c[1] }, b = { x: c[2], y: c[3] };
+          if (!foundry.utils.lineSegmentIntersects(de, para, a, b)) continue;
+          const atual = culpadas.get(w.id) ?? {
+            parede: w.id,
+            de: `(${Math.round(c[0])}, ${Math.round(c[1])})`,
+            ate: `(${Math.round(c[2])}, ${Math.round(c[3])})`,
+            "bloqueia movimento": w.document.move ? "sim" : "NÃO",
+            porta: TIPO_PORTA[w.document.door] ?? w.document.door,
+            estado: ESTADO_PORTA[w.document.ds] ?? w.document.ds,
+            raios: 0,
+          };
+          atual.raios++;
+          culpadas.set(w.id, atual);
+        }
+      }
+    }
+
+    const dist = api().adapter.measureDistance(origem, alvo);
+    console.log(`%c[TA3] ${origem.name} → ${alvo.name} · ${dist} ${canvas.grid.units}`,
+                "color:#b07de8;font-weight:bold");
+    console.log(`raios livres: ${livres} · bloqueados: ${bloqueados} · veredito: ` +
+                (livres > 0 ? "TEM linha de efeito" : "SEM linha de efeito"));
+    if (!culpadas.size) {
+      console.log("Nenhuma parede intersecta os raios — se deu bloqueado, o problema é outro.");
+    } else {
+      console.table([...culpadas.values()]);
+      console.log("Confira no mapa se essas paredes existem mesmo entre os dois. " +
+                  "Uma parede com 'bloqueia movimento: NÃO' NÃO deveria bloquear — se aparecer, é defeito meu.");
+    }
+    return { livres, bloqueados, paredes: [...culpadas.values()] };
+  };
+
   T.SPECS = SPECS;
   globalThis.TA3 = T;
-  console.log("%c[TA3] pronto. Selecione um token e rode:  await TA3.tudo()", "color:#b07de8;font-size:14px;font-weight:bold");
+  console.log("%c[TA3] pronto. Selecione um token e rode:  await TA3.tudo()\nPara investigar um bloqueio:  TA3.parede(\"Nyssara\")", "color:#b07de8;font-size:14px;font-weight:bold");
 })();

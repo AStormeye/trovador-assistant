@@ -79,10 +79,34 @@ próximo agente lê.
   membro do grupo, neutro, oposição e por ownership. O modelo do módulo agora
   está documentado em `party.js`: neutro não é aliado nem inimigo, não aparece em
   ação restrita a aliados, mas é considerado disposto e pode ser alvejado à mão.
-- **P7 (terceira rodada) — reverificar a FASE 3 na 0.3.2.** O que olhar:
-  Ward Medic passando de 1 alvo se a Sylveth for Expert ou melhor em Medicine;
-  a nova tabela de alliance batendo com o que está nas fichas; e a linha de
-  efeito com a personagem Grande. Instalar a 0.3.0 e montar uma
+- **FASE 3, terceira rodada (2026-09-24, 0.3.2): três execuções — Média,
+  Grande e Média de novo.** Resultado:
+  - **Régua: bate nas 13 linhas, nas três execuções.** Nenhuma regressão.
+  - **Alliance confirmado.** Chrissy e Alisha aparecem como `opposition`, então
+    o `aliado: false` que eu tinha visto antes estava certo o tempo todo. A
+    Sylveth aparece como não-aliada dela mesma, que é a regra ("you don't count
+    as your own ally"). Nada a corrigir.
+  - **Ward Medic: NÃO TESTADO.** A Sylveth é `untrained` em Medicine, então o
+    resultado "até 1 alvo" está correto e não exercita o escalonamento. Para
+    validar de verdade é preciso um personagem **Expert ou melhor** em Medicine.
+  - **Linha de efeito: indeterminado.** Alguns alvos seguem bloqueados
+    (Mykhael e Nyssara a 10 ft, Alisha a 35 ft), de forma **consistente entre as
+    execuções** — o que sugere geometria real, não instabilidade. Mas eu não
+    enxergo a cena, então não dá para afirmar. Criada a função
+    `TA3.parede("Nome")`, que nomeia as paredes que interceptam os raios, com
+    coordenadas, se bloqueiam movimento e se são portas abertas.
+
+- **P7 (quarta rodada) — o que falta para fechar a FASE 3:**
+  1. `TA3.parede("Nyssara")` e `TA3.parede("Mykhael")` → conferir no mapa se
+     aquelas paredes existem mesmo entre os dois. Se alguma aparecer com
+     "bloqueia movimento: NÃO", é defeito meu.
+  2. Ward Medic com um personagem Expert+ em Medicine (ou subir a Medicine da
+     Sylveth numa cópia de teste): Treat Wounds tem de passar a "até 2 alvo(s)".
+
+- **Empacotamento corrigido.** Eu estava gerando dois zips e nomeando o segundo
+  com a versão antiga; o Will instalou o errado uma vez e perdemos uma rodada.
+  Agora existe `empacotar.py`, que gera **um** zip e avisa se houver outro .zip
+  sobrando em `_instalar/`. Instalar a 0.3.0 e montar uma
   cena com: um alvo adjacente, um a **4 quadrados na diagonal** (tem de dar
   30 ft), um a 2 diagonais (15 ft normal, mas dentro de um alcance 10), um atrás
   de **parede sólida**, e um inimigo. Rodar `research/fase3-teste-alvos.js`
