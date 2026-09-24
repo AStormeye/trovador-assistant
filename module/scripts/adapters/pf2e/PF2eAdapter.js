@@ -7,6 +7,8 @@
 
 import { SystemAdapter } from "../../core/SystemAdapter.js";
 import { log, setting, SETTINGS } from "../../core/constants.js";
+import { medir, temLinhaDeEfeito } from "./distance.js";
+import { membros, tokensDe, universo, ehAliado, ehDisposto, reachDesarmado } from "./party.js";
 
 export class PF2eAdapter extends SystemAdapter {
   static get systemId() { return "pf2e"; }
@@ -73,7 +75,41 @@ export class PF2eAdapter extends SystemAdapter {
    * sistema queira uma data própria; o PF2e não quer.
    */
 
-  // TODO(FASE 3): getPartyMembers, measureDistance, getUnarmedReach, hasLineOfEffect
-  // TODO(FASE 4): applyEffect, findCooldownEffect, isImmuneTo, registerReactionWatchers
-  // TODO(FASE 5): matchAction, getRollOptions, getProficiencyRank, rollCheck, ...
+  // --- alvos (FASE 3) -------------------------------------------------------
+
+  getUniverse(origemToken) { return universo(origemToken); }
+  getPartyMembers() { return membros(); }
+  getTokensFor(ator) { return tokensDe(ator); }
+  getUnarmedReach(token) { return reachDesarmado(token); }
+  isAlly(origemAtor, alvoAtor) { return ehAliado(origemAtor, alvoAtor); }
+  isWilling(origemAtor, alvoAtor) { return ehDisposto(origemAtor, alvoAtor); }
+  hasLineOfEffect(origemToken, alvoToken) { return temLinhaDeEfeito(origemToken, alvoToken); }
+
+  /** Delega ao helper do sistema; ver o comentário em distance.js. */
+  measureDistance(origemToken, alvoToken, opcoes = {}) {
+    return medir(origemToken, alvoToken, opcoes);
+  }
+
+  /** Roll options do ator, usadas para resolver os `when` do catálogo. */
+  getRollOptions(ator, item = null) {
+    try {
+      const doAtor = ator?.getRollOptions?.() ?? [];
+      const doItem = item?.getRollOptions?.("item") ?? [];
+      return [...doAtor, ...doItem];
+    } catch { return []; }
+  }
+
+  /** @returns {"untrained"|"trained"|"expert"|"master"|"legendary"} */
+  getProficiencyRank(ator, estatistica) {
+    const ranks = ["untrained", "trained", "expert", "master", "legendary"];
+    try {
+      const r = ator?.getStatistic?.(estatistica)?.rank
+             ?? ator?.skills?.[estatistica]?.rank ?? 0;
+      return ranks[r] ?? "untrained";
+    } catch { return "untrained"; }
+  }
+
+  // TODO(FASE 4): applyEffect, findCooldownEffect, isImmuneTo, checkApplicability,
+  //               registerReactionWatchers
+  // TODO(FASE 5): matchAction, rollCheck, applyHealing, injectSheetUI
 }

@@ -1,0 +1,208 @@
+/**
+ * Quem pode ser alvo, quem não pode, e POR QUÊ. Pedido 1 do Will.
+ *
+ * Decisão de UX que atravessa este arquivo inteiro: **nunca filtrar**. Todo
+ * candidato volta na lista, com um estado e um motivo em português. Esconder
+ * quem está imune faria o jogador perguntar "cadê o Bighorn?"; mostrar
+ * "Bighorn — imune a Tratar Ferimentos por mais 43 min" responde antes da
+ * pergunta. Foi o que o Will pediu: *"informar quando eles estão imunes"*.
+ *
+ * Este arquivo não sabe o que é Pathfinder. Distância, aliança, reach e linha
+ * de efeito vêm do adaptador (R3).
+ */
+
+import { log, SETTINGS, setting, t } from "./constants.js";
+
+/** Fonte de verdade dos estados. A UI e o CSS seguem esta lista. */
+export const STATUS = {
+  ELEGIVEL: "eligible",
+  FORA_DE_ALCANCE: "out-of-range",
+  IMUNE: "immune",
+  SEM_LINHA: "no-line-of-effect",
+  INDISPOSTO: "unwilling",
+  NAO_APLICAVEL: "not-applicable",
+  JA_AFETADO: "already-affected",
+};
+
+/** Ordem de severidade: o primeiro motivo encontrado é o que aparece. */
+const ORDEM = [
+  STATUS.NAO_APLICAVEL,
+  STATUS.INDISPOSTO,
+  STATUS.FORA_DE_ALCANCE,
+  STATUS.SEM_LINHA,
+  STATUS.IMUNE,
+  STATUS.JA_AFETADO,
+];
+
+/** Valores default de `targeting`, para um spec incompleto não quebrar nada. */
+const PADRAO = {
+  rangeType: "touch",
+  rangeFeet: null,
+  allowSelf: true,
+  allyOnly: true,
+  requiresWilling: false,
+  requiresLineOfEffect: false,
+  maxTargets: { base: 1, scaling: [] },
+};
+
+/**
+ * Alcance efetivo em pés.
+ *
+ * `touch` NÃO é "adjacente" (A11): é o **reach desarmado** de quem age — 5 pés
+ * para a maioria, mais para criaturas grandes ou com a trait reach. Tratar como
+ * 5 fixo quebraria um ogro aliado curando alguém a 10 pés.
+ */
+function alcanceEfetivo(spec, origemToken, adaptador) {
+  switch (spec.rangeType) {
+    case "self": return 0;
+    case "touch": return adaptador?.getUnarmedReach?.(origemToken) ?? 5;
+    case "ranged":
+    case "emanation":
+    case "burst": return spec.rangeFeet ?? 0;
+    default: return spec.rangeFeet ?? adaptador?.getUnarmedReach?.(origemToken) ?? 5;
+  }
+}
+
+/**
+ * Quantos alvos a ação aceita. O `scaling` do ActionSpec cobre Ward Medic
+ * (2/4/8 conforme a proficiência), resolvido por roll options.
+ */
+export function maxAlvos(spec, origemAtor, adaptador) {
+  const cfg = spec.maxTargets ?? PADRAO.maxTargets;
+  let n = cfg.base ?? 1;
+  const opcoes = new Set(adaptador?.getRollOptions?.(origemAtor) ?? []);
+  for (const regra of cfg.scaling ?? []) {
+    if (opcoes.has(regra.when) && (regra.value ?? 0) > n) n = regra.value;
+  }
+  return n;
+}
+
+function motivo(status, dados) {
+  switch (status) {
+    case STATUS.FORA_DE_ALCANCE:
+      return t("Target.Reason.OutOfRange", dados);
+    case STATUS.SEM_LINHA:
+      return t("Target.Reason.NoLineOfEffect");
+    case STATUS.INDISPOSTO:
+      return t("Target.Reason.Unwilling");
+    case STATUS.IMUNE:
+      return dados.detalhe ?? t("Target.Reason.Immune");
+    case STATUS.NAO_APLICAVEL:
+      return dados.detalhe ?? t("Target.Reason.NotApplicable");
+    case STATUS.JA_AFETADO:
+      return t("Target.Reason.AlreadyAffected");
+    default:
+      return null;
+  }
+}
+
+/**
+ * @param {Token} origemToken quem age
+ * @param {object} targeting bloco `targeting` de um ActionSpec
+ * @param {object} [opcoes]
+ * @param {object} [opcoes.adapter] adaptador de sistema (default: o ativo)
+ * @param {object} [opcoes.spec] ActionSpec completo, quando houver (FASES 4–5)
+ * @returns {{origem, alcance, maxAlvos, candidatos: object[], elegiveis: object[]}}
+ */
+export function resolver(origemToken, targeting = {}, opcoes = {}) {
+  const adaptador = opcoes.adapter
+    ?? game.modules.get("trovador-assistant")?.api?.adapter
+    ?? null;
+
+  if (!origemToken) throw new Error("TargetResolver: token de origem ausente");
+  if (!adaptador) throw new Error("TargetResolver: nenhum adaptador de sistema ativo");
+
+  const spec = { ...PADRAO, ...targeting, maxTargets: { ...PADRAO.maxTargets, ...(targeting.maxTargets ?? {}) } };
+  const origemAtor = origemToken.actor;
+  const alcance = alcanceEfetivo(spec, origemToken, adaptador);
+  const imporAlcance = setting(SETTINGS.ENFORCE_RANGE, true);
+  const imporLinha = spec.requiresLineOfEffect && setting(SETTINGS.ENFORCE_LINE_OF_EFFECT, false);
+
+  const candidatos = [];
+
+  for (const token of adaptador.getUniverse?.(origemToken) ?? []) {
+    const ator = token.actor;
+    if (!ator) continue;
+
+    const ehOrigem = token === origemToken || ator === origemAtor;
+    if (ehOrigem && !spec.allowSelf) continue;
+    if (spec.rangeType === "self" && !ehOrigem) continue;
+
+    // `allyOnly` filtra de verdade: um inimigo não é "alvo inelegível" de um
+    // buff em aliados, é alguém que a ação simplesmente não contempla.
+    if (spec.allyOnly && !ehOrigem && !adaptador.isAlly(origemAtor, ator)) continue;
+
+    const distancia = ehOrigem ? 0 : adaptador.measureDistance(origemToken, token, { reach: alcance });
+    const problemas = [];
+
+    if (spec.requiresWilling && !ehOrigem && !adaptador.isWilling?.(origemAtor, ator)) {
+      problemas.push(STATUS.INDISPOSTO);
+    }
+    if (!ehOrigem && Number.isFinite(distancia) && distancia > alcance) {
+      problemas.push(STATUS.FORA_DE_ALCANCE);
+    }
+    if (imporLinha && !ehOrigem && !adaptador.hasLineOfEffect(origemToken, token)) {
+      problemas.push(STATUS.SEM_LINHA);
+    }
+
+    // Imunidade e aplicabilidade dependem do ActionSpec completo; o
+    // CooldownRegistry entra aqui na FASE 4.
+    const extra = opcoes.spec
+      ? (adaptador.checkApplicability?.(ator, opcoes.spec, origemAtor) ?? null)
+      : null;
+    if (extra?.status) problemas.push(extra.status);
+
+    const status = ORDEM.find((s) => problemas.includes(s)) ?? STATUS.ELEGIVEL;
+    const bloqueado = status === STATUS.FORA_DE_ALCANCE ? imporAlcance : status !== STATUS.ELEGIVEL;
+
+    candidatos.push({
+      token,
+      tokenId: token.id,
+      actor: ator,
+      actorUuid: ator.uuid,
+      name: token.name,
+      img: token.document?.texture?.src ?? ator.img,
+      distance: distancia,
+      status,
+      /** true quando o estado impede a aplicação (respeita `enforceRange`) */
+      blocked: bloqueado,
+      reason: motivo(status, {
+        distancia: Number.isFinite(distancia) ? distancia : "?",
+        alcance,
+        unidade: canvas?.grid?.units ?? "ft",
+        detalhe: extra?.detalhe,
+      }),
+      cooldownEndsAt: extra?.endsAt ?? null,
+      isSelf: ehOrigem,
+    });
+  }
+
+  // Elegíveis primeiro, depois por distância: a lista já chega na ordem em que
+  // o jogador quer ler.
+  candidatos.sort((a, b) =>
+    (a.blocked === b.blocked ? 0 : a.blocked ? 1 : -1) ||
+    (a.distance - b.distance) ||
+    a.name.localeCompare(b.name, game.i18n.lang));
+
+  const resultado = {
+    origem: origemToken,
+    alcance,
+    rangeType: spec.rangeType,
+    maxAlvos: maxAlvos(spec, origemAtor, adaptador),
+    candidatos,
+    elegiveis: candidatos.filter((c) => !c.blocked),
+  };
+
+  log.debug(`alvos: ${resultado.elegiveis.length}/${candidatos.length} elegíveis, alcance ${alcance}`);
+  return resultado;
+}
+
+/** Linha única para chat ou log: "Lúmen — 15 ft — imune até 14:20". */
+export function descrever(candidato) {
+  const partes = [candidato.name];
+  if (!candidato.isSelf && Number.isFinite(candidato.distance)) {
+    partes.push(`${candidato.distance} ${canvas?.grid?.units ?? "ft"}`);
+  }
+  if (candidato.reason) partes.push(candidato.reason);
+  return partes.join(" — ");
+}

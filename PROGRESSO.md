@@ -9,9 +9,9 @@ próximo agente lê.
 |---|---|---|---|---|
 | — | Spec e pacote de trabalho | **concluída** | 2026-09-18 | Claude (sessão Will) |
 | 0 | Diagnóstico do ambiente e da ponte de tempo | **concluída** | 2026-09-18 | Claude |
-| 1 | Scaffold (módulo carrega) | **código pronto, aguardando instalação** | 2026-09-18 | Claude |
-| 2 | TimeService + Diagnostics | **código pronto, aguardando instalação** | 2026-09-18 | Claude |
-| 3 | TargetResolver (pedido 1) | pendente | | |
+| 1 | Scaffold (módulo carrega) | **concluída** | 2026-09-18 | Claude |
+| 2 | TimeService + Diagnostics | **concluída** | 2026-09-24 | Claude |
+| 3 | TargetResolver (pedido 1) | **código pronto, aguardando verificação** | 2026-09-24 | Claude |
 | 4 | CooldownRegistry (pedidos 3 e 4) | pendente | | |
 | 5 | ActionCatalog + ResolutionEngine + AssistDialog (pedido 2) | pendente | | |
 | 6 | PendingQueue + PendingPanel (pedido 6) | pendente | | |
@@ -54,13 +54,22 @@ próximo agente lê.
 
 ## Bloqueios / decisões pendentes (aguardando o Will)
 
+- **P7 — Cena de teste e verificação da FASE 3.** Instalar a 0.3.0 e montar uma
+  cena com: um alvo adjacente, um a **4 quadrados na diagonal** (tem de dar
+  30 ft), um a 2 diagonais (15 ft normal, mas dentro de um alcance 10), um atrás
+  de **parede sólida**, e um inimigo. Rodar `research/fase3-teste-alvos.js`
+  (`await TA3.tudo()`). O que precisa bater: a régua do módulo igual à do
+  sistema em todas as linhas, e cada alvo com o estado certo.
+
 - **P5 — Publicar no GitHub.** O repo local está pronto; falta criar
   `AStormeye/trovador-assistant` e dar push (só o Will tem as credenciais).
   Decidir público vs privado: o repo carrega a spec e a pesquisa inteiras.
 
 - ~~**P4 — instalar e verificar a 0.1.0.**~~ **FEITO (2026-09-18):** adaptador
   `pf2e`, `inert: false`, e as três settings do sistema corretas. FASE 1 fechada.
-- **P6 — Instalar a 0.2.0 e verificar.** Arraste `_instalar\trovador-assistant`
+- ~~**P6 — Instalar a 0.2.0 e verificar.**~~ **FEITO (2026-09-24): funcionando.**
+  O pedido 5 está resolvido. Instruções originais abaixo, para referência:
+- *(histórico)* Instalar a 0.2.0 e verificar. Arraste `_instalar\trovador-assistant`
   por cima da pasta do módulo, como na 0.1.0, e recarregue o mundo. Depois:
   1. rodar o **autoteste** (Configurar → Trovador Assistant → *Rodar autoteste*)
      fora de combate e com um encontro aberto;

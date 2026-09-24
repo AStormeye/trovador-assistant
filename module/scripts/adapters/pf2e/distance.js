@@ -1,0 +1,127 @@
+/**
+ * Medição de distância pelas regras do Pathfinder 2e.
+ *
+ * REGRA (A10): o caminho principal é `token.distanceTo(alvo, { reach })`, que é
+ * o helper do PRÓPRIO sistema. Tudo que é regra no PF2e — alcance, reach,
+ * flanqueio, auras — passa por ele. Se medíssemos com `canvas.grid.measurePath`
+ * direto, o módulo divergiria do sistema em casos reais, e o jogador veria dois
+ * números diferentes para a mesma distância.
+ *
+ * O fallback abaixo só existe para quando não há um TokenPF2e (um ponto solto,
+ * ou um sistema sem o helper). Ele espelha `measureDistanceCuboid` do sistema.
+ */
+
+import { log } from "../../core/constants.js";
+
+/**
+ * Regra do grid quadrado no PF2e: a primeira diagonal custa 5 pés, a segunda 10,
+ * alternando. `floor(n * 1.5)` reproduz isso exatamente — 1 diagonal = 5 ft,
+ * 2 = 15, 3 = 20, 4 = 30.
+ *
+ * O fator 1.75 é a aproximação do sistema para diagonais em três eixos (com
+ * elevação).
+ *
+ * E a exceção do CRB p.455: **alcance de 10 pés atinge 2 quadrados na
+ * diagonal**, o que a contagem 5/10/5 ingênua não daria. É o `reduction`.
+ */
+function distanciaEmQuadrados({ nx, ny, nz = 0 }, reach = null) {
+  const ordenados = [nx, ny, nz].sort((a, b) => a - b);
+  const diagonalDupla = ordenados[0];
+  const diagonal = ordenados[1] - ordenados[0];
+  const reta = ordenados[2] - ordenados[1];
+  const reducao = (diagonal + diagonalDupla > 1 && reach === 10) ? 1 : 0;
+  return Math.floor(diagonalDupla * 1.75 + diagonal * 1.5 + reta) - reducao;
+}
+
+/** Retângulo que o sistema usa para medir: tokens Tiny ocupam 1 quadrado. */
+function limites(token) {
+  return token?.mechanicalBounds ?? token?.bounds ?? null;
+}
+
+/** Distância entre bordas de dois retângulos, em pixels; 0 se há sobreposição. */
+function separacao(r0, r1) {
+  const dx = r1.right <= r0.left ? r0.left - r1.right
+           : r0.right <= r1.left ? r1.left - r0.right
+           : 0;
+  const dy = r1.bottom <= r0.top ? r0.top - r1.bottom
+           : r0.bottom <= r1.top ? r1.top - r0.bottom
+           : 0;
+  return { dx, dy };
+}
+
+/** Elevação em pés: 0 quando os intervalos verticais se sobrepõem. */
+function separacaoVertical(a, b) {
+  const faixa = (t) => {
+    const base = t?.document?.elevation ?? 0;
+    const altura = t?.actor?.dimensions?.height ?? 0;
+    return [base, base + altura];
+  };
+  const [a0, a1] = faixa(a);
+  const [b0, b1] = faixa(b);
+  if (a0 <= b1 && b0 <= a1) return 0;
+  return b0 > a1 ? b0 - a1 : a0 - b1;
+}
+
+/**
+ * @param {Token} origem
+ * @param {Token} alvo
+ * @param {{reach?: number|null}} [opcoes]
+ * @returns {number} distância em pés (ou na unidade da cena)
+ */
+export function medir(origem, alvo, { reach = null } = {}) {
+  if (!origem || !alvo) return NaN;
+  if (origem === alvo) return 0;
+
+  // Caminho principal: o helper do sistema.
+  if (typeof origem.distanceTo === "function") {
+    try { return origem.distanceTo(alvo, { reach }); }
+    catch (err) { log.debug("token.distanceTo falhou, usando o fallback:", err?.message); }
+  }
+
+  const r0 = limites(origem);
+  const r1 = limites(alvo);
+  if (!r0 || !r1 || !canvas?.grid) return NaN;
+
+  const tamanho = canvas.grid.size;
+  const porQuadrado = canvas.grid.distance;
+
+  // Grid não quadrado (hex, gridless): o PF2e delega ao núcleo.
+  if (canvas.grid.type !== CONST.GRID_TYPES.SQUARE) {
+    try {
+      return Math.round(canvas.grid.measurePath([
+        { x: origem.center.x, y: origem.center.y },
+        { x: alvo.center.x, y: alvo.center.y },
+      ]).distance);
+    } catch { return NaN; }
+  }
+
+  const { dx, dy } = separacao(r0, r1);
+  const dzPes = separacaoVertical(origem, alvo);
+  const quadrados = distanciaEmQuadrados({
+    nx: Math.ceil(Math.abs(dx) / tamanho),
+    ny: Math.ceil(Math.abs(dy) / tamanho),
+    nz: Math.ceil(dzPes / porQuadrado),
+  }, reach);
+
+  return quadrados * porQuadrado;
+}
+
+/**
+ * Linha de efeito. NÃO é linha de visão (regra explícita do PF2e: visibilidade
+ * é irrelevante; só barreira física sólida bloqueia, e uma fresta de 30 cm já
+ * mantém a linha). Por isso testamos contra as paredes que bloqueiam MOVIMENTO,
+ * não contra as que bloqueiam visão — uma janela ou uma grade deixa passar.
+ *
+ * É aproximação: o julgamento final é do Mestre. Por isso a setting vem
+ * desligada por padrão.
+ */
+export function temLinhaDeEfeito(origem, alvo) {
+  const backend = CONFIG.Canvas?.polygonBackends?.move;
+  if (!backend?.testCollision || !origem?.center || !alvo?.center) return true;
+  try {
+    return !backend.testCollision(origem.center, alvo.center, { type: "move", mode: "any" });
+  } catch (err) {
+    log.debug("teste de linha de efeito falhou:", err?.message);
+    return true;
+  }
+}

@@ -97,6 +97,16 @@
         "CombatActive": "An encounter is under way. Without the fix below, Pathfinder 2e does not expire effects by elapsed time here — only turn changes end them.",
         "A17Off": "With this off, advancing the clock during an encounter will not end immunities such as Treat Wounds."
       }
+    },
+    "Target": {
+      "Reason": {
+        "OutOfRange": "out of range — {distancia} {unidade}, range {alcance} {unidade}",
+        "NoLineOfEffect": "no line of effect — a solid barrier is in the way",
+        "Unwilling": "not a willing target",
+        "Immune": "currently immune to this effect",
+        "NotApplicable": "this effect would do nothing here",
+        "AlreadyAffected": "already under this effect"
+      }
     }
   }
 }

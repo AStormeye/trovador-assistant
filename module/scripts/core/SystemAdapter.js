@@ -32,12 +32,22 @@ export class SystemAdapter {
   getProficiencyRank(_actor, _statistic) { return "untrained"; }
 
   // --- alvos (FASE 3) --------------------------------------------------------
+  /** Todos os tokens que podem ser considerados, antes de qualquer regra. */
+  getUniverse(_originToken) { return []; }
   getPartyMembers() { return []; }
   getTokensFor(_actorLike) { return []; }
   measureDistance(_originToken, _targetToken, _options) { return NaN; }
+  /** Alcance de uma magia de toque: o reach desarmado, não "adjacente". */
   getUnarmedReach(_token) { return 5; }
   hasLineOfEffect(_originToken, _targetToken) { return true; }
   isAlly(_originActor, _targetActor) { return false; }
+  isWilling(_originActor, _targetActor) { return true; }
+  /**
+   * Imunidade / aplicabilidade para um ActionSpec concreto.
+   * @returns {{status: string, detalhe?: string, endsAt?: number}|null}
+   *          null quando não há impedimento. Preenchido na FASE 4.
+   */
+  checkApplicability(_actor, _spec, _originActor) { return null; }
 
   // --- efeitos e cooldowns (FASE 4) -----------------------------------------
   async applyEffect(_targetActor, _effectUuidOrSource, _context) {}

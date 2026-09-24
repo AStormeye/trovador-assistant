@@ -2,7 +2,7 @@
   "id": "trovador-assistant",
   "title": "Trovador Assistant",
   "description": "Agiliza habilidades, magias e atividades que os personagens usam em si mesmos ou em aliados no Pathfinder 2e: quem esta no alcance, quem esta imune, pop-up de resolucao, aplicacao do efeito e da imunidade, e atividades de exploracao que so concluem quando o relogio avanca. Nucleo agnostico de sistema via adaptadores.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "authors": [
     {
       "name": "O Trovador",
@@ -54,7 +54,7 @@
   },
   "url": "https://github.com/AStormeye/trovador-assistant",
   "manifest": "https://github.com/AStormeye/trovador-assistant/releases/latest/download/module.json",
-  "download": "https://github.com/AStormeye/trovador-assistant/releases/download/v0.2.0/module.zip",
+  "download": "https://github.com/AStormeye/trovador-assistant/releases/download/v0.3.0/module.zip",
   "readme": "https://github.com/AStormeye/trovador-assistant/blob/main/README.md",
   "changelog": "https://github.com/AStormeye/trovador-assistant/blob/main/CHANGELOG.md",
   "bugs": "https://github.com/AStormeye/trovador-assistant/issues",

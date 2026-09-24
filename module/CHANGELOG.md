@@ -2,6 +2,21 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.3.0] — 2026-09-24
+### Adicionado
+- `TargetResolver`: dado quem age e o que está sendo usado, devolve todos os
+  alvos possíveis com **estado e motivo** — elegível, fora de alcance, imune,
+  sem linha de efeito, alvo não disposto, não aplicável, já afetado. A lista
+  nunca esconde ninguém: quem não pode ser alvo aparece com a razão escrita.
+- Medição de distância pelas regras do Pathfinder 2e, delegando ao helper do
+  próprio sistema, com implementação de reserva que reproduz a contagem
+  5/10/5 e a exceção do alcance de 10 pés na diagonal.
+- Alcance de toque tratado como **reach desarmado** de quem age, e não como
+  "adjacente" — criaturas grandes alcançam mais longe.
+- Linha de efeito opcional, testada contra barreiras que bloqueiam movimento e
+  não contra visão, porque no Pathfinder 2e enxergar é irrelevante.
+- `TrovadorAssistant.targets.resolve()` na API, para macros.
+
 ## [0.2.0] — 2026-09-18
 ### Adicionado
 - `TimeService`: fachada de tempo com unidades lidas do calendário (nunca 3600

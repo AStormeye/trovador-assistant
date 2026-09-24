@@ -84,3 +84,10 @@
 .trovador-assistant.ta-diagnostico[data-resumo="fail"] .ta-titulo { color: var(--ta-bloqueado); }
 .trovador-assistant.ta-diagnostico[data-resumo="warn"] .ta-titulo { color: var(--ta-imune); }
 .trovador-assistant.ta-diagnostico[data-resumo="ok"]   .ta-titulo { color: var(--ta-ok); }
+
+/* estados que faltavam (FASE 3) — a lista canônica é STATUS em TargetResolver.js */
+.trovador-assistant .ta-candidato[data-status="not-applicable"],
+.trovador-assistant .ta-candidato[data-status="already-affected"] {
+  border-left-color: var(--ta-fora);
+  opacity: 0.65;
+}

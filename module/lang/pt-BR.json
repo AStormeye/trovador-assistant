@@ -97,6 +97,16 @@
         "CombatActive": "Há um encontro em andamento. Sem a correção abaixo, o Pathfinder 2e não expira efeitos por tempo nesta situação — só a passagem de turno os encerra.",
         "A17Off": "Com esta opção desligada, adiantar o relógio durante um encontro não encerra imunidades como a de Tratar Ferimentos."
       }
+    },
+    "Target": {
+      "Reason": {
+        "OutOfRange": "fora de alcance — {distancia} {unidade}, alcance {alcance} {unidade}",
+        "NoLineOfEffect": "sem linha de efeito — há uma barreira sólida no caminho",
+        "Unwilling": "não é um alvo disposto",
+        "Immune": "imune a este efeito agora",
+        "NotApplicable": "este efeito não faria nada aqui",
+        "AlreadyAffected": "já está sob este efeito"
+      }
     }
   }
 }
