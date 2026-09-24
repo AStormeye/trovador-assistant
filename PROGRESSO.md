@@ -324,9 +324,20 @@ próximo agente lê.
   selecionado e rodar `await TA.tudo()`. Ele confere sozinho: versão,
   catálogo (16 ações, 11 cooldowns), cooldown órfão, se dá para marcar alvo,
   a tabela de quem é curado por Curar e por Ferir, o filtro de requisitos,
-  as vias de resolução e as três variantes do Curar. No fim imprime a lista
-  curta do que só olho e clique resolvem. **Mandar o console inteiro** — foi
-  o log, não o sintoma, que pegou os dois defeitos mais graves até agora.
+  as vias de resolução, as três variantes do Curar, o autoteste da FASE 2 e a
+  régua da FASE 3. Depois, `await TA.escrita("Alvo")` cobre o que leitura
+  nenhuma cobre — aplica a recarga, confere o bloqueio, adianta o relógio e
+  confere que soltou (ESCREVE e adianta 20 minutos). No fim imprime a lista do
+  que só olho e clique resolvem, com dez itens. **Mandar o console inteiro** —
+  foi o log, não o sintoma, que pegou os dois defeitos mais graves até agora.
+
+  *(A primeira versão deste roteiro NÃO cobria tudo. O Will perguntou se cobria;
+  fui conferir item a item em vez de responder de memória, e faltavam cinco: a
+  recarga do Escudo soltando com o tempo, o Rousing Splash duas vezes, a
+  imunidade do Bálsamo do Oceano, a Medicina de Batalha puxando o diálogo do
+  Tratar Ferimentos, e a expiração dentro de um encontro. Três viraram a bateria
+  automática; duas viraram itens manuais. Lição: "consolidei os roteiros" não é
+  o mesmo que "conferi a cobertura item a item".)*
 
 - *(absorvido pelo P13)* P12 — Instalar a 0.9.0 e testar o par Heal/Harm. O teste que mais vale a
   pena, porque é o que o módulo passa a fazer e ninguém faz:
