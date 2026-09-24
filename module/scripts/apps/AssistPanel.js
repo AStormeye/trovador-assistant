@@ -357,8 +357,8 @@ export class AssistPanel extends ApplicationV2 {
    * Ferimentos dura 1 hora a partir de quando o tratamento COMEÇOU, não de
    * quando terminou — "once per hour, not once per 70 minutes" (A4).
    */
-  async #aplicarCooldowns(spec, escolhidos, { todos = false } = {}) {
-    const inicio = TimeService.now();
+  async #aplicarCooldowns(spec, escolhidos, { todos = false, inicioEm = null } = {}) {
+    const inicio = inicioEm ?? TimeService.now();
     const portadores = escolhidos.length ? escolhidos : [{ actor: this.actor, name: this.actor?.name }];
     let aplicados = 0;
 
@@ -458,6 +458,9 @@ export class AssistPanel extends ApplicationV2 {
       }));
     }
 
+    // Carimbo do início da atividade, tirado ANTES de acionar o sistema.
+    const inicio = TimeService.now();
+
     let saida = null;
     try {
       saida = await this.#adaptador?.resolve?.(this.actor, spec, escolhidos);
@@ -474,13 +477,27 @@ export class AssistPanel extends ApplicationV2 {
       }));
     }
 
-    const aplicados = await this.#aplicarCooldowns(spec, escolhidos, { todos: false });
+    // A imunidade pode depender do resultado chegar ao chat. O carimbo de
+    // início continua sendo o de AGORA, não o do resultado: a janela de 1 hora
+    // do Tratar Ferimentos cobre os 10 minutos de tratamento, e não começa
+    // depois deles ("once per hour, not once per 70 minutes").
+    if (saida.aguardando) {
+      ui.notifications?.info(t("Assist.WaitingResult", { acao: rotulo(spec.label, spec.id) }));
+      const resultado = await saida.aguardando;
+      if (!resultado) {
+        ui.notifications?.warn(t("Assist.NoResult", { acao: rotulo(spec.label, spec.id) }));
+        if (this.rendered) await this.render();
+        return;
+      }
+    }
+
+    const aplicados = await this.#aplicarCooldowns(spec, escolhidos, { todos: false, inicioEm: inicio });
     ui.notifications?.info(t("Assist.Resolved", {
       acao: rotulo(spec.label, spec.id),
       via: saida.via,
       n: aplicados,
     }));
-    await this.render();
+    if (this.rendered) await this.render();
   }
 }
 

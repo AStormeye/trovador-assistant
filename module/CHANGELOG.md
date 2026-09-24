@@ -2,6 +2,42 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.8.0] — 2026-09-24
+Decisão do Will sobre quando a imunidade nasce, mais uma conferência das regras
+no Archives of Nethys que corrigiu dois erros meus.
+
+### Mudado
+- **A imunidade nasce quando o resultado chega ao chat**, não quando o diálogo
+  abre. Cancelar a rolagem do Tratar Ferimentos deixa de bloquear o paciente. O
+  carimbo de início continua sendo o do começo da atividade, para a janela de 1
+  hora seguir cobrindo os 10 minutos de tratamento. Se nada chegar ao chat em 3
+  minutos, o painel diz que **não** aplicou imunidade nenhuma — silêncio nunca
+  vira "aconteceu".
+
+### Corrigido
+- **`healers-tools` não existe.** O Remaster renomeou para `healers-toolkit`, e
+  o arquivo antigo saiu do sistema — o requisito do Tratar Ferimentos estava
+  quebrado desde a 0.7.0. Agora a lista tem os quatro itens que de fato
+  satisfazem: kit, kit expandido, Marvelous Medicines e a versão greater.
+- **Continual Recovery não torna a imunidade específica de quem tratou.** O
+  texto só encurta de 1 hora para 10 minutos. Eu tinha implementado errado, e o
+  teste afirmava o meu erro — os dois foram corrigidos.
+- **Heroísmo não exige alvo disposto**: o campo Targets diz "1 creature".
+
+### Adicionado
+- **Glass Shield** e **Rousing Splash**, as duas que o Will pediu para testar.
+- **O motor de Shield Block ficou genérico.** Escudo e Glass Shield têm a mesma
+  cláusula de recarga palavra por palavra, mas são magias diferentes: bloquear
+  com uma não pode recarregar a outra. Quem reage passou a ser declarado no
+  catálogo, então a terceira magia com essa cláusula é dado, não código.
+- **A imunidade do Rousing Splash recusa o EFEITO, não o lançamento**, porque o
+  texto diz "immune to the temporary Hit Points from rousing splash" — a
+  imunidade é aos PV temporários, não à magia. E é a primeira entrada que
+  exercita o caminho de flags, para imunidades que o sistema não publica como
+  efeito.
+- **`research/06_regras_conferidas_aon.md`** — os textos exatos, os slugs e os
+  UUIDs conferidos arquivo a arquivo, com o que ficou em aberto.
+
 ## [0.7.0] — 2026-09-24
 ### Adicionado
 - **O painel só mostra o que o personagem pode fazer.** Escudo não aparece para

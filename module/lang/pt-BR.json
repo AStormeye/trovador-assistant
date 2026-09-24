@@ -118,7 +118,9 @@
       "Shield": "Escudo",
       "Heroism": "Heroísmo",
       "Soothe": "Acalmar",
-      "LayOnHands": "Impor as Mãos"
+      "LayOnHands": "Impor as Mãos",
+      "GlassShield": "Escudo de Vidro",
+      "RousingSplash": "Respingo Revigorante"
     },
     "Cooldown": {
       "TreatWounds": "Tratar Ferimentos",
@@ -127,7 +129,9 @@
       "Active": "imune a {nome} até {ate} (faltam {falta})",
       "ActiveNoTime": "imune a {nome}",
       "ActiveFrom": "imune ao {nome} de {de} até {ate} (faltam {falta})",
-      "ActiveNoTimeFrom": "imune ao {nome} de {de}"
+      "ActiveNoTimeFrom": "imune ao {nome} de {de}",
+      "GlassShield": "Escudo de Vidro",
+      "RousingSplash": "Respingo Revigorante"
     },
     "Assist": {
       "Button": "Assistente do Trovador",
@@ -177,7 +181,9 @@
       "BlockedTargets": "Não dá para resolver: {nomes} está(ão) bloqueado(s).",
       "Missing": "falta",
       "ShowUnavailable": "mostrar {n} indisponível(is)",
-      "HideUnavailable": "esconder as indisponíveis"
+      "HideUnavailable": "esconder as indisponíveis",
+      "WaitingResult": "{acao}: esperando o resultado no chat para aplicar a imunidade…",
+      "NoResult": "{acao}: nenhum resultado chegou ao chat, então NÃO apliquei imunidade nenhuma."
     },
     "GM": {
       "Title": "Trovador — tokens da cena",
@@ -189,7 +195,7 @@
     },
     "Shield": {
       "NoCantrip": "{nome} não está sob o cantrip Escudo — não há nada para bloquear.",
-      "Applied": "{nome} usou Shield Block: o escudo some e a recarga de 10 minutos está valendo."
+      "Applied": "{nome} usou Shield Block com {magia}: a magia acaba e a recarga de 10 minutos está valendo."
     },
     "Enforce": {
       "Blocked": "{acao} não pode agora — {motivo}"
@@ -213,7 +219,9 @@
       "SpellShield": "conhecer o cantrip Escudo",
       "SpellHeroism": "conhecer a magia Heroísmo",
       "SpellSoothe": "conhecer a magia Acalmar",
-      "SpellLayOnHands": "conhecer a magia de foco Impor as Mãos"
+      "SpellLayOnHands": "conhecer a magia de foco Impor as Mãos",
+      "SpellGlassShield": "conhecer o cantrip Escudo de Vidro",
+      "SpellRousingSplash": "conhecer o cantrip Respingo Revigorante"
     }
   }
 }

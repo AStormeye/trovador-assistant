@@ -173,6 +173,36 @@ próximo agente lê.
   oficial ganhar da intuição. Assim que ele confirmar (ou mandar o texto), as
   duas entram como dado puro, no formato de `_modelo.json`.
 
+- **DECISÃO TOMADA (G4) — a imunidade nasce no RESULTADO (0.8.0).** O Will
+  escolheu amarrar a imunidade ao card de resultado no chat, e recusou o motor
+  próprio. Implementado em `resolve.js` (`escutarResultado`) e no painel: o
+  ouvinte entra depois do `announce` e antes da via, exige que a mensagem tenha
+  **rolagem** (senão o card do anúncio da Medicina de Batalha passaria por
+  resultado), e o carimbo de início continua sendo o do começo da atividade.
+  Sem resultado em 3 minutos, nenhuma imunidade é aplicada e o painel diz isso.
+
+- **Conferência de regras no AON (2026-09-24) — `research/06_regras_conferidas_aon.md`.**
+  Dois erros meus caíram:
+  - **`healers-tools` não existe.** O Remaster renomeou para `healers-toolkit`;
+    o requisito do Tratar Ferimentos estava quebrado desde a 0.7.0, calado.
+  - **Continual Recovery não muda o escopo**, só a duração. Eu tinha posto
+    `scope: per-origin` no override — e o `condicoes.test.mjs` afirmava o meu
+    erro, então passava. Lição: um teste escrito pela mesma cabeça que escreveu
+    o código confirma a intenção, não a regra. O que pegou foi a fonte.
+  - E a regra que resolve o escopo de tudo: **Temporary Immunity, Player Core
+    pg. 408** — "Unless the effect says it applies only to a certain creature's
+    ability, it doesn't matter who created the effect". O padrão é global; o
+    possessivo é a exceção.
+
+- **Catálogo em 8 entradas.** Entraram Glass Shield e Rousing Splash, as duas que
+  o Will pediu. Duas decisões que vieram da pesquisa:
+  - **O Shield Block ficou genérico.** Escudo e Glass Shield têm a mesma
+    cláusula e são magias diferentes: bloquear com uma não pode recarregar a
+    outra. Quem reage é declarado no catálogo agora.
+  - **A imunidade do Rousing Splash recusa o EFEITO, não o lançamento**, porque
+    ela é aos PV temporários e não à magia. E vive em flags, porque o sistema
+    não publica efeito para ela — primeira entrada a exercitar esse caminho.
+
 ## Bloqueios / decisões pendentes (aguardando o Will)
 
 - **FASE 3, primeira rodada de teste (2026-09-24): régua CONFIRMADA, três
@@ -263,6 +293,20 @@ próximo agente lê.
      → a recarga some.
   6. Repetir o passo 4 com um **encontro aberto** e adiantar 1 h: é o reteste do
      A17.
+
+- **P11 — Instalar a 0.8.0.** O que mudou de comportamento e precisa de olho:
+  1. **Imunidade no resultado:** resolver Tratar Ferimentos e **cancelar** o
+     diálogo → o painel deve dizer que não aplicou imunidade, e o paciente
+     continua tratável. Resolver e **rolar** → a imunidade nasce.
+  2. **Tratar Ferimentos volta a aparecer** para quem tem kit e é treinado — o
+     slug estava errado desde a 0.7.0, então ele pode ter sumido da lista.
+  3. **Glass Shield e Rousing Splash** entraram no catálogo. Bloquear com Glass
+     Shield **não** pode impedir de lançar Escudo, e vice-versa.
+  4. **Rousing Splash:** lançar duas vezes no mesmo alvo dentro de 10 minutos →
+     o segundo lançamento acontece, mas os PV temporários são recusados. É de
+     propósito: a imunidade é aos PV, não à magia.
+  5. Reconferir o Escudo **fora** do combate, agora que sabemos que o caso do
+     teste passado era a personagem fora da iniciativa.
 
 - **P10 — Instalar a 0.6.0 e reconferir os seis pontos.** Arrastar,
   `sudo systemctl restart foundryvtt`, **Ctrl+Shift+R**. Depois:

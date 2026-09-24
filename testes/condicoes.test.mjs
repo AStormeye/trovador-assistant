@@ -69,12 +69,18 @@ conferir("marcador de reação não é avaliado aqui",
 // --- overrides: o último que casa vence ------------------------------------
 const treatWounds = {
   scope: "global", durationSeconds: 3600,
-  overrides: [{ when: "feat:continual-recovery", scope: "per-origin", durationSeconds: 600 }],
+  // CORRIGIDO na 0.8.0. O texto do Continual Recovery é "When you Treat Wounds,
+  // your patient becomes immune for only 10 minutes instead of 1 hour": ele
+  // encurta a duração e MAIS NADA. Eu tinha implementado como se também
+  // tornasse a imunidade específica de quem tratou — e a 0.7.0 passou no teste
+  // porque o teste repetia o meu erro. Regra oficial ganha de intuição (R8).
+  overrides: [{ when: "feat:continual-recovery", durationSeconds: 600 }],
 };
 const semFeat = aplicarOverrides(treatWounds, { origem: comFeat([]), adaptador: adaptador("expert") });
 conferir("Treat Wounds sem Continual Recovery → global 1 h", [semFeat.scope, semFeat.durationSeconds], ["global", 3600]);
 const comCR = aplicarOverrides(treatWounds, { origem: comFeat(["continual-recovery"]), adaptador: adaptador("expert") });
-conferir("Treat Wounds com Continual Recovery → per-origin 10 min", [comCR.scope, comCR.durationSeconds], ["per-origin", 600]);
+conferir("Treat Wounds com Continual Recovery → CONTINUA global, 10 min",
+  [comCR.scope, comCR.durationSeconds], ["global", 600]);
 
 const battleMedicine = {
   scope: "per-origin", durationSeconds: 86400,

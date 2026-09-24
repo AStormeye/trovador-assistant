@@ -1,5 +1,5 @@
 /**
- * Shield Block → recarga do cantrip Shield. Pedido 4 do Will.
+ * Shield Block → recarga do cantrip. Pedido 4 do Will.
  *
  * A regra, e o detalhe que quase toda automação erra:
  *
@@ -10,37 +10,60 @@
  * NÃO gera recarga nenhuma. Por isso não dá para escutar a remoção do efeito —
  * ela acontece nos dois casos. O gatilho é o uso da REAÇÃO.
  *
+ * ── GENÉRICO DESDE A 0.8.0 ──────────────────────────────────────────────────
+ * Não é só o Escudo. O **Glass Shield** tem a mesma cláusula, palavra por
+ * palavra, e são magias DIFERENTES: bloquear com um não pode recarregar o
+ * outro. Então este arquivo deixou de conhecer o Escudo e passou a perguntar ao
+ * catálogo quem reage a `shield-block`. Cada entrada declara:
+ *
+ *     "reaction": { "trigger": "shield-block", "cooldown": "<id>" }
+ *     "effectUuid": "Compendium.pf2e.spell-effects.Item.<id>"
+ *
+ * e o motor encerra o efeito ativo e aplica a recarga DAQUELA magia.
+ * Acrescentar a terceira magia com essa cláusula é acrescentar dado (R4).
+ *
  * HONESTIDADE SOBRE A DETECÇÃO: o PF2e não emite um evento "Shield Block foi
  * usado". O que existe é o efeito colateral — o escudo leva dano. A detecção
  * automática abaixo é heurística e precisa ser validada em jogo. Por isso
  * existe também o disparo MANUAL, que nunca falha:
  *
  *     TrovadorAssistant.shieldBlock()            // token selecionado
- *     TrovadorAssistant.shieldBlock(ator)
  *
  * e o botão no painel. Se a heurística se mostrar ruim em mesa, o manual
  * sustenta a funcionalidade enquanto eu conserto.
  */
 
-import { log, SETTINGS, setting, t } from "../../core/constants.js";
+import { log, SETTINGS, setting, t, rotulo } from "../../core/constants.js";
+import { ActionCatalog } from "../../core/ActionCatalog.js";
 
-const UUID_SPELL_EFFECT_SHIELD = "Compendium.pf2e.spell-effects.Item.Jemq5UknGdMO7b73";
-const ID_RECARGA = "shield-cooldown";
+const GATILHO = "shield-block";
 
 let aoBloquear = null;
 
-/** O ator está sob o efeito do cantrip Shield agora? */
-export function temCantripShieldAtivo(ator) {
-  try {
-    return ator?.itemTypes?.effect?.some(
-      (e) => e.sourceId === UUID_SPELL_EFFECT_SHIELD && !e.isExpired) ?? false;
-  } catch { return false; }
+/** Entradas do catálogo que reagem ao Shield Block. */
+function magiasDeEscudo() {
+  return ActionCatalog.ativas.filter(
+    (a) => a.reaction?.trigger === GATILHO && a.effectUuid && a.reaction.cooldown);
 }
 
-/** Remove o Spell Effect: Shield — a magia acaba junto com o bloqueio. */
-async function encerrarCantrip(ator) {
-  const efeitos = ator.itemTypes.effect.filter((e) => e.sourceId === UUID_SPELL_EFFECT_SHIELD);
-  if (efeitos.length) await ator.deleteEmbeddedDocuments("Item", efeitos.map((e) => e.id));
+/**
+ * Qual magia de escudo está ativa neste ator agora.
+ * @returns {{spec: object, efeitos: object[]}|null}
+ */
+export function escudoAtivo(ator) {
+  try {
+    for (const spec of magiasDeEscudo()) {
+      const efeitos = (ator?.itemTypes?.effect ?? [])
+        .filter((e) => e.sourceId === spec.effectUuid && !e.isExpired);
+      if (efeitos.length) return { spec, efeitos };
+    }
+  } catch { /* ator sem itens */ }
+  return null;
+}
+
+/** Compatibilidade com quem só quer saber "tem escudo mágico ativo?". */
+export function temCantripShieldAtivo(ator) {
+  return escudoAtivo(ator) !== null;
 }
 
 /**
@@ -52,34 +75,38 @@ export async function dispararShieldBlock(ator, { manual = false } = {}) {
   if (!ator) return null;
   if (!setting(SETTINGS.AUTO_SHIELD_IMMUNITY, true) && !manual) return null;
 
-  if (!temCantripShieldAtivo(ator)) {
+  const ativo = escudoAtivo(ator);
+  if (!ativo) {
     if (manual) ui.notifications?.warn(t("Shield.NoCantrip", { nome: ator.name }));
-    log.debug(`shield block ignorado: ${ator.name} não está sob o cantrip Shield`);
+    log.debug(`shield block ignorado: ${ator.name} não está sob magia de escudo`);
     return null;
   }
 
-  log.info(`Shield Block de ${ator.name} (${manual ? "manual" : "detectado"}) — encerrando cantrip e aplicando recarga`);
-  await encerrarCantrip(ator);
-  const resultado = await aoBloquear?.(ator);
-  ui.notifications?.info(t("Shield.Applied", { nome: ator.name }));
+  const nome = rotulo(ativo.spec.label, ativo.spec.id);
+  log.info(`Shield Block de ${ator.name} com ${ativo.spec.id} (${manual ? "manual" : "detectado"})`);
+
+  // A magia acaba junto com o bloqueio — é a primeira metade da regra.
+  await ator.deleteEmbeddedDocuments("Item", ativo.efeitos.map((e) => e.id));
+  const resultado = await aoBloquear?.(ator, ativo.spec);
+  ui.notifications?.info(t("Shield.Applied", { nome: ator.name, magia: nome }));
   return resultado;
 }
 
 /**
  * Instala os vigias.
- * @param {(ator: Actor) => Promise<any>} callbackRecarga  aplica o cooldown
+ * @param {(ator: Actor, spec: object) => Promise<any>} callbackRecarga
  */
 export function registrarVigias(callbackRecarga) {
   aoBloquear = callbackRecarga;
 
-  // Heurística: o escudo perdeu pontos de vida enquanto o cantrip estava ativo.
+  // Heurística: o escudo perdeu pontos de vida enquanto a magia estava ativa.
   Hooks.on("preUpdateActor", (ator, mudancas) => {
     try {
       const novoHp = foundry.utils.getProperty(mudancas, "system.attributes.shield.hp.value");
       if (novoHp === undefined) return;
       const antigo = foundry.utils.getProperty(ator, "system.attributes.shield.hp.value");
       if (!(Number.isFinite(antigo) && Number.isFinite(novoHp) && novoHp < antigo)) return;
-      if (!temCantripShieldAtivo(ator)) return;
+      if (!escudoAtivo(ator)) return;
       // Depois do update, para o estado já estar consistente.
       setTimeout(() => dispararShieldBlock(ator).catch((e) => log.error(e)), 50);
     } catch (err) {
@@ -88,7 +115,7 @@ export function registrarVigias(callbackRecarga) {
   });
 
   log.debug("vigias de Shield Block instalados");
-  return { ID_RECARGA };
+  return { GATILHO };
 }
 
-export const SHIELD = { UUID_SPELL_EFFECT_SHIELD, ID_RECARGA };
+export const SHIELD = { GATILHO };

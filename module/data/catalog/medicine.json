@@ -46,12 +46,14 @@
         "item",
         "macro"
       ],
-      "action": "treat-wounds"
+      "action": "treat-wounds",
+      "cooldownOn": "result",
+      "resultTimeout": 180
     },
     "cooldowns": [
       "treat-wounds-immunity"
     ],
-    "regra": "Imunidade GLOBAL de 1 hora, contada a partir do INÍCIO dos 10 minutos. Ward Medic dá 2/4/8 alvos com uma rolagem só.",
+    "regra": "Imunidade GLOBAL de 1 hora — o texto não tem possessivo, e a regra de Temporary Immunity (Player Core pg. 408) diz que sem menção a 'a certain creature's ability' o escopo é global. A janela começa no INÍCIO dos 10 minutos: 'this interval overlaps with the time you spent treating (so a patient can be treated once per hour, not once per 70 minutes)'. Ward Medic dá 2/4/8 alvos com uma rolagem só. Requer estar vestindo ou segurando um healer's toolkit.",
     "requirements": [
       {
         "when": "proficiency:medicine:trained",
@@ -60,8 +62,9 @@
       {
         "anyOf": [
           "item:healers-toolkit",
+          "item:healers-toolkit-expanded",
           "item:marvelous-medicines",
-          "item:healers-tools"
+          "item:marvelous-medicines-greater"
         ],
         "label": "TROVADOR-ASSISTANT.Req.HealersTools"
       }
@@ -97,12 +100,14 @@
         "macro"
       ],
       "action": "treat-wounds",
-      "announce": true
+      "announce": true,
+      "cooldownOn": "result",
+      "resultTimeout": 180
     },
     "cooldowns": [
       "battle-medicine-immunity"
     ],
-    "regra": "1 ação, NÃO remove wounded, e a imunidade é de 1 dia e só ao SEU Battle Medicine. RESOLUÇÃO: puxa o fluxo do Tratar Ferimentos, porque Medicina de Batalha É uma ação de Treat Wounds — mesma perícia, mesmo DC, mesma tabela de cura. O PF2e 8.5 não registra `battleMedicine` em game.pf2e.actions (confirmado pelo probe do Will), então apontar para `treat-wounds` não é atalho: é o caminho certo. `announce` manda o card da Medicina de Batalha antes, para o chat não dizer 'Treat Wounds' e confundir a mesa.",
+    "regra": "1 ação, NÃO remove wounded. A imunidade é 'immune to YOUR Battle Medicine for 1 day' — o possessivo é a exceção prevista pela regra de Temporary Immunity, logo per-origin. RESOLUÇÃO: puxa o fluxo do Tratar Ferimentos, porque a própria regra manda ('Attempt a Medicine check with the same DC as for Treat Wounds'). O PF2e 8.5 não registra `battleMedicine` em game.pf2e.actions (confirmado pelo probe do Will), então apontar para `treat-wounds` é o caminho certo, não atalho.",
     "requirements": [
       {
         "when": "feat:battle-medicine",
@@ -111,8 +116,9 @@
       {
         "anyOf": [
           "item:healers-toolkit",
+          "item:healers-toolkit-expanded",
           "item:marvelous-medicines",
-          "item:healers-tools"
+          "item:marvelous-medicines-greater"
         ],
         "label": "TROVADOR-ASSISTANT.Req.HealersTools"
       }

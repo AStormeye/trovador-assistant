@@ -118,7 +118,9 @@
       "Shield": "Shield",
       "Heroism": "Heroism",
       "Soothe": "Soothe",
-      "LayOnHands": "Lay on Hands"
+      "LayOnHands": "Lay on Hands",
+      "GlassShield": "Glass Shield",
+      "RousingSplash": "Rousing Splash"
     },
     "Cooldown": {
       "TreatWounds": "Treat Wounds",
@@ -127,7 +129,9 @@
       "Active": "immune to {nome} until {ate} ({falta} left)",
       "ActiveNoTime": "immune to {nome}",
       "ActiveFrom": "immune to {de}'s {nome} until {ate} ({falta} left)",
-      "ActiveNoTimeFrom": "immune to {de}'s {nome}"
+      "ActiveNoTimeFrom": "immune to {de}'s {nome}",
+      "GlassShield": "Glass Shield",
+      "RousingSplash": "Rousing Splash"
     },
     "Assist": {
       "Button": "Trovador Assistant",
@@ -177,7 +181,9 @@
       "BlockedTargets": "Can't resolve: {nomes} is/are blocked.",
       "Missing": "missing",
       "ShowUnavailable": "show {n} unavailable",
-      "HideUnavailable": "hide unavailable"
+      "HideUnavailable": "hide unavailable",
+      "WaitingResult": "{acao}: waiting for the result in chat before applying the immunity…",
+      "NoResult": "{acao}: no result reached the chat, so NO immunity was applied."
     },
     "GM": {
       "Title": "Trovador — scene tokens",
@@ -189,7 +195,7 @@
     },
     "Shield": {
       "NoCantrip": "{nome} is not under the Shield cantrip — there is nothing to block with.",
-      "Applied": "{nome} used Shield Block: the shield ends and the 10-minute cooldown is running."
+      "Applied": "{nome} used Shield Block with {magia}: the spell ends and the 10-minute cooldown is running."
     },
     "Enforce": {
       "Blocked": "{acao} can't happen now — {motivo}"
@@ -213,7 +219,9 @@
       "SpellShield": "know the Shield cantrip",
       "SpellHeroism": "know the Heroism spell",
       "SpellSoothe": "know the Soothe spell",
-      "SpellLayOnHands": "know the Lay on Hands focus spell"
+      "SpellLayOnHands": "know the Lay on Hands focus spell",
+      "SpellGlassShield": "know the Glass Shield cantrip",
+      "SpellRousingSplash": "know the Rousing Splash cantrip"
     }
   }
 }

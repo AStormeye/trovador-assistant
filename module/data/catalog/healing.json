@@ -1,14 +1,28 @@
 {
   "_leia-me": "Cura por magia. Contrasta com medicine.json: cura também, e mesmo assim NÃO gera imunidade — a imunidade do Tratar Ferimentos é da atividade, não do ato de curar.",
-
   "soothe": {
     "label": "TROVADOR-ASSISTANT.Action.Soothe",
     "enabled": true,
-    "match": { "system": "pf2e", "slugs": ["soothe"], "itemTypes": ["spell"] },
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "soothe"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
     "requirements": [
-      { "when": "spell:soothe", "label": "TROVADOR-ASSISTANT.Req.SpellSoothe" }
+      {
+        "when": "spell:soothe",
+        "label": "TROVADOR-ASSISTANT.Req.SpellSoothe"
+      }
     ],
-    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
     "targeting": {
       "rangeType": "ranged",
       "rangeFeet": 30,
@@ -17,19 +31,38 @@
       "requiresWilling": true,
       "requiresLineOfEffect": true
     },
-    "resolution": { "via": ["spell", "item"] },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
     "cooldowns": [],
     "regra": "Alcance 30 pés, 1 criatura viva disposta. Cura e ainda dá bônus contra mental. Nenhuma imunidade."
   },
-
   "lay-on-hands": {
     "label": "TROVADOR-ASSISTANT.Action.LayOnHands",
     "enabled": true,
-    "match": { "system": "pf2e", "slugs": ["lay-on-hands"], "itemTypes": ["spell"] },
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "lay-on-hands"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
     "requirements": [
-      { "when": "spell:lay-on-hands", "label": "TROVADOR-ASSISTANT.Req.SpellLayOnHands" }
+      {
+        "when": "spell:lay-on-hands",
+        "label": "TROVADOR-ASSISTANT.Req.SpellLayOnHands"
+      }
     ],
-    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
     "targeting": {
       "rangeType": "touch",
       "allyOnly": true,
@@ -37,8 +70,56 @@
       "requiresWilling": true,
       "requiresLineOfEffect": true
     },
-    "resolution": { "via": ["spell", "item"] },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
     "cooldowns": [],
-    "regra": "Magia de foco, alcance toque, 1 criatura viva disposta (ou morto-vivo, que toma dano). Sem imunidade; o limite é o pool de foco, que o sistema já controla."
+    "regra": "Magia de foco (devotion spell no Player Core 2), 1 ação, alcance toque, Targets '1 willing living creature or 1 undead creature'. O caso do morto-vivo é ATAQUE e está fora do escopo deste módulo, que é ação em aliado; por isso allyOnly. Sem imunidade — o limite é o pool de foco, que o sistema já controla."
+  },
+  "rousing-splash": {
+    "label": "TROVADOR-ASSISTANT.Action.RousingSplash",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "rousing-splash"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:rousing-splash",
+        "label": "TROVADOR-ASSISTANT.Req.SpellRousingSplash"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "rangeFeet": 60,
+      "allyOnly": true,
+      "allowSelf": true,
+      "requiresWilling": false,
+      "requiresLineOfEffect": true
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.IYvzqymG4xOhqFir",
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "cooldowns": [
+      "rousing-splash-immunity"
+    ],
+    "regra": "Cantrip de Rage of Elements, 2 ações, alcance 60 pés, Targets '1 creature' (não exige disposto). Dá 1d4 PV temporários por 1 minuto. A imunidade é de 10 minutos e é GLOBAL: o texto diz 'immune to the temporary Hit Points from rousing splash', sem possessivo, e a regra de Temporary Immunity (Player Core pg. 408) diz que sem menção a 'a certain creature's ability' não importa quem criou o efeito. DETALHE QUE MUDA A IMPLEMENTAÇÃO: a imunidade é aos PV TEMPORÁRIOS, não à magia inteira — pela letra, reconjurar dentro dos 10 minutos ainda permite a flat check contra dano persistente. Por isso o `effectUuid` aponta para o efeito dos PV temporários: o bloqueio recusa o EFEITO, e não o lançamento."
   }
 }

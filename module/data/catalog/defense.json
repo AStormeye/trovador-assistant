@@ -1,5 +1,5 @@
 {
-  "_leia-me": "Defesa. O Shield é o caso em que a recarga depende de uma reação ter acontecido, não de o efeito ter expirado. `effectUuid` é o que o bloqueio usa para impedir que a magia afete a personagem durante a recarga.",
+  "_leia-me": "Defesa. O Escudo e o Glass Shield têm a MESMA cláusula de recarga palavra por palavra, e são magias diferentes: bloquear com uma não recarrega a outra. Por isso cada uma tem o seu cooldown e o motor de reação é genérico — ver adapters/pf2e/reactions.js.",
   "shield": {
     "label": "TROVADOR-ASSISTANT.Action.Shield",
     "enabled": true,
@@ -32,12 +32,60 @@
     "cooldowns": [
       "shield-cooldown"
     ],
-    "regra": "A recarga de 10 minutos só existe SE o Shield Block foi usado. Cantrip que apenas expira não gera recarga.",
+    "regra": "'After you use Shield Block, the spell ends and you can't cast it again for 10 minutes.' CONDICIONAL: cantrip que apenas expira no início do seu turno NÃO gera recarga. Duração da magia: until the start of your next turn.",
     "requirements": [
       {
         "when": "spell:shield",
         "label": "TROVADOR-ASSISTANT.Req.SpellShield"
       }
-    ]
+    ],
+    "reaction": {
+      "trigger": "shield-block",
+      "cooldown": "shield-cooldown"
+    }
+  },
+  "glass-shield": {
+    "label": "TROVADOR-ASSISTANT.Action.GlassShield",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "glass-shield"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:glass-shield",
+        "label": "TROVADOR-ASSISTANT.Req.SpellGlassShield"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "self",
+      "allowSelf": true,
+      "allyOnly": false
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.oDDS6D2KTjpbA491",
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "reaction": {
+      "trigger": "shield-block",
+      "cooldown": "glass-shield-cooldown"
+    },
+    "cooldowns": [
+      "glass-shield-cooldown"
+    ],
+    "regra": "Cantrip de Rage of Elements, 1 ação, sobre si, dura until the start of your next turn. Mesma cláusula do Escudo: 'After you use Shield Block, the spell ends and you can't cast it again for 10 minutes.' São magias DIFERENTES, então a recarga é própria — bloquear com Glass Shield não pode impedir de lançar Escudo."
   }
 }

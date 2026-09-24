@@ -91,6 +91,64 @@ const VIAS = {
 export const VIAS_CONHECIDAS = Object.keys(VIAS);
 
 /**
+ * Espera o CARD DE RESULTADO da ação chegar ao chat.
+ *
+ * Decisão do Will (0.8.0): a imunidade nasce quando os dados caem na mesa, não
+ * quando o diálogo abre. O `treatWounds()` do sistema abre uma janela e retorna
+ * na hora — se a imunidade nascesse aí, cancelar o diálogo deixaria o paciente
+ * bloqueado sem ter sido tratado.
+ *
+ * O que conta como resultado: uma mensagem DESTE ator, DESTA ação, **com
+ * rolagem**. A exigência de rolagem não é detalhe: o `announce` da Medicina de
+ * Batalha manda um card do próprio feat instantes antes, e sem esse filtro ele
+ * seria confundido com o resultado.
+ *
+ * Se nada chegar dentro do prazo, devolve null — e quem chamou NÃO aplica
+ * imunidade. Silêncio é "não aconteceu", nunca "aconteceu".
+ */
+export function escutarResultado(ator, spec, { timeoutMs = 120000 } = {}) {
+  const slugs = new Set([
+    ...(spec.match?.slugs ?? []),
+    spec.resolution?.action,
+  ].filter(Boolean));
+
+  const combina = (msg) => {
+    try {
+      const doAtor = msg.actor?.id ?? ChatMessage.getSpeakerActor?.(msg.speaker ?? {})?.id ?? null;
+      if (doAtor && ator?.id && doAtor !== ator.id) return false;
+
+      const temRolagem = (msg.rolls?.length ?? 0) > 0 || msg.isRoll === true;
+      if (!temRolagem) return false;
+
+      const pf2e = msg.flags?.pf2e ?? {};
+      const daOrigem = pf2e.origin?.uuid ? fromUuidSync(pf2e.origin.uuid)?.slug : null;
+      if (daOrigem && slugs.has(daOrigem)) return true;
+
+      // O Tratar Ferimentos rola uma perícia e marca a ação nas roll options.
+      const opcoes = pf2e.context?.options ?? [];
+      return opcoes.some((o) => o.startsWith("action:") && slugs.has(o.slice("action:".length)));
+    } catch { return false; }
+  };
+
+  return new Promise((resolve) => {
+    let id = null;
+    const relogio = setTimeout(() => {
+      if (id !== null) Hooks.off("createChatMessage", id);
+      log.warn(`${spec.id}: nenhum resultado em ${Math.round(timeoutMs / 1000)}s — imunidade NÃO aplicada`);
+      resolve(null);
+    }, timeoutMs);
+
+    id = Hooks.on("createChatMessage", (msg) => {
+      if (!combina(msg)) return;
+      clearTimeout(relogio);
+      Hooks.off("createChatMessage", id);
+      log.info(`${spec.id}: resultado no chat — imunidade pode nascer`);
+      resolve(msg);
+    });
+  });
+}
+
+/**
  * Marca os alvos escolhidos no painel. É o que todo fluxo do PF2e lê.
  *
  * ACHADO DO TESTE DA 0.5.0: `game.user.updateTokenTargets` NÃO EXISTE mais no
@@ -154,6 +212,12 @@ export async function resolverAcao(ator, spec, alvos = []) {
     }
   }
 
+  // O ouvinte entra DEPOIS do `announce` (senão o card do anúncio passaria por
+  // resultado) e ANTES da via (senão a rolagem poderia acontecer antes dele).
+  const aguardando = res.cooldownOn === "result"
+    ? escutarResultado(ator, spec, { timeoutMs: (res.resultTimeout ?? 120) * 1000 })
+    : null;
+
   const ordem = res.via?.length ? res.via : ["system-action", "item", "spell", "macro"];
   for (const via of ordem) {
     const fn = VIAS[via];
@@ -162,7 +226,7 @@ export async function resolverAcao(ator, spec, alvos = []) {
       const resultado = await fn(ator, spec, res, alvos);
       if (resultado !== undefined) {
         log.info(`${spec.id} resolvido pela via "${via}"`);
-        return { via, resultado };
+        return { via, resultado, aguardando };
       }
     } catch (err) {
       log.error(`via "${via}" falhou em ${spec.id}:`, err?.message ?? err);

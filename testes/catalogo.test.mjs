@@ -72,6 +72,36 @@ for (const a of Object.values(acoes)) {
   conferir(`${a.id} não carrega cooldown de ${emprestada}`, alheios.length === 0, alheios.join(", "));
 }
 
+// --- 2b. reações: cada magia de escudo recarrega A SI MESMA ---------------
+
+const comReacao = Object.values(acoes).filter((a) => a.reaction);
+conferir(`há magias que reagem a shield-block (${comReacao.length})`, comReacao.length >= 2);
+for (const a of comReacao) {
+  conferir(`${a.id} → reação declara gatilho e cooldown`,
+    a.reaction.trigger === "shield-block" && typeof a.reaction.cooldown === "string");
+  conferir(`${a.id} → reação precisa de effectUuid para ser detectada`,
+    typeof a.effectUuid === "string" && a.effectUuid.length > 0);
+  conferir(`${a.id} → o cooldown da reação está na lista de cooldowns dela`,
+    (a.cooldowns ?? []).includes(a.reaction.cooldown));
+}
+// O ponto que a pesquisa no AON levantou: Escudo e Glass Shield são magias
+// DIFERENTES com a mesma cláusula. Reaproveitar o mesmo cooldown faria bloquear
+// com um impedir de lançar o outro, o que é errado pelas regras.
+const recargas = comReacao.map((a) => a.reaction.cooldown);
+conferir("cada magia de escudo tem recarga PRÓPRIA",
+  new Set(recargas).size === recargas.length, recargas.join(", "));
+
+// --- 2c. imunidade no resultado só onde há imunidade ----------------------
+
+for (const a of Object.values(acoes)) {
+  if (a.resolution?.cooldownOn !== "result") continue;
+  conferir(`${a.id} → "cooldownOn: result" só faz sentido com cooldown`,
+    (a.cooldowns ?? []).length > 0);
+  conferir(`${a.id} → prazo de espera declarado e razoável`,
+    Number.isFinite(a.resolution.resultTimeout) && a.resolution.resultTimeout >= 30,
+    String(a.resolution.resultTimeout));
+}
+
 // --- 3. toda ação tem label, e requisitos bem formados --------------------
 
 for (const a of Object.values(acoes)) {

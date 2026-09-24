@@ -11,7 +11,7 @@ import { medir, temLinhaDeEfeito } from "./distance.js";
 import { membros, tokensDe, universo, ehAliado, ehDisposto, reachDesarmado } from "./party.js";
 import { procurarCooldown, aplicarCooldown, limparCooldown, temFeat, imuneA,
          detalharGrupo, efeitoAgrupado } from "./effects.js";
-import { registrarVigias, dispararShieldBlock, temCantripShieldAtivo, SHIELD } from "./reactions.js";
+import { registrarVigias, dispararShieldBlock, temCantripShieldAtivo, escudoAtivo } from "./reactions.js";
 import { possuiAcao, temMagia, temItemFisico, temQualquerItem } from "./actions.js";
 import { registrarBloqueios } from "./enforcement.js";
 import { resolverAcao, sondar } from "./resolve.js";
@@ -161,12 +161,15 @@ export class PF2eAdapter extends SystemAdapter {
 
   /** Shield Block (pedido 4). Ver o comentário longo em reactions.js. */
   registerReactionWatchers() {
-    registrarVigias((ator) => CooldownRegistry.aplicar(SHIELD.ID_RECARGA, {
+    // A recarga aplicada é a DA MAGIA que bloqueou: Escudo e Glass Shield têm a
+    // mesma cláusula e são magias diferentes, então uma não recarrega a outra.
+    registrarVigias((ator, spec) => CooldownRegistry.aplicar(spec.reaction.cooldown, {
       origem: ator, alvo: ator, adaptador: this,
     }));
   }
 
   async triggerShieldBlock(ator, opcoes) { return dispararShieldBlock(ator, opcoes); }
   hasShieldCantrip(ator) { return temCantripShieldAtivo(ator); }
+  activeShield(ator) { return escudoAtivo(ator); }
 
 }
