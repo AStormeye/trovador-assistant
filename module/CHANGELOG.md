@@ -2,6 +2,23 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.3.1] — 2026-09-24
+### Corrigido
+Três defeitos que o teste da resolução de alvos revelou em mesa:
+- **Magias de toque alcançavam longe demais.** O alcance de toque vinha do
+  maior alcance de ataque do personagem, então quem empunhava uma arma de
+  alcance ganhava 10 pés de toque. Agora vem do alcance do corpo, ignorando
+  armas.
+- **Aliados fora do grupo não apareciam.** Só membros da party entravam na
+  lista; um NPC aliado, um familiar ou um companheiro animal ao lado ficava
+  invisível. Agora todos os tokens da cena são considerados, com os filtros de
+  regra fazendo a triagem — e respeitando a visibilidade, para que ninguém
+  descubra um inimigo escondido pela lista de alvos.
+- **Linha de efeito bloqueava até quem estava encostado.** Um único traço de
+  centro a centro raspava quinas de parede. Agora vários pontos do alvo são
+  testados e basta um caminho livre, o que reflete a regra de que uma fresta
+  pequena já mantém a linha.
+
 ## [0.3.0] — 2026-09-24
 ### Adicionado
 - `TargetResolver`: dado quem age e o que está sendo usado, devolve todos os

@@ -108,20 +108,51 @@ export function medir(origem, alvo, { reach = null } = {}) {
 
 /**
  * Linha de efeito. NÃO é linha de visão (regra explícita do PF2e: visibilidade
- * é irrelevante; só barreira física sólida bloqueia, e uma fresta de 30 cm já
- * mantém a linha). Por isso testamos contra as paredes que bloqueiam MOVIMENTO,
- * não contra as que bloqueiam visão — uma janela ou uma grade deixa passar.
+ * é irrelevante; só barreira física sólida bloqueia). Por isso testamos contra
+ * as paredes que bloqueiam MOVIMENTO, não visão — janela e grade deixam passar.
  *
- * É aproximação: o julgamento final é do Mestre. Por isso a setting vem
- * desligada por padrão.
+ * DEFEITO CORRIGIDO EM 2026-09-24: eu traçava um único raio de centro a centro.
+ * No teste da FASE 3, numa cena com muitas paredes, aliados ADJACENTES apareciam
+ * como bloqueados — o raio raspava a quina de uma parede. A regra diz o oposto:
+ * *"usually a 1-foot-square gap is enough to maintain a line of effect"*. Um
+ * único raio é severo demais para representar isso.
+ *
+ * Agora amostramos vários pontos do alvo (centro e os quatro cantos, recuados
+ * para dentro) e basta UM caminho livre. Dois tokens adjacentes também passam
+ * direto, porque encostados não há barreira entre eles.
+ *
+ * Continua sendo aproximação, e o julgamento final é do Mestre — é por isso que
+ * a setting `enforceLineOfEffect` vem desligada por padrão.
  */
 export function temLinhaDeEfeito(origem, alvo) {
   const backend = CONFIG.Canvas?.polygonBackends?.move;
   if (!backend?.testCollision || !origem?.center || !alvo?.center) return true;
+
+  // Encostados: não há espaço para uma parede entre os dois.
   try {
-    return !backend.testCollision(origem.center, alvo.center, { type: "move", mode: "any" });
-  } catch (err) {
-    log.debug("teste de linha de efeito falhou:", err?.message);
-    return true;
+    if (typeof origem.distanceTo === "function" &&
+        origem.distanceTo(alvo) <= (canvas.grid?.distance ?? 5)) return true;
+  } catch { /* segue para o teste geométrico */ }
+
+  const r = alvo.mechanicalBounds ?? alvo.bounds;
+  const recuo = Math.min((canvas.grid?.size ?? 100) * 0.2, (r?.width ?? 0) / 4, (r?.height ?? 0) / 4);
+  const pontos = [{ x: alvo.center.x, y: alvo.center.y }];
+  if (r) {
+    pontos.push(
+      { x: r.left + recuo,  y: r.top + recuo },
+      { x: r.right - recuo, y: r.top + recuo },
+      { x: r.left + recuo,  y: r.bottom - recuo },
+      { x: r.right - recuo, y: r.bottom - recuo },
+    );
   }
+
+  for (const destino of pontos) {
+    try {
+      if (!backend.testCollision(origem.center, destino, { type: "move", mode: "any" })) return true;
+    } catch (err) {
+      log.debug("teste de linha de efeito falhou:", err?.message);
+      return true; // na dúvida, não bloqueia: o Mestre decide
+    }
+  }
+  return false;
 }

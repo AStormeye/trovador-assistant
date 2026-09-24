@@ -17,9 +17,20 @@ export function tokensDe(ator) {
 /**
  * O universo de alvos possíveis, antes de qualquer filtro de regra.
  *
- * Party primeiro, porque é o caso do pedido 1 ("membros da Party que podem ser
- * alvo"), mais o que o jogador alvejou ou selecionou à mão — senão o módulo
- * ficaria inútil para curar um NPC aliado ou um familiar.
+ * DEFEITO CORRIGIDO EM 2026-09-24: antes eu só considerava membros da party,
+ * mais alvejados e selecionados. No teste da FASE 3 havia três aliados na cena
+ * — Arlessa, Azzik e Nyssara, esta última a 5 pés — que simplesmente não
+ * apareciam em nenhuma lista. Curar um NPC aliado, um familiar ou um
+ * companheiro animal é caso comum demais para exigir alvejar à mão.
+ *
+ * Agora entram todos os tokens da cena. Os filtros de regra (`allyOnly`,
+ * alcance) fazem a triagem depois.
+ *
+ * CUIDADO COM VAZAMENTO DE INFORMAÇÃO: um token que o jogador não enxerga não
+ * pode aparecer na lista dele, senão o módulo entrega a posição de um inimigo
+ * escondido. Por isso tokens da cena entram só se estiverem visíveis para quem
+ * está olhando — com as exceções de sempre: o Mestre vê tudo, e membros da
+ * party, alvos escolhidos e tokens selecionados entram de qualquer forma.
  */
 export function universo(origemToken) {
   const vistos = new Set();
@@ -31,10 +42,19 @@ export function universo(origemToken) {
     saida.push(token);
   };
 
+  // Sempre: party, alvejados, selecionados, e quem age.
   for (const m of membros()) for (const t of tokensDe(m)) juntar(t);
   for (const t of game.user?.targets ?? []) juntar(t);
   for (const t of canvas.tokens?.controlled ?? []) juntar(t);
   juntar(origemToken);
+
+  // Demais tokens da cena, respeitando a visibilidade de quem está olhando.
+  const ehMestre = game.user?.isGM === true;
+  for (const t of canvas.tokens?.placeables ?? []) {
+    if (!t.actor) continue;
+    if (!ehMestre && t.visible === false) continue;
+    juntar(t);
+  }
 
   log.debug(`universo de alvos: ${saida.length} token(s)`);
   return saida;
@@ -74,10 +94,28 @@ export function ehDisposto(origemAtor, alvoAtor) {
   return true;
 }
 
-/** Reach desarmado — é o alcance real de uma magia de toque (A11). */
+/**
+ * Reach para alcance de TOQUE (A11).
+ *
+ * DEFEITO CORRIGIDO EM 2026-09-24: eu usava `getReach({ action: "attack" })`,
+ * que devolve o maior alcance entre os ataques do ator — então quem empunha uma
+ * arma de alcance recebia 10 pés de "toque". No teste da FASE 3, Sylveth apareceu
+ * com reach 10 e magias de toque ganharam o dobro do alcance.
+ *
+ * O certo é `action: "interact"`, que devolve o alcance do corpo (base, ou
+ * `manipulate` quando o ator tem um), ignorando armas. Lançar magia é uma ação
+ * manipulate, então é essa a medida coerente com a regra.
+ */
 export function reachDesarmado(token) {
+  const ator = token?.actor;
   try {
-    const r = token?.actor?.getReach?.({ action: "attack" });
-    return Number.isFinite(r) ? r : 5;
-  } catch { return 5; }
+    const r = ator?.getReach?.({ action: "interact" });
+    if (Number.isFinite(r)) return r;
+  } catch { /* segue para o fallback */ }
+  try {
+    const attrs = ator?.system?.attributes?.reach;
+    const r = attrs?.manipulate ?? attrs?.base;
+    if (Number.isFinite(r)) return r;
+  } catch { /* segue */ }
+  return 5;
 }

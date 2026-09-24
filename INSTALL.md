@@ -103,8 +103,31 @@ objetivo da FASE 1.
 | Avisos sobre `removeExpiredEffects` / `iwr` | Alguém desligou essas settings do sistema depois da FASE 0. Ligue de novo. |
 | Erros vermelhos de outros módulos | O mundo já tinha isso antes (`pf2e-quick-creature-builder`, `aoe-easy-resolve`, `monks-combat-marker`). Não são nossos. |
 
-## Ao atualizar depois
+## Ao atualizar depois — CORRIGIDO em 2026-09-24
 
-Para trocar só o código, sem reinstalar: envie os `.js` alterados por SFTP por
-cima dos antigos e dê **F5** no mundo. Só mexer no `module.json` exige
-`sudo systemctl restart foundryvtt`.
+A instrução anterior aqui estava errada e custou uma rodada de teste inteira:
+o Will trocou os arquivos, o Foundry continuou anunciando a versão antiga, e o
+teste da FASE 3 rodou contra o código da 0.1.0.
+
+**Duas caches atrapalham, e as duas precisam ser limpas:**
+
+1. **O Foundry lê os `module.json` quando o SERVIÇO inicia**, e guarda a lista
+   de pacotes em memória. Recarregar o mundo não relê o manifesto — a versão
+   anunciada continua a antiga.
+2. **O navegador guarda os `.js` do módulo em cache.** Um F5 comum pode servir
+   o código velho.
+
+Então, toda vez que atualizar:
+
+```bash
+sudo systemctl restart foundryvtt
+```
+
+e no navegador **Ctrl+Shift+R** (recarga forçada), não F5.
+
+**Como saber se pegou:** no console, `game.modules.get("trovador-assistant").version`
+tem de mostrar a versão que você acabou de instalar. Se mostrar a antiga, ainda
+é cache — ou os arquivos não chegaram ao disco.
+
+**Se o RaiDrive (Z:\) falhar em silêncio**, que é um risco conhecido do SFTP
+montado, use o caminho B: zip por SFTP + `unzip` pelo terminal.

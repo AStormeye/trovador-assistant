@@ -54,7 +54,15 @@ próximo agente lê.
 
 ## Bloqueios / decisões pendentes (aguardando o Will)
 
-- **P7 — Cena de teste e verificação da FASE 3.** Instalar a 0.3.0 e montar uma
+- **FASE 3, primeira rodada de teste (2026-09-24): régua CONFIRMADA, três
+  defeitos corrigidos na 0.3.1.** A medição do módulo bateu com a do sistema nas
+  13 linhas, 4 diagonais deram 30 ft, e inimigos não apareceram em ações de
+  aliado. Os defeitos, todos achados pelo teste e não por leitura de código:
+  (1) alcance de toque vinha do reach de ATAQUE, então arma de alcance dobrava o
+  toque; (2) aliados fora da party — Arlessa, Azzik e Nyssara, esta a 5 ft — não
+  entravam no universo de alvos; (3) linha de efeito bloqueava aliados
+  adjacentes, por traçar um único raio centro a centro.
+- **P7 (segunda rodada) — reverificar a FASE 3 na 0.3.1.** Instalar a 0.3.0 e montar uma
   cena com: um alvo adjacente, um a **4 quadrados na diagonal** (tem de dar
   30 ft), um a 2 diagonais (15 ft normal, mas dentro de um alcance 10), um atrás
   de **parede sólida**, e um inimigo. Rodar `research/fase3-teste-alvos.js`

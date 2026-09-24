@@ -80,8 +80,16 @@
     const origem = canvas.tokens?.controlled?.[0];
     if (!origem) return console.warn("[TA3] selecione o token de quem age.");
     if (!api()) return console.warn("[TA3] módulo não está ativo.");
-    console.log(`%c[TA3] origem: ${origem.name} · reach desarmado: ${api().adapter.getUnarmedReach(origem)} ${canvas.grid.units}`,
-                "color:#b07de8;font-size:13px;font-weight:bold");
+    const a = api().adapter;
+    const u = canvas.grid.units;
+    console.log(`%c[TA3] origem: ${origem.name}`, "color:#b07de8;font-size:13px;font-weight:bold");
+    console.table([{
+      "reach usado para toque": `${a.getUnarmedReach(origem)} ${u}`,
+      "getReach interact": origem.actor?.getReach?.({ action: "interact" }),
+      "getReach attack (NÃO usar)": origem.actor?.getReach?.({ action: "attack" }),
+      "tokens no universo": a.getUniverse(origem).length,
+      "tokens na cena": canvas.tokens.placeables.filter((t) => t.actor).length,
+    }]);
     T.distancias();
     for (const nome of Object.keys(SPECS)) T.um(nome);
     console.log("%c[TA3] fim. Confira: (1) as duas réguas batem; (2) 4 diagonais = 30 ft; " +
