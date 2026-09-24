@@ -1,0 +1,44 @@
+{
+  "_leia-me": "Cura por magia. Contrasta com medicine.json: cura também, e mesmo assim NÃO gera imunidade — a imunidade do Tratar Ferimentos é da atividade, não do ato de curar.",
+
+  "soothe": {
+    "label": "TROVADOR-ASSISTANT.Action.Soothe",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["soothe"], "itemTypes": ["spell"] },
+    "requirements": [
+      { "when": "spell:soothe", "label": "TROVADOR-ASSISTANT.Req.SpellSoothe" }
+    ],
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": {
+      "rangeType": "ranged",
+      "rangeFeet": 30,
+      "allyOnly": true,
+      "allowSelf": true,
+      "requiresWilling": true,
+      "requiresLineOfEffect": true
+    },
+    "resolution": { "via": ["spell", "item"] },
+    "cooldowns": [],
+    "regra": "Alcance 30 pés, 1 criatura viva disposta. Cura e ainda dá bônus contra mental. Nenhuma imunidade."
+  },
+
+  "lay-on-hands": {
+    "label": "TROVADOR-ASSISTANT.Action.LayOnHands",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["lay-on-hands"], "itemTypes": ["spell"] },
+    "requirements": [
+      { "when": "spell:lay-on-hands", "label": "TROVADOR-ASSISTANT.Req.SpellLayOnHands" }
+    ],
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "allowSelf": true,
+      "requiresWilling": true,
+      "requiresLineOfEffect": true
+    },
+    "resolution": { "via": ["spell", "item"] },
+    "cooldowns": [],
+    "regra": "Magia de foco, alcance toque, 1 criatura viva disposta (ou morto-vivo, que toma dano). Sem imunidade; o limite é o pool de foco, que o sistema já controla."
+  }
+}

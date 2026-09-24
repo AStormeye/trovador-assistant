@@ -45,3 +45,42 @@ export function possuiAcao(ator, spec) {
   // causa disso.
   return false;
 }
+
+/**
+ * Tem esta magia (preparada, espontânea, foco ou inata)?
+ * O slug do item basta: a lista de magias do ator já cobre as quatro formas.
+ */
+export function temMagia(ator, slug) {
+  if (!ator || !slug) return false;
+  try { return (ator.itemTypes?.spell ?? []).some((s) => s.slug === slug); }
+  catch { return false; }
+}
+
+/**
+ * Carrega este item físico?
+ *
+ * Deliberadamente NÃO exige que esteja empunhado ou vestido. As ferramentas de
+ * cura precisam estar na mão pela regra, mas o estado de porte muda a cada
+ * troca de mão em combate, e uma ação sumir do painel porque o kit está na
+ * mochila seria pior do que aparecer e o jogador saber que tem de sacá-lo.
+ * Quem controla a mão é o jogador; o módulo só confere que ele tem o item.
+ */
+export function temItemFisico(ator, slug) {
+  if (!ator || !slug) return false;
+  try {
+    const inventario = ator.inventory ?? null;
+    if (inventario) {
+      for (const item of inventario) if (item.slug === slug) return true;
+      return false;
+    }
+    const tipos = ["equipment", "consumable", "weapon", "armor", "shield", "backpack", "treasure"];
+    return tipos.some((t) => (ator.itemTypes?.[t] ?? []).some((i) => i.slug === slug));
+  } catch { return false; }
+}
+
+/** Rede larga: um item com este slug, de qualquer tipo. */
+export function temQualquerItem(ator, slug) {
+  if (!ator || !slug) return false;
+  try { return (ator.items ?? []).some((i) => i.slug === slug); }
+  catch { return false; }
+}

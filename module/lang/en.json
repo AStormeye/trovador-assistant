@@ -115,7 +115,10 @@
     "Action": {
       "TreatWounds": "Treat Wounds",
       "BattleMedicine": "Battle Medicine",
-      "Shield": "Shield"
+      "Shield": "Shield",
+      "Heroism": "Heroism",
+      "Soothe": "Soothe",
+      "LayOnHands": "Lay on Hands"
     },
     "Cooldown": {
       "TreatWounds": "Treat Wounds",
@@ -171,7 +174,10 @@
       "ManageImmunity": "Click to remove one healer's immunity",
       "Resolved": "{acao} resolved ({via}); {n} immunity(ies) applied.",
       "NoResolutionPath": "I couldn't find a way to resolve {acao} in this install. Run TrovadorAssistant.probe() in the console and show me the result.",
-      "BlockedTargets": "Can't resolve: {nomes} is/are blocked."
+      "BlockedTargets": "Can't resolve: {nomes} is/are blocked.",
+      "Missing": "missing",
+      "ShowUnavailable": "show {n} unavailable",
+      "HideUnavailable": "hide unavailable"
     },
     "GM": {
       "Title": "Trovador — scene tokens",
@@ -199,6 +205,15 @@
       "NothingToRemove": "There is no grouped immunity to remove here.",
       "AskedWhich": "This immunity has {n} healers. Pick in the window which ones to remove.",
       "NoneChecked": "No healer checked — nothing was removed."
+    },
+    "Req": {
+      "MedicineTrained": "be trained in Medicine",
+      "HealersTools": "carry healer's tools (healer's toolkit or equivalent)",
+      "FeatBattleMedicine": "have the Battle Medicine feat",
+      "SpellShield": "know the Shield cantrip",
+      "SpellHeroism": "know the Heroism spell",
+      "SpellSoothe": "know the Soothe spell",
+      "SpellLayOnHands": "know the Lay on Hands focus spell"
     }
   }
 }

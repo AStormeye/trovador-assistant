@@ -1,15 +1,43 @@
 {
   "_leia-me": "Defesa. O Shield é o caso em que a recarga depende de uma reação ter acontecido, não de o efeito ter expirado. `effectUuid` é o que o bloqueio usa para impedir que a magia afete a personagem durante a recarga.",
-
   "shield": {
     "label": "TROVADOR-ASSISTANT.Action.Shield",
     "enabled": true,
-    "match": { "system": "pf2e", "slugs": ["shield"], "itemTypes": ["spell"] },
-    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
-    "targeting": { "rangeType": "self", "allowSelf": true, "allyOnly": false },
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "shield"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "self",
+      "allowSelf": true,
+      "allyOnly": false
+    },
     "effectUuid": "Compendium.pf2e.spell-effects.Item.Jemq5UknGdMO7b73",
-    "resolution": { "via": ["spell", "item"] },
-    "cooldowns": ["shield-cooldown"],
-    "regra": "A recarga de 10 minutos só existe SE o Shield Block foi usado. Cantrip que apenas expira não gera recarga."
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "cooldowns": [
+      "shield-cooldown"
+    ],
+    "regra": "A recarga de 10 minutos só existe SE o Shield Block foi usado. Cantrip que apenas expira não gera recarga.",
+    "requirements": [
+      {
+        "when": "spell:shield",
+        "label": "TROVADOR-ASSISTANT.Req.SpellShield"
+      }
+    ]
   }
 }

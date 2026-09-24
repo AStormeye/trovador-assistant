@@ -33,6 +33,7 @@ export class AssistPanel extends ApplicationV2 {
   /** @type {Token} */            #token = null;
   /** @type {string|null} */      #acaoId = null;
   /** @type {Set<string>} */      #selecao = new Set();
+  /** @type {boolean} */          #mostrarIndisponiveis = false;
 
   constructor(token, options = {}) {
     super(options);
@@ -58,6 +59,7 @@ export class AssistPanel extends ApplicationV2 {
       shieldBlock: AssistPanel.#shieldBlock,
       resolver: AssistPanel.#resolver,
       gerirImunidade: AssistPanel.#gerirImunidade,
+      alternarIndisponiveis: AssistPanel.#alternarIndisponiveis,
       atualizar: AssistPanel.#atualizar,
       focar: AssistPanel.#focar,
     },
@@ -82,13 +84,26 @@ export class AssistPanel extends ApplicationV2 {
     const adaptador = this.#adaptador;
     const ator = this.actor;
 
-    const acoes = ActionCatalog.ativas.map((spec) => ({
+    // Só o que este personagem pode fazer. O Escudo não aparece para quem não
+    // tem o cantrip, nem a Medicina de Batalha para quem não tem o feat —
+    // pedido do Will, e a lista curta é mais útil que a lista completa.
+    const todas = ActionCatalog.paraAtor(ator, adaptador).map(({ spec, ok, faltando }) => ({
       id: spec.id,
       nome: rotulo(spec.label, spec.id),
-      possui: adaptador?.hasAction?.(ator, spec) ?? null,
+      ok,
+      falta: faltando.map((r) => rotulo(r.label, "")).filter(Boolean).join(" · "),
       selecionada: spec.id === this.#acaoId,
       cooldowns: spec.cooldowns ?? [],
     }));
+    const acoes = this.#mostrarIndisponiveis ? todas : todas.filter((a) => a.ok);
+    const escondidas = todas.length - acoes.length;
+
+    // Se a ação escolhida saiu da lista (o personagem perdeu o item, por
+    // exemplo), a escolha morre junto em vez de ficar resolvendo às cegas.
+    if (this.#acaoId && !acoes.some((a) => a.id === this.#acaoId)) {
+      this.#acaoId = null;
+      this.#selecao.clear();
+    }
 
     const spec = this.#acaoId ? ActionCatalog.obter(this.#acaoId) : null;
 
@@ -118,6 +133,8 @@ export class AssistPanel extends ApplicationV2 {
       ator,
       inerte: !adaptador,
       acoes,
+      escondidas,
+      mostrarIndisponiveis: this.#mostrarIndisponiveis,
       spec,
       alvos,
       erro,
@@ -146,14 +163,21 @@ export class AssistPanel extends ApplicationV2 {
 
   #colunaAcoes(ctx) {
     const linhas = ctx.acoes.map((a) => {
-      const tag = a.possui === true ? `<span class="ta-tag ta-tag-ok">${t("Assist.Owned")}</span>`
-                : a.possui === false ? `<span class="ta-tag">${t("Assist.NotOwned")}</span>`
-                : "";
+      const tag = a.ok ? "" : `<span class="ta-tag" data-tooltip="${esc(a.falta)}">${t("Assist.Missing")}</span>`;
       return `<li class="ta-acao" data-action="escolherAcao" data-acao-id="${esc(a.id)}"` +
-             ` data-selecionada="${a.selecionada}" data-possui="${a.possui}">` +
+             ` data-selecionada="${a.selecionada}" data-possui="${a.ok}"` +
+             (a.ok ? "" : ` data-tooltip="${esc(a.falta)}"`) + `>` +
              `<span class="ta-acao-nome">${esc(a.nome)}</span>${tag}</li>`;
     });
     const vazio = `<li class="ta-vazio">${t("Assist.NoActions")}</li>`;
+    // O contador existe para a lista curta não parecer defeito: quem não vê o
+    // Escudo precisa saber que ele foi escondido, não que sumiu.
+    const rodape = ctx.escondidas || ctx.mostrarIndisponiveis
+      ? `<li class="ta-alternar" data-action="alternarIndisponiveis">` +
+        `<i class="fa-solid ${ctx.mostrarIndisponiveis ? "fa-eye-slash" : "fa-eye"}"></i> ` +
+        (ctx.mostrarIndisponiveis ? t("Assist.HideUnavailable") : t("Assist.ShowUnavailable", { n: ctx.escondidas })) +
+        `</li>`
+      : "";
 
     const vigor = ctx.emVigor.length
       ? ctx.emVigor.map((c) =>
@@ -164,7 +188,7 @@ export class AssistPanel extends ApplicationV2 {
     return [
       `<aside class="ta-coluna ta-coluna-acoes">`,
       `<h3>${t("Assist.Actions")}</h3>`,
-      `<ul class="ta-lista-acoes">${linhas.length ? linhas.join("") : vazio}</ul>`,
+      `<ul class="ta-lista-acoes">${linhas.length ? linhas.join("") : vazio}${rodape}</ul>`,
       `<h3>${t("Assist.Cooldowns")}</h3>`,
       `<ul class="ta-lista-vigor">${vigor}</ul>`,
       `</aside>`,
@@ -300,6 +324,11 @@ export class AssistPanel extends ApplicationV2 {
   }
 
   static async #atualizar() { await this.render(); }
+
+  static async #alternarIndisponiveis() {
+    this.#mostrarIndisponiveis = !this.#mostrarIndisponiveis;
+    await this.render();
+  }
 
   static async #aplicar() {
     const spec = this.#acaoId ? ActionCatalog.obter(this.#acaoId) : null;

@@ -83,6 +83,9 @@ for (const arq of arquivos(join(raiz, "module/scripts"), [".js"])) {
 // Chaves declaradas nos DADOS (catálogo e cooldowns): é o caso que mais escapa,
 // porque nenhum editor as vê como texto de código.
 for (const arq of arquivos(join(raiz, "module/data"), [".json"])) {
+  // Arquivos com "_" na frente são modelo e índice — não são dados vivos, e as
+  // chaves de exemplo neles não existem (nem devem existir) nos idiomas.
+  if (arq.split(/[\\/]/).pop().startsWith("_")) continue;
   for (const m of readFileSync(arq, "utf8").matchAll(/"TROVADOR-ASSISTANT\.([A-Za-z0-9_.\-]+)"/g)) {
     if (!usadas.has(m[1])) usadas.set(m[1], arq);
   }

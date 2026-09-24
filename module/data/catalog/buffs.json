@@ -1,0 +1,23 @@
+{
+  "_leia-me": "Buffs em aliados. Existem no MVP para provar o CASO NEGATIVO: a maioria das magias não gera imunidade nenhuma, e o motor não pode inventar uma.",
+
+  "heroism": {
+    "label": "TROVADOR-ASSISTANT.Action.Heroism",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["heroism"], "itemTypes": ["spell"] },
+    "requirements": [
+      { "when": "spell:heroism", "label": "TROVADOR-ASSISTANT.Req.SpellHeroism" }
+    ],
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "allowSelf": true,
+      "requiresWilling": true,
+      "requiresLineOfEffect": true
+    },
+    "resolution": { "via": ["spell", "item"] },
+    "cooldowns": [],
+    "regra": "Alcance toque, 1 criatura disposta, 10 minutos. SEM imunidade e SEM recarga — está aqui justamente para provar que o motor não inventa cooldown onde a regra não tem."
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "_leia-me": "MODELO comentado. Este arquivo NÃO é carregado (não está em _index.json). Copie o bloco, troque o id e apague o que não usar.",
+
+  "id-da-acao": {
+    "label": "TROVADOR-ASSISTANT.Action.NomeNoLang",
+    "enabled": true,
+
+    "_match": "Como reconhecer a ação. `slugs` são os slugs do PF2e; `basic: true` para ação básica, que não vive como item na ficha.",
+    "match": { "system": "pf2e", "slugs": ["slug-do-pf2e"], "itemTypes": ["spell"] },
+
+    "_requirements": "O que o personagem precisa TER para a ação aparecer no painel. `when` (um), `anyOf` (basta um), `allOf` (todos). Formas: proficiency:pericia:rank · feat:slug · spell:slug · item:slug · has:slug. O `label` explica o que falta.",
+    "requirements": [
+      { "when": "spell:slug-da-magia", "label": "TROVADOR-ASSISTANT.Req.AlgumaCoisa" }
+    ],
+
+    "_activity": "mode: encounter (resolve na hora) ou exploration (leva tempo). `pending: true` faz a atividade esperar o relógio (FASE 6).",
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+
+    "_targeting": "rangeType: self | touch | ranged | emanation | burst. `touch` usa o alcance do corpo de quem age, não 5 fixo.",
+    "targeting": {
+      "rangeType": "ranged",
+      "rangeFeet": 30,
+      "allyOnly": true,
+      "allowSelf": true,
+      "requiresWilling": true,
+      "requiresLineOfEffect": true,
+      "maxTargets": { "base": 1, "scaling": [] }
+    },
+
+    "_effectUuid": "O efeito que a ação aplica. Serve para o BLOQUEIO: enquanto a recarga valer, a criação deste efeito é recusada.",
+    "effectUuid": null,
+
+    "_resolution": "`via` é uma cascata: a primeira que existir na instalação vence. `action` pode apontar para OUTRA ação registrada no sistema. `announce` manda o card do item antes. IMPORTANTE: apontar a resolução para outra ação NÃO herda os cooldowns dela — os cooldowns são sempre os declarados aqui embaixo.",
+    "resolution": { "via": ["system-action", "item", "spell", "macro"], "action": null, "announce": false },
+
+    "_cooldowns": "Ids de data/cooldowns.json. Lista vazia é resposta legítima: a maioria das magias NÃO gera imunidade, e o motor não pode inventar uma.",
+    "cooldowns": [],
+
+    "regra": "Por que esta entrada é assim. Citação da regra, não opinião."
+  }
+}

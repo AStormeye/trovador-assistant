@@ -367,3 +367,21 @@
 .trovador-assistant .ta-linha-origem:hover { background: rgba(123, 79, 150, 0.25); }
 .trovador-assistant .ta-linha-origem input { width: auto; flex: 0 0 auto; }
 .trovador-assistant .ta-origem-nome { flex: 1 1 auto; font-weight: 600; }
+
+/* --- 0.7.0: lista de ações filtrada por requisito ----------------------- */
+
+.trovador-assistant .ta-acao[data-possui="false"] {
+  opacity: 0.55;
+  border-left-color: var(--ta-fora);
+}
+
+.trovador-assistant .ta-alternar {
+  margin-top: 0.4rem;
+  padding: 0.25rem 0.45rem;
+  font-size: 0.8em;
+  color: var(--ta-apagado);
+  border-top: 1px dashed var(--ta-roxo-claro);
+  cursor: pointer;
+}
+
+.trovador-assistant .ta-alternar:hover { color: var(--ta-laranja); }

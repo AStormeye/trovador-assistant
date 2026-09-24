@@ -115,7 +115,10 @@
     "Action": {
       "TreatWounds": "Tratar Ferimentos",
       "BattleMedicine": "Medicina de Batalha",
-      "Shield": "Escudo"
+      "Shield": "Escudo",
+      "Heroism": "Heroísmo",
+      "Soothe": "Acalmar",
+      "LayOnHands": "Impor as Mãos"
     },
     "Cooldown": {
       "TreatWounds": "Tratar Ferimentos",
@@ -171,7 +174,10 @@
       "ManageImmunity": "Clique para remover a imunidade de um curandeiro",
       "Resolved": "{acao} resolvido ({via}); {n} imunidade(s) aplicada(s).",
       "NoResolutionPath": "Não encontrei como resolver {acao} nesta instalação. Rode TrovadorAssistant.probe() no console e me mostre o resultado.",
-      "BlockedTargets": "Não dá para resolver: {nomes} está(ão) bloqueado(s)."
+      "BlockedTargets": "Não dá para resolver: {nomes} está(ão) bloqueado(s).",
+      "Missing": "falta",
+      "ShowUnavailable": "mostrar {n} indisponível(is)",
+      "HideUnavailable": "esconder as indisponíveis"
     },
     "GM": {
       "Title": "Trovador — tokens da cena",
@@ -199,6 +205,15 @@
       "NothingToRemove": "Não há imunidade agrupada para remover aqui.",
       "AskedWhich": "Esta imunidade tem {n} curandeiros. Escolha na janela de quais remover.",
       "NoneChecked": "Nenhum curandeiro marcado — nada foi removido."
+    },
+    "Req": {
+      "MedicineTrained": "ser treinado em Medicina",
+      "HealersTools": "ter ferramentas de cura (kit de curandeiro ou equivalente)",
+      "FeatBattleMedicine": "ter o talento Medicina de Batalha",
+      "SpellShield": "conhecer o cantrip Escudo",
+      "SpellHeroism": "conhecer a magia Heroísmo",
+      "SpellSoothe": "conhecer a magia Acalmar",
+      "SpellLayOnHands": "conhecer a magia de foco Impor as Mãos"
     }
   }
 }

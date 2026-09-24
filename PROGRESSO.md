@@ -136,6 +136,43 @@ próximo agente lê.
   preferir: esperar o card de resultado no chat antes de aplicar. Mais correto,
   e mais frágil.
 
+- **Terceira rodada de retorno (0.6.0 → 0.7.0, 2026-09-24).**
+  - **O Escudo não encerrava porque a Sylveth não estava no combate aberto.**
+    Diagnóstico do Will, e é A17 de novo, pelo outro lado: com encontro iniciado,
+    quem expira efeitos é a passagem de turno, e um token fora da iniciativa não
+    tem turno. Assim que ele a colocou no combate, funcionou. Não é defeito do
+    módulo, mas **é** um caso que a documentação precisa nomear: efeito em quem
+    está fora da iniciativa, durante um encontro, depende do refresh que a
+    FASE 2 força — e a 0.6.0 passou a decidir pelo relógio, que cobre isso.
+  - **"Sem item" no Tratar Ferimentos estava certo, e minha correção da 0.6.0
+    estava errada.** O Will apontou: a ação exige Healer's Toolkit (ou
+    substituto). Marcar a ação como "básica" e esconder a etiqueta escondia
+    justamente o que importava. Revertido e substituído por requisitos de
+    verdade.
+  - Filtrar a lista de ações pelo que o personagem pode fazer, pedido dele.
+  - Guarda contra imunidade dupla, virada em teste automatizado.
+
+- **DECISÃO PENDENTE (G4) — quando a imunidade deve ser aplicada.** O Will
+  perguntou se dá para aplicar a imunidade no momento em que o personagem
+  **recebe os pontos de vida**, e se isso deixaria o sistema mais frágil. Três
+  caminhos, com o custo de cada um, estão na resposta a ele. Resumo:
+  - **A (hoje):** aplica ao iniciar a atividade. Certo pela regra (a janela de
+    1 h começa no início), errado se o jogador cancelar o diálogo.
+  - **B (recomendado):** aplicar quando o card de resultado chega ao chat.
+    Não duplica nada do sistema, e cancelar o diálogo passa a não gerar
+    imunidade. Custo: reconhecer o card certo.
+  - **C (motor próprio):** rolar e aplicar a cura no módulo. Controle total,
+    mas duplica Tratar Ferimentos inteiro — DCs, Ward Medic, Continual Recovery,
+    Risky Surgery, Assurance, bônus do kit — e desalinha a cada versão do PF2e.
+    É contra R5 e contra D1. **Não recomendo.**
+  Aguardando a escolha dele antes de mexer.
+
+- **A CONFIRMAR com o Will (dados do catálogo).** Ele citou **Rousing Splash** e
+  **Glass Shield** como próximos testes. Não entrei com elas porque não tenho
+  como conferir alcance e efeito na errata do AON daqui, e R8 manda a regra
+  oficial ganhar da intuição. Assim que ele confirmar (ou mandar o texto), as
+  duas entram como dado puro, no formato de `_modelo.json`.
+
 ## Bloqueios / decisões pendentes (aguardando o Will)
 
 - **FASE 3, primeira rodada de teste (2026-09-24): régua CONFIRMADA, três

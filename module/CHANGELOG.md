@@ -2,6 +2,32 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.7.0] — 2026-09-24
+### Adicionado
+- **O painel só mostra o que o personagem pode fazer.** Escudo não aparece para
+  quem não tem o cantrip, Medicina de Batalha não aparece para quem não tem o
+  talento, e Tratar Ferimentos exige ser treinado em Medicina **e** ter
+  ferramentas de cura — o ponto do Healer's Toolkit que o Will levantou. Os
+  requisitos são dado, não código: `requirements` no catálogo, com `when`,
+  `anyOf` (para substitutos do kit) e `allOf`.
+- Um contador "mostrar N indisponível(is)" abre a lista completa com o motivo de
+  cada ausência. Uma lista curta sem explicação pareceria defeito.
+- Três formas novas de condição: `spell:`, `item:` e `has:`.
+- **Três entradas novas no catálogo** — Heroísmo, Acalmar e Impor as Mãos —
+  todas SEM imunidade, de propósito: elas provam o caso negativo, que é o motor
+  não inventar cooldown onde a regra não tem.
+- **`data/catalog/_index.json`** (quais arquivos carregar) e
+  **`_modelo.json`** (modelo comentado). Acrescentar uma família de ações passa a
+  ser acrescentar um arquivo e o nome dele no índice, sem tocar em código.
+- **`node testes/catalogo.test.mjs`** — invariantes do catálogo. A asserção que
+  motivou o arquivo é a preocupação do Will: a Medicina de Batalha resolve pelo
+  fluxo do Tratar Ferimentos e **não** herda a imunidade dele. Agora isso é
+  asserção, não promessa.
+
+### Mudado
+- A etiqueta "na ficha / sem item" saiu. No lugar, a ação indisponível diz o que
+  falta ("ter ferramentas de cura"), que é a informação que o jogador usa.
+
 ## [0.6.0] — 2026-09-24
 Quatro apontamentos do Will sobre a 0.5.0, mais dois defeitos que o log do
 teste dele denunciou sozinho.

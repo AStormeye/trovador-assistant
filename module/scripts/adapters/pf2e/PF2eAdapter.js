@@ -12,7 +12,7 @@ import { membros, tokensDe, universo, ehAliado, ehDisposto, reachDesarmado } fro
 import { procurarCooldown, aplicarCooldown, limparCooldown, temFeat, imuneA,
          detalharGrupo, efeitoAgrupado } from "./effects.js";
 import { registrarVigias, dispararShieldBlock, temCantripShieldAtivo, SHIELD } from "./reactions.js";
-import { possuiAcao } from "./actions.js";
+import { possuiAcao, temMagia, temItemFisico, temQualquerItem } from "./actions.js";
 import { registrarBloqueios } from "./enforcement.js";
 import { resolverAcao, sondar } from "./resolve.js";
 import { CooldownRegistry } from "../../core/CooldownRegistry.js";
@@ -121,6 +121,9 @@ export class PF2eAdapter extends SystemAdapter {
   hasFeat(ator, slug) { return temFeat(ator, slug); }
   /** Só para a etiqueta "na ficha" do painel; o casamento real é FASE 5. */
   hasAction(ator, spec) { return possuiAcao(ator, spec); }
+  hasSpell(ator, slug) { return temMagia(ator, slug); }
+  hasPhysical(ator, slug) { return temItemFisico(ator, slug); }
+  hasAnyItem(ator, slug) { return temQualquerItem(ator, slug); }
   isImmuneTo(ator, efeitoOuSlug) { return imuneA(ator, efeitoOuSlug); }
   findCooldown(ator, definicao, origemAtor) { return procurarCooldown(ator, definicao, origemAtor); }
   async applyCooldown(portador, definicao, contexto) { return aplicarCooldown(portador, definicao, contexto); }

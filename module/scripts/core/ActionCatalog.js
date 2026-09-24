@@ -7,14 +7,27 @@
  */
 
 import { log, MODULE_ID, SETTINGS, setting } from "./constants.js";
+import { atende } from "./condicoes.js";
 
-const ARQUIVOS = ["medicine", "defense"];
+/** Usado só se `_index.json` não puder ser lido. */
+const ARQUIVOS_PADRAO = ["medicine", "defense", "buffs", "healing"];
 let acoes = {};
+
+async function listaDeArquivos() {
+  try {
+    const indice = await foundry.utils.fetchJsonWithTimeout(
+      `modules/${MODULE_ID}/data/catalog/_index.json`);
+    if (Array.isArray(indice?.arquivos) && indice.arquivos.length) return indice.arquivos;
+  } catch (err) {
+    log.warn("catálogo sem _index.json; usando a lista embutida —", err?.message ?? err);
+  }
+  return ARQUIVOS_PADRAO;
+}
 
 export const ActionCatalog = {
   async carregar() {
     acoes = {};
-    for (const nome of ARQUIVOS) {
+    for (const nome of await listaDeArquivos()) {
       try {
         const dados = await foundry.utils.fetchJsonWithTimeout(
           `modules/${MODULE_ID}/data/catalog/${nome}.json`);
@@ -38,4 +51,24 @@ export const ActionCatalog = {
   get ids() { return Object.keys(acoes); },
   get ativas() { return Object.values(acoes).filter((a) => a.enabled !== false); },
   obter(id) { return acoes[id] ?? null; },
+
+  /**
+   * Este personagem pode fazer esta ação?
+   *
+   * Pedido do Will: *"as opções que aparecem no assistant devem ser apenas as
+   * que o personagem pode realizar"*. Uma ação SEM requisitos declarados é
+   * considerada disponível — ausência de requisito no dado não é ausência de
+   * permissão, e esconder por omissão faria entradas novas sumirem em silêncio.
+   */
+  disponivel(spec, { origem, adaptador }) {
+    return atende(spec?.requirements, { origem, adaptador });
+  },
+
+  /** As que este personagem pode fazer, já ordenadas como o painel as mostra. */
+  paraAtor(origem, adaptador) {
+    return this.ativas.map((spec) => ({
+      spec,
+      ...this.disponivel(spec, { origem, adaptador }),
+    }));
+  },
 };

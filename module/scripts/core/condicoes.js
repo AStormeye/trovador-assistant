@@ -6,6 +6,10 @@
  *   proficiency:medicine:expert   → quem age é Expert OU MELHOR em Medicine
  *   feat:continual-recovery       → quem age TEM esse feat
  *   target-feat:godless-healing   → o ALVO tem esse feat
+ *   spell:shield                  → quem age tem essa magia preparada/conhecida
+ *   item:healers-toolkit          → quem age carrega esse item
+ *   has:qualquer-coisa            → quem age tem um item com esse slug, de
+ *                                   qualquer tipo (rede larga, para casos raros)
  *   reaction:shield-block         → marcador de evento (quem dispara resolve)
  *   qualquer outra coisa          → roll option de quem age
  *
@@ -44,6 +48,18 @@ export function avaliar(when, contexto = {}) {
     return adaptador?.hasFeat?.(origem, when.slice("feat:".length)) ?? false;
   }
 
+  if (when.startsWith("spell:")) {
+    return adaptador?.hasSpell?.(origem, when.slice("spell:".length)) ?? false;
+  }
+
+  if (when.startsWith("item:")) {
+    return adaptador?.hasPhysical?.(origem, when.slice("item:".length)) ?? false;
+  }
+
+  if (when.startsWith("has:")) {
+    return adaptador?.hasAnyItem?.(origem, when.slice("has:".length)) ?? false;
+  }
+
   // Marcadores de evento não são avaliados aqui: quem dispara a reação decide.
   if (when.startsWith("reaction:")) return false;
 
@@ -63,4 +79,32 @@ export function aplicarOverrides(definicao, contexto) {
     efetiva = { ...efetiva, ...mudancas, aplicado: [...(efetiva.aplicado ?? []), when] };
   }
   return efetiva;
+}
+
+/**
+ * Os requisitos de uma ação foram atendidos?
+ *
+ * Pedido do Will: *"as opções que aparecem no assistant devem ser apenas as que
+ * o personagem pode realizar"*. Não deve aparecer Escudo para quem não tem o
+ * cantrip, nem Medicina de Batalha para quem não tem o feat — e o Tratar
+ * Ferimentos depende de ser treinado em Medicine E de ter ferramentas de cura,
+ * que foi o ponto que ele levantou sobre o Healer's Toolkit.
+ *
+ * Cada requisito é `{when}` (um só), `{anyOf}` (basta um — é o caso das
+ * ferramentas, que têm substitutos) ou `{allOf}` (todos). O `label` é a chave
+ * de i18n que explica o que falta, porque uma ação sumir sem explicação é pior
+ * do que aparecer bloqueada.
+ *
+ * @returns {{ok: boolean, faltando: object[]}}
+ */
+export function atende(requisitos, contexto = {}) {
+  const lista = Array.isArray(requisitos) ? requisitos : [];
+  const faltando = [];
+  for (const r of lista) {
+    const ok = Array.isArray(r.anyOf) ? r.anyOf.some((w) => avaliar(w, contexto))
+             : Array.isArray(r.allOf) ? r.allOf.every((w) => avaliar(w, contexto))
+             : avaliar(r.when, contexto);
+    if (!ok) faltando.push(r);
+  }
+  return { ok: faltando.length === 0, faltando };
 }

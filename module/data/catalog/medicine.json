@@ -11,8 +11,7 @@
       "itemTypes": [
         "action",
         "feat"
-      ],
-      "basic": true
+      ]
     },
     "activity": {
       "mode": "exploration",
@@ -52,7 +51,21 @@
     "cooldowns": [
       "treat-wounds-immunity"
     ],
-    "regra": "Imunidade GLOBAL de 1 hora, contada a partir do INÍCIO dos 10 minutos. Ward Medic dá 2/4/8 alvos com uma rolagem só."
+    "regra": "Imunidade GLOBAL de 1 hora, contada a partir do INÍCIO dos 10 minutos. Ward Medic dá 2/4/8 alvos com uma rolagem só.",
+    "requirements": [
+      {
+        "when": "proficiency:medicine:trained",
+        "label": "TROVADOR-ASSISTANT.Req.MedicineTrained"
+      },
+      {
+        "anyOf": [
+          "item:healers-toolkit",
+          "item:marvelous-medicines",
+          "item:healers-tools"
+        ],
+        "label": "TROVADOR-ASSISTANT.Req.HealersTools"
+      }
+    ]
   },
   "battle-medicine": {
     "label": "TROVADOR-ASSISTANT.Action.BattleMedicine",
@@ -89,6 +102,20 @@
     "cooldowns": [
       "battle-medicine-immunity"
     ],
-    "regra": "1 ação, NÃO remove wounded, e a imunidade é de 1 dia e só ao SEU Battle Medicine. RESOLUÇÃO: puxa o fluxo do Tratar Ferimentos, porque Medicina de Batalha É uma ação de Treat Wounds — mesma perícia, mesmo DC, mesma tabela de cura. O PF2e 8.5 não registra `battleMedicine` em game.pf2e.actions (confirmado pelo probe do Will), então apontar para `treat-wounds` não é atalho: é o caminho certo. `announce` manda o card da Medicina de Batalha antes, para o chat não dizer 'Treat Wounds' e confundir a mesa."
+    "regra": "1 ação, NÃO remove wounded, e a imunidade é de 1 dia e só ao SEU Battle Medicine. RESOLUÇÃO: puxa o fluxo do Tratar Ferimentos, porque Medicina de Batalha É uma ação de Treat Wounds — mesma perícia, mesmo DC, mesma tabela de cura. O PF2e 8.5 não registra `battleMedicine` em game.pf2e.actions (confirmado pelo probe do Will), então apontar para `treat-wounds` não é atalho: é o caminho certo. `announce` manda o card da Medicina de Batalha antes, para o chat não dizer 'Treat Wounds' e confundir a mesa.",
+    "requirements": [
+      {
+        "when": "feat:battle-medicine",
+        "label": "TROVADOR-ASSISTANT.Req.FeatBattleMedicine"
+      },
+      {
+        "anyOf": [
+          "item:healers-toolkit",
+          "item:marvelous-medicines",
+          "item:healers-tools"
+        ],
+        "label": "TROVADOR-ASSISTANT.Req.HealersTools"
+      }
+    ]
   }
 }
