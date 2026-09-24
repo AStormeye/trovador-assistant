@@ -9,6 +9,10 @@ import { SystemAdapter } from "../../core/SystemAdapter.js";
 import { log, setting, SETTINGS } from "../../core/constants.js";
 import { medir, temLinhaDeEfeito } from "./distance.js";
 import { membros, tokensDe, universo, ehAliado, ehDisposto, reachDesarmado } from "./party.js";
+import { procurarCooldown, aplicarCooldown, limparCooldown, temFeat, imuneA } from "./effects.js";
+import { registrarVigias, dispararShieldBlock, temCantripShieldAtivo, SHIELD } from "./reactions.js";
+import { possuiAcao } from "./actions.js";
+import { CooldownRegistry } from "../../core/CooldownRegistry.js";
 
 export class PF2eAdapter extends SystemAdapter {
   static get systemId() { return "pf2e"; }
@@ -16,8 +20,8 @@ export class PF2eAdapter extends SystemAdapter {
   activate() {
     log.info(`PF2e ${game.system.version} sobre Foundry ${game.version}`);
     this.#avisarSettingsDoSistema();
-    // TODO(FASE 4): registerReactionWatchers — Shield Block.
-    // TODO(FASE 5): injectSheetUI / injectChatButtons.
+    this.registerReactionWatchers();
+    // TODO(FASE 5): injectChatButtons.
   }
 
   /**
@@ -109,7 +113,44 @@ export class PF2eAdapter extends SystemAdapter {
     } catch { return "untrained"; }
   }
 
-  // TODO(FASE 4): applyEffect, findCooldownEffect, isImmuneTo, checkApplicability,
-  //               registerReactionWatchers
+  // --- efeitos e cooldowns (FASE 4) -----------------------------------------
+
+  hasFeat(ator, slug) { return temFeat(ator, slug); }
+  /** Só para a etiqueta "na ficha" do painel; o casamento real é FASE 5. */
+  hasAction(ator, spec) { return possuiAcao(ator, spec); }
+  isImmuneTo(ator, efeitoOuSlug) { return imuneA(ator, efeitoOuSlug); }
+  findCooldown(ator, definicao, origemAtor) { return procurarCooldown(ator, definicao, origemAtor); }
+  async applyCooldown(portador, definicao, contexto) { return aplicarCooldown(portador, definicao, contexto); }
+  async clearCooldown(portador, definicao, origemAtor) { return limparCooldown(portador, definicao, origemAtor); }
+
+  /**
+   * Por que este alvo não pode receber a ação agora.
+   *
+   * É o gancho que o TargetResolver já esperava desde a FASE 3: é ele que faz a
+   * lista de alvos dizer "imune a Tratar Ferimentos até 14:20" em vez de só
+   * esconder ou mostrar o aliado sem explicação.
+   */
+  checkApplicability(alvoAtor, spec, origemAtor) {
+    for (const id of spec?.cooldowns ?? []) {
+      const c = CooldownRegistry.consultar(id, { origem: origemAtor, alvo: alvoAtor, adaptador: this });
+      if (c.ativo) return { status: "immune", detalhe: c.detalhe, endsAt: c.endsAt };
+    }
+    // Imunidade nativa do sistema (IWR), se a ação declarar um efeito.
+    if (spec?.effectUuid && this.isImmuneTo(alvoAtor, spec.effectUuid)) {
+      return { status: "immune", detalhe: null, endsAt: null };
+    }
+    return null;
+  }
+
+  /** Shield Block (pedido 4). Ver o comentário longo em reactions.js. */
+  registerReactionWatchers() {
+    registrarVigias((ator) => CooldownRegistry.aplicar(SHIELD.ID_RECARGA, {
+      origem: ator, alvo: ator, adaptador: this,
+    }));
+  }
+
+  async triggerShieldBlock(ator, opcoes) { return dispararShieldBlock(ator, opcoes); }
+  hasShieldCantrip(ator) { return temCantripShieldAtivo(ator); }
+
   // TODO(FASE 5): matchAction, rollCheck, applyHealing, injectSheetUI
 }

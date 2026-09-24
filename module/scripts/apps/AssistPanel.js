@@ -1,0 +1,389 @@
+/**
+ * O painel do assistente — o pedido 2 do Will ("abrir a janela de pop-up para
+ * resolver o efeito"), construído já na forma definitiva.
+ *
+ * Ele junta, numa tela só, o que as fases anteriores produziram separadas:
+ *
+ *   - o CATÁLOGO (FASE 4/5) à esquerda: o que este personagem pode fazer;
+ *   - os ALVOS (FASE 3) à direita: quem está no alcance, quem não está e POR QUÊ;
+ *   - as IMUNIDADES (FASE 4) em cada linha: "imune a Tratar Ferimentos até 14:20".
+ *
+ * Decisão de UX herdada do TargetResolver e mantida aqui: **nada é escondido**.
+ * Um aliado imune continua na lista, apagado e com o motivo escrito. Esconder
+ * faria o jogador perguntar "cadê o Bighorn?"; mostrar responde antes.
+ *
+ * O que ainda NÃO existe aqui é a resolução: rolar o teste, aplicar a cura,
+ * mandar o card para o chat. Isso é FASE 5. O botão "Resolver" existe, está
+ * desabilitado e diz por quê — é a casca definitiva, não um protótipo a jogar
+ * fora. Os botões de imunidade, esses sim, já funcionam: são a alavanca de
+ * teste da FASE 4.
+ */
+
+import { MODULE_ID, log, t, rotulo } from "../core/constants.js";
+import { ActionCatalog } from "../core/ActionCatalog.js";
+import { CooldownRegistry } from "../core/CooldownRegistry.js";
+import { resolver as resolverAlvos } from "../core/TargetResolver.js";
+import { TimeService } from "../core/TimeService.js";
+
+const { ApplicationV2 } = foundry.applications.api;
+const esc = (v) => foundry.utils.escapeHTML(String(v ?? ""));
+
+export class AssistPanel extends ApplicationV2 {
+  /** @type {Token} */            #token = null;
+  /** @type {string|null} */      #acaoId = null;
+  /** @type {Set<string>} */      #selecao = new Set();
+
+  constructor(token, options = {}) {
+    super(options);
+    this.#token = token;
+  }
+
+  static DEFAULT_OPTIONS = {
+    id: "trovador-assist-panel",
+    classes: ["trovador-assistant", "ta-assist"],
+    tag: "div",
+    window: {
+      title: "TROVADOR-ASSISTANT.Assist.Button",
+      icon: "fa-solid fa-hand-holding-medical",
+      resizable: true,
+      contentClasses: ["ta-assist-conteudo"],
+    },
+    position: { width: 780, height: 580 },
+    actions: {
+      escolherAcao: AssistPanel.#escolherAcao,
+      alternarAlvo: AssistPanel.#alternarAlvo,
+      aplicar: AssistPanel.#aplicar,
+      limpar: AssistPanel.#limpar,
+      shieldBlock: AssistPanel.#shieldBlock,
+      resolver: AssistPanel.#resolver,
+      atualizar: AssistPanel.#atualizar,
+      focar: AssistPanel.#focar,
+    },
+  };
+
+  get token() { return this.#token; }
+  get actor() { return this.#token?.actor ?? null; }
+  get title() { return t("Assist.Title", { nome: this.#token?.name ?? "?" }); }
+
+  get #adaptador() { return game.modules.get(MODULE_ID)?.api?.adapter ?? null; }
+
+  /** Troca o token sem abrir outra janela — é assim que o painel do Mestre usa. */
+  async trocarToken(token) {
+    this.#token = token;
+    this.#selecao.clear();
+    return this.render({ force: true });
+  }
+
+  // --- contexto -------------------------------------------------------------
+
+  async _prepareContext() {
+    const adaptador = this.#adaptador;
+    const ator = this.actor;
+
+    const acoes = ActionCatalog.ativas.map((spec) => ({
+      id: spec.id,
+      nome: rotulo(spec.label, spec.id),
+      possui: adaptador?.hasAction?.(ator, spec) ?? null,
+      selecionada: spec.id === this.#acaoId,
+      cooldowns: spec.cooldowns ?? [],
+    }));
+
+    const spec = this.#acaoId ? ActionCatalog.obter(this.#acaoId) : null;
+
+    let alvos = null;
+    let erro = null;
+    if (spec) {
+      try {
+        alvos = resolverAlvos(this.#token, spec.targeting ?? {}, { adapter: adaptador, spec });
+      } catch (err) {
+        erro = err?.message ?? String(err);
+        log.warn("painel: resolução de alvos falhou —", erro);
+      }
+    }
+
+    // Seleção default: os elegíveis, até o teto. Poupa o clique no caso comum
+    // (um alvo só) sem tirar a escolha de quem tem Ward Medic.
+    if (alvos && !this.#selecao.size) {
+      for (const c of alvos.elegiveis.slice(0, alvos.maxAlvos)) this.#selecao.add(c.tokenId);
+    }
+
+    const emVigor = ator && adaptador
+      ? CooldownRegistry.panorama(ator, { origem: ator, adaptador })
+      : [];
+
+    return {
+      token: this.#token,
+      ator,
+      inerte: !adaptador,
+      acoes,
+      spec,
+      alvos,
+      erro,
+      emVigor,
+      selecao: this.#selecao,
+      agora: TimeService.format(),
+      temShield: adaptador?.hasShieldCantrip?.(ator) ?? false,
+    };
+  }
+
+  // --- desenho --------------------------------------------------------------
+
+  async _renderHTML(ctx) {
+    return [
+      `<div class="ta-assist-grade">`,
+      this.#colunaAcoes(ctx),
+      this.#colunaAlvos(ctx),
+      `</div>`,
+      this.#rodape(ctx),
+    ].join("");
+  }
+
+  _replaceHTML(resultado, conteudo) {
+    conteudo.innerHTML = resultado;
+  }
+
+  #colunaAcoes(ctx) {
+    const linhas = ctx.acoes.map((a) => {
+      const tag = a.possui === true ? `<span class="ta-tag ta-tag-ok">${t("Assist.Owned")}</span>`
+                : a.possui === false ? `<span class="ta-tag">${t("Assist.NotOwned")}</span>`
+                : "";
+      return `<li class="ta-acao" data-action="escolherAcao" data-acao-id="${esc(a.id)}"` +
+             ` data-selecionada="${a.selecionada}" data-possui="${a.possui}">` +
+             `<span class="ta-acao-nome">${esc(a.nome)}</span>${tag}</li>`;
+    });
+    const vazio = `<li class="ta-vazio">${t("Assist.NoActions")}</li>`;
+
+    const vigor = ctx.emVigor.length
+      ? ctx.emVigor.map((c) => `<li class="ta-vigor">${esc(c.detalhe ?? c.id)}</li>`).join("")
+      : `<li class="ta-vazio">${t("Assist.NoCooldowns")}</li>`;
+
+    return [
+      `<aside class="ta-coluna ta-coluna-acoes">`,
+      `<h3>${t("Assist.Actions")}</h3>`,
+      `<ul class="ta-lista-acoes">${linhas.length ? linhas.join("") : vazio}</ul>`,
+      `<h3>${t("Assist.Cooldowns")}</h3>`,
+      `<ul class="ta-lista-vigor">${vigor}</ul>`,
+      `</aside>`,
+    ].join("");
+  }
+
+  #colunaAlvos(ctx) {
+    const cabeca = [
+      `<header class="ta-cabecalho">`,
+      `<img src="${esc(ctx.token?.document?.texture?.src ?? ctx.ator?.img ?? "")}" alt="">`,
+      `<div><p class="ta-titulo">${esc(ctx.token?.name ?? "—")}</p>`,
+      `<p class="ta-motivo">${esc(ctx.agora)}</p></div>`,
+      `<button type="button" class="ta-botao-leve" data-action="atualizar">` +
+        `<i class="fa-solid fa-rotate"></i> ${t("Assist.Refresh")}</button>`,
+      `</header>`,
+    ].join("");
+
+    if (ctx.inerte) {
+      return `<section class="ta-coluna ta-coluna-alvos">${cabeca}` +
+             `<p class="ta-aviso">${t("Assist.Inert")}</p></section>`;
+    }
+    if (ctx.erro) {
+      return `<section class="ta-coluna ta-coluna-alvos">${cabeca}` +
+             `<p class="ta-aviso">${esc(ctx.erro)}</p></section>`;
+    }
+    if (!ctx.spec) {
+      return `<section class="ta-coluna ta-coluna-alvos">${cabeca}` +
+             `<p class="ta-vazio">${t("Assist.PickAction")}</p></section>`;
+    }
+
+    const a = ctx.alvos;
+    const unidade = canvas?.grid?.units ?? "ft";
+    const resumo = `<p class="ta-resumo">` +
+      `${t("Assist.Range", { alcance: a.alcance, unidade })} · ` +
+      `${t("Assist.MaxTargets", { n: a.maxAlvos })} · ` +
+      `${t("Assist.Eligible", { n: a.elegiveis.length, total: a.candidatos.length })}` +
+      `</p>`;
+
+    const itens = a.candidatos.map((c) => {
+      const marcado = this.#selecao.has(c.tokenId);
+      const motivo = c.reason ? `<span class="ta-motivo">${esc(c.reason)}</span>` : "";
+      const distancia = c.isSelf
+        ? t("Assist.Self")
+        : (Number.isFinite(c.distance) ? `${c.distance} ${esc(unidade)}` : "?");
+      return [
+        `<li class="ta-candidato" data-status="${esc(c.status)}" data-token-id="${esc(c.tokenId)}"`,
+        ` data-bloqueado="${c.blocked}" data-marcado="${marcado}"`,
+        ` data-action="alternarAlvo">`,
+        `<i class="ta-marca fa-solid ${marcado ? "fa-square-check" : "fa-square"}"></i>`,
+        `<img src="${esc(c.img)}" alt="">`,
+        `<div class="ta-candidato-texto"><span class="ta-candidato-nome">${esc(c.name)}</span>${motivo}</div>`,
+        `<span class="ta-distancia">${distancia}</span>`,
+        `<button type="button" class="ta-botao-leve" data-action="focar" data-token-id="${esc(c.tokenId)}"`,
+        ` data-tooltip="${t("Assist.Focus")}"><i class="fa-solid fa-crosshairs"></i></button>`,
+        `</li>`,
+      ].join("");
+    });
+
+    const lista = itens.length
+      ? `<ul class="ta-lista-alvos">${itens.join("")}</ul>`
+      : `<p class="ta-vazio">${t("Assist.NoCandidates")}</p>`;
+
+    return `<section class="ta-coluna ta-coluna-alvos">${cabeca}${resumo}${lista}</section>`;
+  }
+
+  #rodape(ctx) {
+    const spec = ctx.spec;
+    const temCooldown = !!spec?.cooldowns?.length;
+    const n = this.#selecao.size;
+    const max = ctx.alvos?.maxAlvos ?? 1;
+
+    const botoes = [
+      `<button type="button" data-action="resolver" disabled ` +
+        `data-tooltip="${t("Assist.ResolvePending")}">` +
+        `<i class="fa-solid fa-dice-d20"></i> ${t("Assist.Resolve")}</button>`,
+      `<button type="button" data-action="aplicar" ${temCooldown ? "" : "disabled"}>` +
+        `<i class="fa-solid fa-hourglass-start"></i> ${t("Assist.Apply")}</button>`,
+      `<button type="button" data-action="limpar" ${temCooldown ? "" : "disabled"}>` +
+        `<i class="fa-solid fa-hourglass-end"></i> ${t("Assist.Clear")}</button>`,
+    ];
+    if (ctx.temShield) {
+      botoes.push(`<button type="button" data-action="shieldBlock">` +
+        `<i class="fa-solid fa-shield-halved"></i> ${t("Assist.ShieldBlock")}</button>`);
+    }
+
+    return `<footer class="ta-rodape">` +
+      `<span class="ta-motivo">${spec ? t("Assist.Selected", { n, max }) : ""}</span>` +
+      `<div class="ta-botoes">${botoes.join("")}</div></footer>`;
+  }
+
+  // --- ações ----------------------------------------------------------------
+
+  /** Recalcula os candidatos na hora da ação: a cena pode ter mudado. */
+  #recalcular() {
+    const spec = this.#acaoId ? ActionCatalog.obter(this.#acaoId) : null;
+    if (!spec) return null;
+    try {
+      return resolverAlvos(this.#token, spec.targeting ?? {}, { adapter: this.#adaptador, spec });
+    } catch (err) {
+      ui.notifications?.error(err?.message ?? String(err));
+      return null;
+    }
+  }
+
+  static async #escolherAcao(_evento, alvo) {
+    const id = alvo?.dataset?.acaoId;
+    if (!id || id === this.#acaoId) return;
+    this.#acaoId = id;
+    this.#selecao.clear();
+    await this.render();
+  }
+
+  static async #alternarAlvo(_evento, alvo) {
+    const id = alvo?.dataset?.tokenId;
+    if (!id) return;
+    if (this.#selecao.has(id)) {
+      this.#selecao.delete(id);
+    } else {
+      const max = this.#recalcular()?.maxAlvos ?? 1;
+      // Ao estourar o teto, o mais antigo sai. Clicar nunca é recusado em
+      // silêncio — seria o tipo de UI que faz o jogador clicar duas vezes.
+      while (this.#selecao.size >= max) this.#selecao.delete(this.#selecao.values().next().value);
+      this.#selecao.add(id);
+    }
+    await this.render();
+  }
+
+  static async #focar(evento, alvo) {
+    evento.stopPropagation();
+    const token = canvas?.tokens?.get(alvo?.dataset?.tokenId);
+    if (!token) return;
+    await canvas.animatePan({ x: token.center.x, y: token.center.y, duration: 250 });
+    token.control({ releaseOthers: true });
+  }
+
+  static async #atualizar() { await this.render(); }
+
+  static async #aplicar() {
+    const spec = this.#acaoId ? ActionCatalog.obter(this.#acaoId) : null;
+    if (!spec) return;
+    const ids = spec.cooldowns ?? [];
+    if (!ids.length) return void ui.notifications?.info(t("Assist.NoCooldownForAction"));
+
+    const resultado = this.#recalcular();
+    const escolhidos = (resultado?.candidatos ?? []).filter((c) => this.#selecao.has(c.tokenId));
+    if (!escolhidos.length) return void ui.notifications?.warn(t("Assist.SelectTargetFirst"));
+
+    // O carimbo do INÍCIO da atividade, um só para todos os alvos: a imunidade
+    // do Tratar Ferimentos dura 1 hora a partir de quando o tratamento COMEÇOU,
+    // não de quando terminou — "once per hour, not once per 70 minutes" (A4).
+    const inicio = TimeService.now();
+    let aplicados = 0;
+    for (const c of escolhidos) {
+      for (const id of ids) {
+        try {
+          await CooldownRegistry.aplicar(id, {
+            origem: this.actor, alvo: c.actor, adaptador: this.#adaptador, inicioEm: inicio,
+          });
+          aplicados++;
+        } catch (err) {
+          log.error(`aplicar ${id} em ${c.name}:`, err?.message ?? err);
+          ui.notifications?.error(`${c.name}: ${err?.message ?? err}`);
+        }
+      }
+    }
+    if (aplicados) ui.notifications?.info(t("Assist.Applied", { n: aplicados }));
+    await this.render();
+  }
+
+  static async #limpar() {
+    const spec = this.#acaoId ? ActionCatalog.obter(this.#acaoId) : null;
+    if (!spec?.cooldowns?.length) return;
+    const resultado = this.#recalcular();
+    const escolhidos = (resultado?.candidatos ?? []).filter((c) => this.#selecao.has(c.tokenId));
+    if (!escolhidos.length) return void ui.notifications?.warn(t("Assist.SelectTargetFirst"));
+
+    for (const c of escolhidos) {
+      for (const id of spec.cooldowns) {
+        try {
+          await CooldownRegistry.limpar(id, { origem: this.actor, alvo: c.actor, adaptador: this.#adaptador });
+        } catch (err) {
+          log.error(`limpar ${id} em ${c.name}:`, err?.message ?? err);
+        }
+      }
+    }
+    ui.notifications?.info(t("Assist.Cleared"));
+    await this.render();
+  }
+
+  static async #shieldBlock() {
+    const feito = await this.#adaptador?.triggerShieldBlock?.(this.actor, { manual: true });
+    ui.notifications?.[feito ? "info" : "warn"](t(feito ? "Assist.ShieldDone" : "Assist.ShieldNone"));
+    await this.render();
+  }
+
+  static async #resolver() {
+    ui.notifications?.info(t("Assist.ResolvePending"));
+  }
+}
+
+/** Um painel por token; reabrir traz o mesmo à frente em vez de empilhar. */
+const abertos = new Map();
+
+export function abrirPainel(token) {
+  if (!token) { ui.notifications?.warn(t("Assist.NoToken")); return null; }
+  const chave = token.id ?? token.actor?.id ?? "?";
+  let painel = abertos.get(chave);
+  if (painel && painel.rendered) { painel.bringToFront?.(); return painel; }
+  painel = new AssistPanel(token, { id: `trovador-assist-${chave}` });
+  abertos.set(chave, painel);
+  painel.render({ force: true });
+  return painel;
+}
+
+/** Aceita token, TokenDocument ou ator — a API pública é tolerante. */
+export function abrirPara(algo) {
+  if (!algo) return abrirPainel(canvas?.tokens?.controlled?.[0] ?? null);
+  if (algo.object?.actor) return abrirPainel(algo.object);       // TokenDocument
+  if (algo.actor) return abrirPainel(algo);                      // Token
+  if (algo.documentName === "Actor") {
+    const token = algo.getActiveTokens?.(true, false)?.[0] ?? algo.getActiveTokens?.()?.[0];
+    if (!token) { ui.notifications?.warn(t("Assist.NoTokenForActor")); return null; }
+    return abrirPainel(token);
+  }
+  return abrirPainel(null);
+}

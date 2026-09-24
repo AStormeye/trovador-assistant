@@ -12,7 +12,7 @@ próximo agente lê.
 | 1 | Scaffold (módulo carrega) | **concluída** | 2026-09-18 | Claude |
 | 2 | TimeService + Diagnostics | **concluída** | 2026-09-24 | Claude |
 | 3 | TargetResolver (pedido 1) | **concluída** | 2026-09-24 | Claude |
-| 4 | CooldownRegistry (pedidos 3 e 4) | pendente | | |
+| 4 | CooldownRegistry (pedidos 3 e 4) + painel | **código pronto, teste em mesa pendente** | 2026-09-24 | Claude |
 | 5 | ActionCatalog + ResolutionEngine + AssistDialog (pedido 2) | pendente | | |
 | 6 | PendingQueue + PendingPanel (pedido 6) | pendente | | |
 | 7 | Ampliação do catálogo | pendente | | |
@@ -51,6 +51,27 @@ próximo agente lê.
   `main`. Instruções de push em `GIT.md`. **Esta sessão não pode apagar arquivos
   na pasta do Will**, então cada comando git deixa locks e temporários que são
   movidos para `_to_delete/` — o Will apaga quando puder.
+
+- **FASE 4 — código escrito, 0.4.0 empacotada (2026-09-24).** Imunidades e
+  recargas funcionando no papel: Tratar Ferimentos global de 1 h, Medicina de
+  Batalha por curandeiro de 1 dia, Escudo com recarga de 10 min disparada pelo
+  Shield Block. Os feats que mudam a regra (Continual Recovery, Godless Healing)
+  entram por `overrides`, como dado. **Nada foi exercitado dentro do Foundry
+  ainda** — ver P7 abaixo.
+- **O painel entrou nesta fase, a pedido do Will**, e já na forma definitiva:
+  botão na ficha, botão no HUD do token, e painel do Mestre no menu à esquerda
+  com os tokens que não estão sob ownership de jogador. O botão "Resolver"
+  existe e está desabilitado — a rolagem é a FASE 5.
+- **Novo teste fora do Foundry: `node testes/i18n.test.mjs`.** Confere paridade
+  pt-BR/inglês e se toda chave usada no código e nos DADOS existe nos dois
+  idiomas. Na primeira execução pegou `Shield.NoCantrip` e `Shield.Applied`,
+  usadas pelo Shield Block e inexistentes nos dois arquivos — defeito que o teste
+  em mesa nunca pegaria, porque uma chave faltando não quebra nada, só imprime a
+  chave crua.
+- **Resíduo de documentação corrigido.** O "Como testar" da FASE 4 ainda mandava
+  conferir a "varredura de segurança", que foi descartada na própria fase. Vale a
+  tarefa 4: o módulo não varre nem apaga efeito vencido; ele pergunta
+  `!e.isExpired`. Registrado no bloco de análise de consistência da FASE 4.
 
 ## Bloqueios / decisões pendentes (aguardando o Will)
 
@@ -122,6 +143,26 @@ próximo agente lê.
   de **parede sólida**, e um inimigo. Rodar `research/fase3-teste-alvos.js`
   (`await TA3.tudo()`). O que precisa bater: a régua do módulo igual à do
   sistema em todas as linhas, e cada alvo com o estado certo.
+
+- **P7 — Instalar a 0.4.0 e rodar o roteiro da FASE 4.** O pacote está em
+  `_instalar\trovador-assistant` (e o zip ao lado). Depois de arrastar por cima
+  da pasta do módulo: **`sudo systemctl restart foundryvtt` e Ctrl+Shift+R** — o
+  Foundry lê o manifesto na subida do serviço e o navegador guarda o JS antigo;
+  foi assim que perdemos uma rodada na 0.3.0.
+  1. Confirmar que o console diz `Trovador Assistant 0.4.0 pronto (pf2e)` e que
+     aparecem as linhas "N ações no catálogo" e "N definições de cooldown".
+  2. Abrir o painel pelos **três** caminhos: ficha, HUD do token, e o botão novo
+     no menu de controles à esquerda (só o Mestre vê).
+  3. No painel do Mestre, conferir que **os personagens dos jogadores não
+     aparecem** na lista, e que aparecem ao marcar "incluir tokens de jogador".
+  4. Colar `research/fase4-teste-cooldowns.js` no console e rodar
+     `await TA4.roteiro("Curandeiro", "Outro curandeiro", "Paciente")` — ele
+     imprime OK/FALHA para a imunidade global e para a por curandeiro.
+  5. Escudo: lançar o cantrip e deixar expirar → **sem** recarga. Lançar e usar
+     `TA4.shield()` → cantrip some e a recarga de 10 min aparece. Adiantar 10 min
+     → a recarga some.
+  6. Repetir o passo 4 com um **encontro aberto** e adiantar 1 h: é o reteste do
+     A17.
 
 - **P5 — Publicar no GitHub.** O repo local está pronto; falta criar
   `AStormeye/trovador-assistant` e dar push (só o Will tem as credenciais).

@@ -46,12 +46,93 @@ sistema como motor** (R5), com escopo global vs per-origin correto (A3).
   liberar o cantrip (via `!e.isExpired`) e a varredura de segurança deve limpar
   o efeito.
 
+## Análise de consistência (§4.1) — feita antes de codar
+
+- **Resíduo encontrado (corrigido aqui em texto, não em código):** o "Como
+  testar" acima ainda manda conferir que *"a varredura de segurança deve limpar
+  o efeito"*, mas a tarefa 4 desta mesma fase diz que a varredura **não existe
+  mais** — foi substituída pelo `refreshEffectsDuringCombat` da FASE 2. Vale a
+  tarefa 4. O teste correto é: com `removeExpiredEffects` desligada, o efeito
+  vencido **continua pendurado no ator** (é o comportamento do sistema, e o
+  módulo não o apaga), mas o módulo **ainda libera a ação**, porque toda consulta
+  pergunta `!e.isExpired` e não a mera presença.
+- **Lacuna encontrada:** nenhum documento especificava onde o painel abre. Foi
+  ao Will, e ele respondeu: ficha, HUD do token e um painel do Mestre no menu à
+  esquerda com os tokens que não estão sob ownership de jogador. Implementado
+  nesta fase (adiantando a casca do AssistDialog, que era da FASE 5, a pedido
+  dele — *"já o definitivo"*).
+- **Ambiguidade:** `appliesTo` só aparecia em `cooldowns.json`, sem definição em
+  `01_ARQUITETURA.md`. Congelado assim: `"origin"` = o efeito mora em quem age
+  (Escudo); ausente = mora no alvo (as duas imunidades de cura).
+- Nenhuma contradição com D1–D10.
+
+## Checklist de requisitos (§4.2)
+
+- [x] **"imunidade global vs por curandeiro"** é verificável sem abrir o código:
+      dois curandeiros, um paciente, e a pergunta "o segundo também está
+      bloqueado?". `TA4.escopo()` imprime a tabela com o esperado ao lado.
+- [x] **O critério cobre o caso de falha**, não só o feliz: a Medicina de
+      Batalha tem de deixar o segundo curandeiro LIVRE. Um motor que bloqueasse
+      tudo passaria no teste do Tratar Ferimentos e falharia neste.
+- [x] **"o Escudo que só expira não gera recarga"** é um requisito negativo
+      explícito, e está escrito como teste.
+- [ ] **"o tempo reduz de verdade" dentro de um encontro** — o critério existe
+      (adiantar 1 h com combate aberto), mas depende do A17, que é da FASE 2.
+      Não é caso-limite desta fase; fica como reteste de regressão.
+- [ ] **Caso-limite conhecido e NÃO coberto pelo critério:** um cooldown
+      `anchor: "activity-start"` aplicado com `inicioEm` no passado. A FASE 6,
+      que suspende os 10 minutos do Tratar Ferimentos, é quem vai exercitar isso
+      de verdade; hoje o painel sempre passa `agora`.
+
 ## HANDOFF — FASE 4
 ```
-- Data / agente:
-- Status final:
+- Data / agente: 2026-09-24 / Claude (sessão Will)
+- Status final: CÓDIGO PRONTO, 0.4.0 empacotada, TESTE EM MESA PENDENTE.
+
 - O que foi feito:
+  · core/condicoes.js — avaliação de `when` (proficiency:, feat:, target-feat:,
+    reaction:, roll option) e `aplicarOverrides` (o último override que casa vence).
+  · core/CooldownRegistry.js — as cinco formas num modelo só; consultar/aplicar/
+    limpar/panorama; toda escrita via SocketBridge para o GM eleito (R7).
+  · adapters/pf2e/effects.js — procurar/aplicar/limpar cooldown usando o efeito
+    de compêndio como verdade, com `system.context.origin` para o escopo
+    per-origin e `system.start.value` para a âncora no início da atividade (A4).
+  · adapters/pf2e/reactions.js — Shield Block: vigia a queda de HP do escudo com
+    o cantrip ativo, encerra o cantrip, aplica a recarga. Botão manual no painel
+    como garantia.
+  · adapters/pf2e/actions.js — `possuiAcao`, só para a etiqueta "na ficha".
+  · data/cooldowns.json, data/catalog/{medicine,defense}.json — dados, não código.
+  · apps/AssistPanel.js — o painel definitivo (catálogo à esquerda, alvos à
+    direita com o motivo escrito, imunidades em vigor, rodapé de ações).
+  · apps/GMTokenPanel.js — a lista de tokens sem dono de jogador.
+  · apps/entrypoints.js — ficha, HUD do token, controles do Mestre.
+  · testes/i18n.test.mjs — paridade pt-BR/en e chaves órfãs.
+  · research/fase4-teste-cooldowns.js — o roteiro TA4.
+
 - O que ficou pendente:
+  · TESTE EM MESA da 0.4.0 — nada aqui foi exercitado dentro do Foundry.
+  · A detecção AUTOMÁTICA do Shield Block é heurística (queda de HP do escudo
+    com o cantrip ativo). Se o PF2e 8.5 passar a emitir um gancho próprio para a
+    reação, troque por ele.
+  · O botão "Resolver" está desabilitado — FASE 5.
+  · A injeção do botão na ficha é feita no DOM (`.window-header`), porque o
+    gancho de header controls do ApplicationV2 é nomeado pela classe da janela.
+    Se o PF2e mudar o cabeçalho, é aqui que quebra.
+
 - Decisões tomadas (e por quê):
+  · O painel abre em TRÊS lugares, por pedido explícito do Will, e a casca é a
+    definitiva (não um painel de teste descartável).
+  · A seleção de alvos já vem marcada nos elegíveis até o teto: poupa o clique
+    no caso de um alvo só sem tirar a escolha de quem tem Ward Medic.
+  · Ao estourar o teto de alvos, o mais antigo sai em vez de o clique ser
+    recusado em silêncio.
+  · `hasAction` responde só à etiqueta "na ficha" e NÃO bloqueia nada: Tratar
+    Ferimentos é ação básica e pode não existir como item na ficha.
+
 - Próximo agente deve saber:
+  · A FASE 5 substitui `adapters/pf2e/actions.js` por um `matchAction` de
+    verdade e liga o botão "Resolver"; o painel não precisa ser reescrito, só o
+    rodapé e um bloco `resolution` no ActionSpec.
+  · `node testes/i18n.test.mjs` roda em 1 s e já pegou duas chaves faltando.
+    Rode antes de qualquer handoff.
 ```

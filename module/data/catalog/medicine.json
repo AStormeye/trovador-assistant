@@ -1,0 +1,35 @@
+{
+  "_leia-me": "Entradas de Medicine. Na FASE 4 elas trazem só alvo e cooldown — o bloco `resolution` (rolagem, DCs, cura) chega na FASE 5.",
+
+  "treat-wounds": {
+    "label": "TROVADOR-ASSISTANT.Action.TreatWounds",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["treat-wounds"], "itemTypes": ["action", "feat"] },
+    "activity": { "mode": "exploration", "durationSeconds": 600, "pending": true },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "allowSelf": true,
+      "maxTargets": {
+        "base": 1,
+        "scaling": [
+          { "when": "proficiency:medicine:expert", "value": 2 },
+          { "when": "proficiency:medicine:master", "value": 4 },
+          { "when": "proficiency:medicine:legendary", "value": 8 }
+        ]
+      }
+    },
+    "cooldowns": ["treat-wounds-immunity"],
+    "regra": "Imunidade GLOBAL de 1 hora, contada a partir do INÍCIO dos 10 minutos. Ward Medic dá 2/4/8 alvos com uma rolagem só."
+  },
+
+  "battle-medicine": {
+    "label": "TROVADOR-ASSISTANT.Action.BattleMedicine",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["battle-medicine"], "itemTypes": ["action", "feat"] },
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": { "rangeType": "touch", "allyOnly": true, "allowSelf": true },
+    "cooldowns": ["battle-medicine-immunity"],
+    "regra": "1 ação, NÃO remove wounded, e a imunidade é de 1 dia e só ao SEU Battle Medicine."
+  }
+}

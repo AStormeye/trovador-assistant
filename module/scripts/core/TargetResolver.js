@@ -12,6 +12,7 @@
  */
 
 import { log, SETTINGS, setting, t } from "./constants.js";
+import { avaliar } from "./condicoes.js";
 
 /** Fonte de verdade dos estados. A UI e o CSS seguem esta lista. */
 export const STATUS = {
@@ -74,34 +75,13 @@ function alcanceEfetivo(spec, origemToken, adaptador) {
   }
 }
 
-/** Escada de proficiência, do menor para o maior. */
-const RANKS = ["untrained", "trained", "expert", "master", "legendary"];
-
 /**
- * Avalia uma condição `when` do catálogo. Duas formas são aceitas:
- *
- *   "proficiency:medicine:expert"  → verdadeiro se o ator é Expert OU MELHOR
- *                                    naquela estatística;
- *   qualquer outra string          → roll option do sistema.
- *
- * A forma `proficiency:` existe porque foi ela que a arquitetura escreveu para
- * o Ward Medic, e porque roll options de proficiência dependem do domínio da
- * rolagem — fora de uma jogada elas simplesmente não estão lá. Foi esse o
- * motivo de o Ward Medic não escalar no primeiro teste da FASE 3.
+ * Avalia uma condição `when` do catálogo.
+ * A implementação mora em `condicoes.js`; aqui fica só o adaptador de assinatura,
+ * porque os testes e as fases anteriores já importavam daqui.
  */
-export function avaliarCondicao(when, origemAtor, adaptador) {
-  if (!when) return false;
-
-  if (when.startsWith("proficiency:")) {
-    const [, estatistica, exigido] = when.split(":");
-    const atual = adaptador?.getProficiencyRank?.(origemAtor, estatistica) ?? "untrained";
-    const i = RANKS.indexOf(atual);
-    const j = RANKS.indexOf(exigido);
-    return i >= 0 && j >= 0 && i >= j;
-  }
-
-  const opcoes = adaptador?.getRollOptions?.(origemAtor) ?? [];
-  return opcoes.includes(when);
+export function avaliarCondicao(when, origemAtor, adaptador, alvoAtor = null) {
+  return avaliar(when, { origem: origemAtor, alvo: alvoAtor, adaptador });
 }
 
 /**

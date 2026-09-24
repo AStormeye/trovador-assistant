@@ -107,6 +107,72 @@
         "NotApplicable": "this effect would do nothing here",
         "AlreadyAffected": "already under this effect"
       }
+    },
+    "Action": {
+      "TreatWounds": "Treat Wounds",
+      "BattleMedicine": "Battle Medicine",
+      "Shield": "Shield"
+    },
+    "Cooldown": {
+      "TreatWounds": "Treat Wounds",
+      "BattleMedicine": "Battle Medicine",
+      "Shield": "Shield",
+      "Active": "immune to {nome} until {ate} ({falta} left)",
+      "ActiveNoTime": "immune to {nome}"
+    },
+    "Assist": {
+      "Button": "Trovador Assistant",
+      "Title": "Assistant — {nome}",
+      "Actions": "Actions",
+      "Cooldowns": "In effect now",
+      "NoCooldowns": "Nothing in effect.",
+      "NoActions": "No actions in the catalog.",
+      "NoCandidates": "Nobody for this action in this scene.",
+      "PickAction": "Pick an action on the left.",
+      "Owned": "on sheet",
+      "NotOwned": "no item",
+      "Range": "range {alcance} {unidade}",
+      "MaxTargets": "up to {n} target(s)",
+      "Eligible": "{n} eligible of {total}",
+      "Selected": "{n} of {max} selected",
+      "Self": "you",
+      "Focus": "Center on the scene",
+      "Refresh": "Refresh",
+      "Resolve": "Resolve",
+      "ResolvePending": "Rolling and healing arrive in PHASE 5. For now the panel lists targets and applies immunities.",
+      "Apply": "Apply immunity",
+      "Clear": "Remove immunity",
+      "Applied": "{n} immunity(ies) applied.",
+      "Cleared": "Immunity removed.",
+      "NoCooldownForAction": "This action grants no immunity or cooldown — and the module will not invent one.",
+      "SelectTargetFirst": "Pick at least one target.",
+      "ShieldBlock": "Shield Block",
+      "ShieldDone": "Shield Block recorded: the cantrip ended and the 10-minute cooldown is running.",
+      "ShieldNone": "No active Spell Effect: Shield on this character.",
+      "NoToken": "Select a token first.",
+      "NoTokenForActor": "This character has no token in the current scene.",
+      "Inert": "No adapter covers this system — the module is inert.",
+      "Status": {
+        "eligible": "eligible",
+        "out-of-range": "out of range",
+        "immune": "immune",
+        "no-line-of-effect": "no line of effect",
+        "unwilling": "unwilling",
+        "not-applicable": "not applicable",
+        "already-affected": "already affected"
+      }
+    },
+    "GM": {
+      "Title": "Trovador — scene tokens",
+      "Control": "Trovador Assistant",
+      "Hint": "Tokens in this scene that no player controls.",
+      "Empty": "No unowned tokens in this scene.",
+      "PlayerOwned": "player-owned",
+      "ShowPlayers": "include player tokens"
+    },
+    "Shield": {
+      "NoCantrip": "{nome} is not under the Shield cantrip — there is nothing to block with.",
+      "Applied": "{nome} used Shield Block: the shield ends and the 10-minute cooldown is running."
     }
   }
 }

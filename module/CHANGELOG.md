@@ -2,6 +2,37 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.4.0] — 2026-09-24
+### Adicionado
+- **Imunidades e recargas (pedidos 3 e 4).** O módulo agora aplica, consulta e
+  deixa expirar as imunidades do Tratar Ferimentos (global, 1 hora), da Medicina
+  de Batalha (por curandeiro, 1 dia) e a recarga do Escudo (10 minutos). Quem
+  expira continua sendo o `EffectTracker` do próprio Pathfinder 2e: o módulo não
+  mantém relógio paralelo, e a imunidade aparece no painel de efeitos como
+  qualquer outra.
+- **Os feats que mudam a regra entram como dado, não como código.** Continual
+  Recovery torna a imunidade do Tratar Ferimentos *por curandeiro* e de 10
+  minutos; Godless Healing **no paciente** encurta a da Medicina de Batalha para
+  1 hora.
+- **Shield Block dispara a recarga sozinho.** Ao detectar o bloqueio, o cantrip
+  é encerrado e a recarga de 10 minutos começa. O cantrip que apenas expira não
+  gera recarga nenhuma — a regra não tem cooldown aí, e o módulo não inventa um.
+  A detecção automática é heurística; o botão manual no painel é a garantia.
+- **O painel do assistente, com três formas de abrir**, como o Will pediu:
+  botão no cabeçalho da **ficha**, botão no **HUD do token**, e um **painel do
+  Mestre no menu à esquerda** listando os tokens da cena que não estão sob
+  controle de jogador — para escolher da lista em vez de caçar no mapa.
+- **A lista de alvos agora explica a imunidade**: "imune a Tratar Ferimentos até
+  14:20 (faltam 43 min)", em vez de sumir com o aliado.
+- **`node testes/i18n.test.mjs`** — confere a paridade entre pt-BR e inglês e
+  que toda chave usada no código e nos dados existe nos dois. Já na estreia
+  pegou duas chaves faltando no Shield Block.
+
+### Ainda não
+O botão **Resolver** existe e está desabilitado: rolar o teste, aplicar a cura e
+mandar o card ao chat é a FASE 5. Suspender as atividades de 10 minutos é a
+FASE 6.
+
 ## [0.3.2] — 2026-09-24
 ### Corrigido
 - **Ward Medic não aumentava o número de alvos.** As condições do catálogo só

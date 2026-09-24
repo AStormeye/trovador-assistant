@@ -107,6 +107,72 @@
         "NotApplicable": "este efeito não faria nada aqui",
         "AlreadyAffected": "já está sob este efeito"
       }
+    },
+    "Action": {
+      "TreatWounds": "Tratar Ferimentos",
+      "BattleMedicine": "Medicina de Batalha",
+      "Shield": "Escudo"
+    },
+    "Cooldown": {
+      "TreatWounds": "Tratar Ferimentos",
+      "BattleMedicine": "Medicina de Batalha",
+      "Shield": "Escudo",
+      "Active": "imune a {nome} até {ate} (faltam {falta})",
+      "ActiveNoTime": "imune a {nome}"
+    },
+    "Assist": {
+      "Button": "Assistente do Trovador",
+      "Title": "Assistente — {nome}",
+      "Actions": "Ações",
+      "Cooldowns": "Em vigor agora",
+      "NoCooldowns": "Nada em vigor.",
+      "NoActions": "Nenhuma ação no catálogo.",
+      "NoCandidates": "Ninguém para esta ação nesta cena.",
+      "PickAction": "Escolha uma ação à esquerda.",
+      "Owned": "na ficha",
+      "NotOwned": "sem item",
+      "Range": "alcance {alcance} {unidade}",
+      "MaxTargets": "até {n} alvo(s)",
+      "Eligible": "{n} elegíveis de {total}",
+      "Selected": "{n} de {max} selecionados",
+      "Self": "você",
+      "Focus": "Centralizar na cena",
+      "Refresh": "Atualizar",
+      "Resolve": "Resolver",
+      "ResolvePending": "A rolagem e a cura chegam na FASE 5. Por ora, o painel mostra os alvos e aplica as imunidades.",
+      "Apply": "Aplicar imunidade",
+      "Clear": "Remover imunidade",
+      "Applied": "{n} imunidade(s) aplicada(s).",
+      "Cleared": "Imunidade removida.",
+      "NoCooldownForAction": "Esta ação não gera imunidade nem recarga — e o módulo não vai inventar uma.",
+      "SelectTargetFirst": "Escolha pelo menos um alvo.",
+      "ShieldBlock": "Shield Block",
+      "ShieldDone": "Shield Block registrado: o cantrip foi encerrado e a recarga de 10 minutos está valendo.",
+      "ShieldNone": "Não há Spell Effect: Shield ativo neste personagem.",
+      "NoToken": "Selecione um token primeiro.",
+      "NoTokenForActor": "Este personagem não tem token na cena atual.",
+      "Inert": "Nenhum adaptador cobre este sistema — o módulo está inerte.",
+      "Status": {
+        "eligible": "elegível",
+        "out-of-range": "fora de alcance",
+        "immune": "imune",
+        "no-line-of-effect": "sem linha de efeito",
+        "unwilling": "indisposto",
+        "not-applicable": "não se aplica",
+        "already-affected": "já afetado"
+      }
+    },
+    "GM": {
+      "Title": "Trovador — tokens da cena",
+      "Control": "Assistente do Trovador",
+      "Hint": "Tokens desta cena que não estão sob controle de nenhum jogador.",
+      "Empty": "Nenhum token sem dono nesta cena.",
+      "PlayerOwned": "de jogador",
+      "ShowPlayers": "incluir tokens de jogador"
+    },
+    "Shield": {
+      "NoCantrip": "{nome} não está sob o cantrip Escudo — não há nada para bloquear.",
+      "Applied": "{nome} usou Shield Block: o escudo some e a recarga de 10 minutos está valendo."
     }
   }
 }

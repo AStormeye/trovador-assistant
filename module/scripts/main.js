@@ -1,13 +1,17 @@
 /**
  * Trovador Assistant — bootstrap.
  *
- * FASE 3: além do tempo, o módulo já sabe dizer quem pode ser alvo de quê —
- * mas ainda não aplica nada. Ele instala
- * um listener de `updateWorldTime` (um só, no GM eleito), registra o socket e
- * passa a corrigir A17 — o Pathfinder 2e não expira efeitos por tempo enquanto
- * há um encontro ativo e iniciado.
+ * FASE 4: o módulo agora aplica e consulta IMUNIDADES e RECARGAS (pedidos 3 e
+ * 4), usando o `EffectTracker` do próprio sistema como motor de expiração, e
+ * já tem o PAINEL com os três caminhos de abertura (ficha, HUD do token,
+ * controles do Mestre).
  *
- * Ainda NÃO aplica efeitos nem cooldowns (FASES 4–5).
+ * O que ele faz até aqui: corrige A17 (o Pathfinder 2e não expira efeitos por
+ * tempo enquanto há encontro iniciado), diz quem pode ser alvo de quê e por
+ * quê, e aplica/remove as imunidades declaradas no catálogo.
+ *
+ * O que ainda NÃO faz: rolar o teste, aplicar cura e mandar o card ao chat
+ * (FASE 5); e suspender as atividades de 10 minutos (FASE 6).
  */
 
 import { MODULE_ID, MODULE_TITLE, log } from "./core/constants.js";
@@ -19,6 +23,11 @@ import { TimeService } from "./core/TimeService.js";
 import { executar as executarDiagnostico, comoTexto } from "./core/Diagnostics.js";
 import { resolver as resolverAlvos, descrever, STATUS } from "./core/TargetResolver.js";
 import { mostrarDiagnostico } from "./apps/DiagnosticsApp.js";
+import { ActionCatalog } from "./core/ActionCatalog.js";
+import { CooldownRegistry } from "./core/CooldownRegistry.js";
+import { abrirPara } from "./apps/AssistPanel.js";
+import { abrirPainelGM } from "./apps/GMTokenPanel.js";
+import { registrarEntradas } from "./apps/entrypoints.js";
 import { PF2eAdapter } from "./adapters/pf2e/PF2eAdapter.js";
 import { Dnd5eAdapter } from "./adapters/dnd5e/Dnd5eAdapter.js";
 
@@ -53,8 +62,12 @@ Hooks.once("setup", () => {
       describe: descrever,
       STATUS,
     },
-    // TODO(FASE 4): cooldowns — CooldownRegistry
-    // TODO(FASE 5): open(actorOrItem) — abre o AssistDialog
+    catalog: ActionCatalog,
+    cooldowns: CooldownRegistry,
+    /** Abre o painel para um token, um TokenDocument, um ator ou o selecionado. */
+    open: abrirPara,
+    /** Lista de tokens do Mestre (a mesma do botão no menu à esquerda). */
+    openGM: abrirPainelGM,
     // TODO(FASE 6): pending — PendingQueue
   };
   globalThis.TrovadorAssistant = mod.api;
@@ -62,12 +75,23 @@ Hooks.once("setup", () => {
   if (adapter) adapter.activate();
 });
 
-Hooks.once("ready", () => {
+Hooks.once("ready", async () => {
   checkSocketlib();
   checkConflicts();
 
   // Depois do `ready`: o calendário e o game.pf2e já existem.
   TimeService.init(registry.active);
+
+  // Os dados do catálogo são arquivos, não código (D6) — carregam em runtime.
+  await ActionCatalog.carregar();
+  await CooldownRegistry.carregar();
+
+  // Os handlers de socket são registrados em TODO cliente: quem executa é o GM
+  // eleito, mas quem chama pode ser qualquer um (R7).
+  if (!registry.inert) {
+    CooldownRegistry.registrarHandlers(registry.active);
+    registrarEntradas();
+  }
 
   log.info(`${MODULE_TITLE} ${game.modules.get(MODULE_ID).version} pronto`,
            registry.inert ? "(inerte)" : `(${registry.active.systemId})`);

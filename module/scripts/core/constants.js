@@ -44,6 +44,17 @@ export const t = (key, data) => {
   return data ? game.i18n.format(full, data) : game.i18n.localize(full);
 };
 
+/**
+ * Traduz uma chave JÁ COMPLETA, como as que o catálogo guarda em `label`
+ * ("TROVADOR-ASSISTANT.Action.TreatWounds"). Se a chave não existir, devolve a
+ * alternativa — um id cru na tela é feio, mas é melhor que a chave crua.
+ */
+export const rotulo = (chave, alternativa = "") => {
+  if (!chave) return alternativa;
+  const texto = game.i18n.localize(chave);
+  return texto === chave ? (alternativa || chave) : texto;
+};
+
 /** Lê uma setting sem explodir se ela ainda não foi registrada. */
 export const setting = (key, fallback = undefined) => {
   try { return game.settings.get(MODULE_ID, key); } catch { return fallback; }

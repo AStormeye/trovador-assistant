@@ -9,11 +9,13 @@
  * Rodar:  node testes/condicoes.test.mjs
  */
 import { avaliarCondicao, maxAlvos } from "../module/scripts/core/TargetResolver.js";
+import { avaliar, aplicarOverrides } from "../module/scripts/core/condicoes.js";
 
-// Dublê de adaptador: responde proficiência e roll options fixas.
-const adaptador = (rank, opcoes = []) => ({
+// Dublê de adaptador: proficiência, roll options e feats fixos.
+const adaptador = (rank, opcoes = [], feats = []) => ({
   getProficiencyRank: () => rank,
   getRollOptions: () => opcoes,
+  hasFeat: (ator, slug) => (ator?.feats ?? feats).includes(slug),
 });
 
 const ator = { nome: "dublê" };
@@ -40,11 +42,48 @@ conferir("expert NÃO satisfaz master",
 
 // --- roll options ---------------------------------------------------------
 conferir("roll option presente",
-  avaliarCondicao("feat:continual-recovery", ator, adaptador("trained", ["feat:continual-recovery"])), true);
+  avaliarCondicao("self:effect:heroism", ator, adaptador("trained", ["self:effect:heroism"])), true);
 conferir("roll option ausente",
-  avaliarCondicao("feat:continual-recovery", ator, adaptador("trained", [])), false);
+  avaliarCondicao("self:effect:heroism", ator, adaptador("trained", [])), false);
 conferir("condição vazia é falsa",
   avaliarCondicao("", ator, adaptador("legendary")), false);
+
+// --- feats: de quem age e do ALVO -----------------------------------------
+// Continual Recovery é feat de quem trata; Godless Healing é feat do paciente.
+const comFeat = (slugs) => ({ feats: slugs });
+conferir("feat de quem age, presente",
+  avaliar("feat:continual-recovery",
+    { origem: comFeat(["continual-recovery"]), adaptador: adaptador("expert") }), true);
+conferir("feat de quem age, ausente",
+  avaliar("feat:continual-recovery",
+    { origem: comFeat([]), adaptador: adaptador("expert") }), false);
+conferir("feat do ALVO, presente",
+  avaliar("target-feat:godless-healing",
+    { origem: comFeat([]), alvo: comFeat(["godless-healing"]), adaptador: adaptador("expert") }), true);
+conferir("feat do ALVO não é confundido com o de quem age",
+  avaliar("target-feat:godless-healing",
+    { origem: comFeat(["godless-healing"]), alvo: comFeat([]), adaptador: adaptador("expert") }), false);
+conferir("marcador de reação não é avaliado aqui",
+  avaliar("reaction:shield-block", { origem: comFeat([]), adaptador: adaptador("expert") }), false);
+
+// --- overrides: o último que casa vence ------------------------------------
+const treatWounds = {
+  scope: "global", durationSeconds: 3600,
+  overrides: [{ when: "feat:continual-recovery", scope: "per-origin", durationSeconds: 600 }],
+};
+const semFeat = aplicarOverrides(treatWounds, { origem: comFeat([]), adaptador: adaptador("expert") });
+conferir("Treat Wounds sem Continual Recovery → global 1 h", [semFeat.scope, semFeat.durationSeconds], ["global", 3600]);
+const comCR = aplicarOverrides(treatWounds, { origem: comFeat(["continual-recovery"]), adaptador: adaptador("expert") });
+conferir("Treat Wounds com Continual Recovery → per-origin 10 min", [comCR.scope, comCR.durationSeconds], ["per-origin", 600]);
+
+const battleMedicine = {
+  scope: "per-origin", durationSeconds: 86400,
+  overrides: [{ when: "target-feat:godless-healing", durationSeconds: 3600 }],
+};
+const bmNormal = aplicarOverrides(battleMedicine, { origem: comFeat([]), alvo: comFeat([]), adaptador: adaptador("expert") });
+conferir("Battle Medicine normal → per-origin 1 dia", [bmNormal.scope, bmNormal.durationSeconds], ["per-origin", 86400]);
+const bmGodless = aplicarOverrides(battleMedicine, { origem: comFeat([]), alvo: comFeat(["godless-healing"]), adaptador: adaptador("expert") });
+conferir("Battle Medicine com Godless Healing no PACIENTE → 1 hora", [bmGodless.scope, bmGodless.durationSeconds], ["per-origin", 3600]);
 
 // --- Ward Medic: a escada 1 / 2 / 4 / 8 -----------------------------------
 const wardMedic = {
