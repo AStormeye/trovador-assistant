@@ -63,16 +63,47 @@ function alcanceEfetivo(spec, origemToken, adaptador) {
   }
 }
 
+/** Escada de proficiência, do menor para o maior. */
+const RANKS = ["untrained", "trained", "expert", "master", "legendary"];
+
 /**
- * Quantos alvos a ação aceita. O `scaling` do ActionSpec cobre Ward Medic
- * (2/4/8 conforme a proficiência), resolvido por roll options.
+ * Avalia uma condição `when` do catálogo. Duas formas são aceitas:
+ *
+ *   "proficiency:medicine:expert"  → verdadeiro se o ator é Expert OU MELHOR
+ *                                    naquela estatística;
+ *   qualquer outra string          → roll option do sistema.
+ *
+ * A forma `proficiency:` existe porque foi ela que a arquitetura escreveu para
+ * o Ward Medic, e porque roll options de proficiência dependem do domínio da
+ * rolagem — fora de uma jogada elas simplesmente não estão lá. Foi esse o
+ * motivo de o Ward Medic não escalar no primeiro teste da FASE 3.
+ */
+export function avaliarCondicao(when, origemAtor, adaptador) {
+  if (!when) return false;
+
+  if (when.startsWith("proficiency:")) {
+    const [, estatistica, exigido] = when.split(":");
+    const atual = adaptador?.getProficiencyRank?.(origemAtor, estatistica) ?? "untrained";
+    const i = RANKS.indexOf(atual);
+    const j = RANKS.indexOf(exigido);
+    return i >= 0 && j >= 0 && i >= j;
+  }
+
+  const opcoes = adaptador?.getRollOptions?.(origemAtor) ?? [];
+  return opcoes.includes(when);
+}
+
+/**
+ * Quantos alvos a ação aceita. O `scaling` cobre o Ward Medic, que trata 2, 4
+ * ou 8 alvos conforme a proficiência em Medicine — com UMA rolagem só.
  */
 export function maxAlvos(spec, origemAtor, adaptador) {
   const cfg = spec.maxTargets ?? PADRAO.maxTargets;
   let n = cfg.base ?? 1;
-  const opcoes = new Set(adaptador?.getRollOptions?.(origemAtor) ?? []);
   for (const regra of cfg.scaling ?? []) {
-    if (opcoes.has(regra.when) && (regra.value ?? 0) > n) n = regra.value;
+    if ((regra.value ?? 0) > n && avaliarCondicao(regra.when, origemAtor, adaptador)) {
+      n = regra.value;
+    }
   }
   return n;
 }

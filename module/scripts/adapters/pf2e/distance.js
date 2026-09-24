@@ -134,24 +134,31 @@ export function temLinhaDeEfeito(origem, alvo) {
         origem.distanceTo(alvo) <= (canvas.grid?.distance ?? 5)) return true;
   } catch { /* segue para o teste geométrico */ }
 
-  const r = alvo.mechanicalBounds ?? alvo.bounds;
-  const recuo = Math.min((canvas.grid?.size ?? 100) * 0.2, (r?.width ?? 0) / 4, (r?.height ?? 0) / 4);
-  const pontos = [{ x: alvo.center.x, y: alvo.center.y }];
-  if (r) {
-    pontos.push(
+  // Amostra os DOIS lados. Só o centro da origem era assimétrico: um token
+  // Grande tem o centro no meio de quatro quadrados, e uma parede interna
+  // bloqueava saídas que na prática existem pelas bordas.
+  const pontos = (token) => {
+    const r = token.mechanicalBounds ?? token.bounds;
+    const saida = [{ x: token.center.x, y: token.center.y }];
+    if (!r) return saida;
+    const recuo = Math.min((canvas.grid?.size ?? 100) * 0.2, r.width / 4, r.height / 4);
+    saida.push(
       { x: r.left + recuo,  y: r.top + recuo },
       { x: r.right - recuo, y: r.top + recuo },
       { x: r.left + recuo,  y: r.bottom - recuo },
       { x: r.right - recuo, y: r.bottom - recuo },
     );
-  }
+    return saida;
+  };
 
-  for (const destino of pontos) {
-    try {
-      if (!backend.testCollision(origem.center, destino, { type: "move", mode: "any" })) return true;
-    } catch (err) {
-      log.debug("teste de linha de efeito falhou:", err?.message);
-      return true; // na dúvida, não bloqueia: o Mestre decide
+  for (const de of pontos(origem)) {
+    for (const para of pontos(alvo)) {
+      try {
+        if (!backend.testCollision(de, para, { type: "move", mode: "any" })) return true;
+      } catch (err) {
+        log.debug("teste de linha de efeito falhou:", err?.message);
+        return true; // na dúvida, não bloqueia: o Mestre decide
+      }
     }
   }
   return false;

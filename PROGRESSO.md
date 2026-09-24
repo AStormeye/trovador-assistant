@@ -62,7 +62,27 @@ próximo agente lê.
   toque; (2) aliados fora da party — Arlessa, Azzik e Nyssara, esta a 5 ft — não
   entravam no universo de alvos; (3) linha de efeito bloqueava aliados
   adjacentes, por traçar um único raio centro a centro.
-- **P7 (segunda rodada) — reverificar a FASE 3 na 0.3.1.** Instalar a 0.3.0 e montar uma
+- **FASE 3, segunda rodada (2026-09-24, 0.3.1): confirmada, com uma lição.**
+  O Will rodou o teste com a personagem **Grande** e **Média**, e isso derrubou
+  um diagnóstico meu: os 10 pés de toque da primeira rodada eram o reach correto
+  de uma criatura Grande, não um defeito. Diagnóstico por leitura de código, sem
+  o dado, erra assim — a troca para o alcance do corpo ficou por ser a medida
+  certa, mas não corrigia nada.
+  Confirmado funcionando: aliados fora da party entram (Nyssara, Arlessa e Azzik
+  passaram a aparecer), adjacentes deixaram de sair como bloqueados, e a régua
+  segue batendo com a do sistema nas 13 linhas, nos dois tamanhos.
+  Dois defeitos novos, corrigidos na 0.3.2: o Ward Medic não escalava (as
+  condições do catálogo só liam roll options, que fora de uma rolagem não trazem
+  proficiência) e a linha de efeito ainda era severa com criaturas Grandes
+  (traços saindo só do centro).
+- **Dica do Will incorporada:** o campo **Alliance** da ficha tem quatro opções —
+  membro do grupo, neutro, oposição e por ownership. O modelo do módulo agora
+  está documentado em `party.js`: neutro não é aliado nem inimigo, não aparece em
+  ação restrita a aliados, mas é considerado disposto e pode ser alvejado à mão.
+- **P7 (terceira rodada) — reverificar a FASE 3 na 0.3.2.** O que olhar:
+  Ward Medic passando de 1 alvo se a Sylveth for Expert ou melhor em Medicine;
+  a nova tabela de alliance batendo com o que está nas fichas; e a linha de
+  efeito com a personagem Grande. Instalar a 0.3.0 e montar uma
   cena com: um alvo adjacente, um a **4 quadrados na diagonal** (tem de dar
   30 ft), um a 2 diagonais (15 ft normal, mas dentro de um alcance 10), um atrás
   de **parede sólida**, e um inimigo. Rodar `research/fase3-teste-alvos.js`

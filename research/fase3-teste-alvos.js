@@ -23,10 +23,11 @@
   const SPECS = {
     "Treat Wounds (toque, aliados)": {
       rangeType: "touch", allyOnly: true, allowSelf: true,
+      // Ward Medic: 2/4/8 alvos conforme a proficiência em Medicine.
       maxTargets: { base: 1, scaling: [
-        { when: "skill:medicine:rank:2", value: 2 },
-        { when: "skill:medicine:rank:3", value: 4 },
-        { when: "skill:medicine:rank:4", value: 8 },
+        { when: "proficiency:medicine:expert",    value: 2 },
+        { when: "proficiency:medicine:master",    value: 4 },
+        { when: "proficiency:medicine:legendary", value: 8 },
       ] },
     },
     "Soothe (30 ft, alvo disposto)": {
@@ -89,7 +90,16 @@
       "getReach attack (NÃO usar)": origem.actor?.getReach?.({ action: "attack" }),
       "tokens no universo": a.getUniverse(origem).length,
       "tokens na cena": canvas.tokens.placeables.filter((t) => t.actor).length,
+      "Medicine": a.getProficiencyRank(origem.actor, "medicine"),
     }]);
+    console.log("%c[TA3] alliance de cada token (party / opposition / null = neutro)",
+                "color:#e08a2e;font-weight:bold");
+    console.table(canvas.tokens.placeables.filter((t) => t.actor).map((t) => ({
+      token: t.name,
+      alliance: t.actor.alliance ?? "neutro (null)",
+      "conta como aliado": a.isAlly(origem.actor, t.actor),
+      "conta como disposto": a.isWilling(origem.actor, t.actor),
+    })));
     T.distancias();
     for (const nome of Object.keys(SPECS)) T.um(nome);
     console.log("%c[TA3] fim. Confira: (1) as duas réguas batem; (2) 4 diagonais = 30 ft; " +

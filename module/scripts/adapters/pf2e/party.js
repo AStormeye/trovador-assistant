@@ -61,7 +61,18 @@ export function universo(origemToken) {
 }
 
 /**
- * Aliado. No PF2e a `alliance` vale "party" | "opposition" | null.
+ * Aliado.
+ *
+ * O campo **Alliance** fica na configuração da ficha, e o Will confirmou as
+ * quatro opções da interface: *membro do grupo*, *neutro*, *oposição* e
+ * *por ownership* (o padrão, que resolve para grupo quando um jogador é dono).
+ * O getter `actor.alliance` já entrega o valor resolvido: `"party"`,
+ * `"opposition"` ou `null` para neutro.
+ *
+ * Consequência para a triagem de alvos, e é deliberada: **neutro não é aliado
+ * nem inimigo**. Um NPC neutro não aparece numa ação restrita a aliados, mas
+ * também não é tratado como hostil. Se o Will quiser curar um neutro, basta
+ * alvejá-lo — alvos escolhidos à mão sempre entram no universo.
  *
  * ARMADILHA DE REGRA: *"You don't count as your own ally"* — uma magia que diz
  * "allies" não inclui quem a lançou, salvo texto explícito ("you and your
@@ -90,6 +101,8 @@ export function ehDisposto(origemAtor, alvoAtor) {
   if (origemAtor === alvoAtor) return true;
   const a = origemAtor?.alliance ?? null;
   const b = alvoAtor.alliance ?? null;
+  // Só a oposição é presumida indisposta. Neutro (alliance null) passa: um
+  // aldeão ferido aceita cura, e forçar o Mestre a destravar isso seria atrito.
   if (b === "opposition" && a !== "opposition") return false;
   return true;
 }
@@ -97,14 +110,18 @@ export function ehDisposto(origemAtor, alvoAtor) {
 /**
  * Reach para alcance de TOQUE (A11).
  *
- * DEFEITO CORRIGIDO EM 2026-09-24: eu usava `getReach({ action: "attack" })`,
- * que devolve o maior alcance entre os ataques do ator — então quem empunha uma
- * arma de alcance recebia 10 pés de "toque". No teste da FASE 3, Sylveth apareceu
- * com reach 10 e magias de toque ganharam o dobro do alcance.
+ * HISTÓRICO, porque o erro foi meu e vale ficar registrado: no primeiro teste da
+ * FASE 3, Sylveth apareceu com reach 10 e eu diagnostiquei um defeito — supus
+ * que `getReach({ action: "attack" })` estivesse trazendo o alcance de uma arma.
+ * O Will então repetiu o teste com ela **Média** e com ela **Grande**, e os 10
+ * pés eram simplesmente o reach de uma criatura Grande. Estava certo o tempo
+ * todo. Diagnóstico por leitura de código, sem o dado, erra assim.
  *
- * O certo é `action: "interact"`, que devolve o alcance do corpo (base, ou
- * `manipulate` quando o ator tem um), ignorando armas. Lançar magia é uma ação
- * manipulate, então é essa a medida coerente com a regra.
+ * A troca para `action: "interact"` ficou mesmo assim, por ser a medida
+ * semanticamente correta: ela devolve o alcance do CORPO (base, ou `manipulate`
+ * quando o ator tem um) e ignora armas. Lançar magia é uma ação manipulate.
+ * Para a Sylveth os dois valores coincidem; a diferença só aparece em alguém
+ * empunhando uma arma de alcance, que não deve ganhar toque mais longo.
  */
 export function reachDesarmado(token) {
   const ator = token?.actor;

@@ -2,6 +2,24 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.3.2] — 2026-09-24
+### Corrigido
+- **Ward Medic não aumentava o número de alvos.** As condições do catálogo só
+  sabiam ler *roll options*, que fora de uma rolagem não trazem a proficiência.
+  Agora entendem também a forma `proficiency:medicine:expert`, que era a prevista
+  na arquitetura, e vale para Expert **ou melhor**.
+- **Linha de efeito continuava severa com criaturas grandes.** Os traços saíam
+  só do centro de quem age; um token Grande tem o centro no meio de quatro
+  quadrados, e uma parede interna bloqueava saídas que existem pelas bordas.
+  Agora os dois lados são amostrados.
+
+### Nota sobre a 0.3.1
+O "defeito" do alcance de toque anunciado na 0.3.1 **não existia**: os 10 pés
+eram o reach correto de uma criatura Grande, como o teste com a personagem em
+dois tamanhos mostrou. A mudança para o alcance do corpo continua valendo por
+ser a medida certa — ela impede que uma arma de alcance estenda magias de toque
+— mas não corrigia nada que estivesse errado.
+
 ## [0.3.1] — 2026-09-24
 ### Corrigido
 Três defeitos que o teste da resolução de alvos revelou em mesa:
