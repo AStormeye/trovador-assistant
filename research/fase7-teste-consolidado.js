@@ -177,6 +177,100 @@
     return linhas;
   };
 
+  // --- 9. o autoteste do módulo (FASE 2: tempo, calendário, A17) ----------
+  T.autoteste = () => {
+    titulo("9. autoteste do módulo (tempo, settings do sistema, A17)");
+    const texto = api().diagnoseText();
+    console.log(texto);
+    ok("o autoteste não reprovou", !/FALHA|❌/.test(texto),
+       "abra Configurar → Trovador Assistant → Rodar autoteste");
+    return texto;
+  };
+
+  // --- 10. a régua (FASE 3) ------------------------------------------------
+  T.regua = (nome) => {
+    titulo("10. régua — confira DUAS destas com a régua do Foundry");
+    const origem = canvas.tokens.controlled[0]
+      ?? canvas.tokens.placeables.find((t) => t.actor === ator(nome));
+    if (!origem) return ok("selecione um token", false);
+    const ad = api().adapter;
+    const linhas = canvas.tokens.placeables
+      .filter((t) => t !== origem && t.actor)
+      .map((t) => ({
+        de: origem.name, para: t.name,
+        "módulo": ad.measureDistance(origem, t, {}),
+        "sistema": typeof origem.distanceTo === "function" ? origem.distanceTo(t) : "?",
+      }));
+    console.table(linhas);
+    const batem = linhas.every((l) => l.sistema === "?" || l["módulo"] === l.sistema);
+    ok("o módulo mede igual ao sistema em todas as linhas", batem);
+    console.log("%c     Isto compara o módulo com o helper do sistema. A régua VISUAL do Foundry" +
+                "\n     é a terceira opinião: meça duas linhas à mão e confira.", "color:#e08a2e");
+    return linhas;
+  };
+
+  // --- 11. BATERIA QUE ESCREVE — opcional, e avisa ------------------------
+  /**
+   * Cobre o que leitura nenhuma cobre: aplicar uma recarga, conferir que ela
+   * bloqueia, adiantar o relógio e conferir que ela soltou. São os três casos
+   * que sobraram dos roteiros antigos (Escudo, Rousing Splash, Bálsamo do
+   * Oceano) e que só existem no tempo.
+   *
+   * ESCREVE em atores e ADIANTA O RELÓGIO. Use em cena de teste.
+   */
+  T.escrita = async (alvoNome) => {
+    titulo("11. bateria que ESCREVE (recarga → bloqueio → tempo → soltou)");
+    const eu = ator();
+    const alvo = alvoNome ? ator(alvoNome) : eu;
+    if (!eu || !alvo) return ok("selecione um token (e passe o nome de um alvo)", false);
+
+    const ad = api().adapter, reg = api().cooldowns;
+    const relogioAntes = api().time.now();
+    console.log(`%c     ATENÇÃO: isto escreve em ${eu.name} e ${alvo.name} e adianta o relógio.` +
+                `\n     Para desfazer o relógio no fim:  await game.time.advance(-1200)`, "color:#e08a2e;font-weight:bold");
+
+    const consultar = (id, origem, destino) =>
+      reg.consultar(id, { origem, alvo: destino, adaptador: ad });
+
+    // (a) recarga do Escudo: bloqueia, e o tempo solta
+    await reg.aplicar("shield-cooldown", { origem: eu, alvo: eu, adaptador: ad, inicioEm: api().time.now() });
+    ok("Escudo: recarga aplicada bloqueia", consultar("shield-cooldown", eu, eu).ativo === true);
+    await game.time.advance(600);
+    ok("Escudo: 10 minutos depois, LIBEROU", consultar("shield-cooldown", eu, eu).ativo === false,
+       "era o defeito da 0.5.0, corrigido na 0.6.0");
+
+    // (b) os dois escudos são independentes
+    await reg.aplicar("glass-shield-cooldown", { origem: eu, alvo: eu, adaptador: ad, inicioEm: api().time.now() });
+    ok("Glass Shield em recarga NÃO bloqueia o Escudo comum",
+       consultar("shield-cooldown", eu, eu).ativo === false &&
+       consultar("glass-shield-cooldown", eu, eu).ativo === true);
+    await reg.limpar("glass-shield-cooldown", { origem: eu, alvo: eu, adaptador: ad });
+
+    // (c) imunidade global: qualquer um fica bloqueado
+    await reg.aplicar("rousing-splash-immunity", { origem: eu, alvo, adaptador: ad, inicioEm: api().time.now() });
+    ok("Rousing Splash: imunidade em vigor no alvo",
+       consultar("rousing-splash-immunity", eu, alvo).ativo === true);
+    const outro = canvas.tokens.placeables.map((t) => t.actor).find((a) => a && a !== eu && a !== alvo);
+    if (outro) {
+      ok("Rousing Splash: imunidade é GLOBAL (bloqueia outro conjurador também)",
+         consultar("rousing-splash-immunity", outro, alvo).ativo === true);
+    }
+    await game.time.advance(600);
+    ok("Rousing Splash: 10 minutos depois, LIBEROU",
+       consultar("rousing-splash-immunity", eu, alvo).ativo === false);
+
+    // (d) impulse do Kineticist pelo caminho de flags
+    await reg.aplicar("oceans-balm-immunity", { origem: eu, alvo, adaptador: ad, inicioEm: api().time.now() });
+    ok("Bálsamo do Oceano: imunidade em vigor (caminho de flags)",
+       consultar("oceans-balm-immunity", eu, alvo).ativo === true);
+    await reg.limpar("oceans-balm-immunity", { origem: eu, alvo, adaptador: ad });
+    ok("Bálsamo do Oceano: removida", consultar("oceans-balm-immunity", eu, alvo).ativo === false);
+
+    console.log(`     relógio: ${api().time.format(relogioAntes)} → ${api().time.format()}` +
+                `  (adiantou ${Math.round((api().time.now() - relogioAntes) / 60)} min)`);
+    return true;
+  };
+
   // --- o que só olho e clique resolvem ------------------------------------
   T.manual = () => {
     console.log(`%c
@@ -212,8 +306,26 @@
    Tentar apagar por qualquer caminho → abre o pop-up perguntando de qual.
    Confirmar sem marcar ninguém → não remove nada.
 
-7. BOTÃO NA FICHA
-   À esquerda do cabeçalho, com o nome "Assistant" ao lado do ícone.
+7. OS TRÊS CAMINHOS ATÉ O PAINEL
+   a) botão à ESQUERDA do cabeçalho da ficha, com "Assistant" ao lado do ícone;
+   b) botão no HUD do token (ao selecionar);
+   c) botão do Mestre no menu de controles à esquerda → a lista tem de mostrar
+      só tokens SEM dono de jogador, e o interruptor inclui os dos jogadores.
+
+8. MEDICINA DE BATALHA PUXA O TRATAR FERIMENTOS
+   Resolver Medicina de Batalha → o chat mostra o card da MEDICINA DE BATALHA
+   e abre o diálogo do TRATAR FERIMENTOS. Os dois, nessa ordem.
+
+9. ROUSING SPLASH: A MAGIA PASSA, OS PV NÃO
+   Lançar duas vezes no mesmo alvo dentro de 10 minutos. O segundo lançamento
+   ACONTECE (a magia não é recusada), mas os PV temporários são recusados.
+   É de propósito: pela regra, a imunidade é aos PV, não à magia.
+
+10. EXPIRAÇÃO DENTRO DE UM ENCONTRO
+   Com um combate ABERTO, adiantar 1 hora no calendário → uma imunidade de
+   1 hora tem de sumir. Sem a correção da FASE 2 ela ficaria: o Pathfinder não
+   expira efeitos por tempo durante encontro. Repita com um token que NÃO
+   está na iniciativa — foi o caso que te confundiu no teste passado.
 `, "color:#b07de8");
   };
 
@@ -221,8 +333,12 @@
     falhas = 0;
     console.log("%c\nTrovador Assistant — teste consolidado 0.9.0", "font-size:15px;font-weight:bold;color:#b07de8");
     T.versao(); T.dados(); T.alvos(); T.natureza();
-    T.requisitos(); T.probe(); T.variantes();
+    T.requisitos(); T.probe(); T.variantes(); T.autoteste(); T.regua();
     titulo(falhas ? `${falhas} FALHA(S) — me mande o console inteiro` : "tudo certo na parte automática");
+    console.log("%cFalta a bateria que ESCREVE (recarga, tempo, imunidade global):" +
+                "\n    await TA.escrita(\"Nome do alvo\")" +
+                "\nEla adianta o relógio em 20 minutos. Use em cena de teste.",
+                "color:#e08a2e;font-weight:bold");
     T.manual();
     return { falhas };
   };
