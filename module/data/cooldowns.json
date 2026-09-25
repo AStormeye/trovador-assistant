@@ -85,8 +85,7 @@
     "anchor": "resolution",
     "group": false,
     "effectUuid": null,
-    "regra": "'The target is temporarily immune to healing from Ocean's Balm for 10 minutes.' Sem possessivo → global pela regra de Temporary Immunity (Player Core pg. 408). O sistema não publica efeito para esta imunidade, então ela vive em flags.",
-    "img": "icons/magic/water/heal-hand-blue.webp"
+    "regra": "'The target is temporarily immune to healing from Ocean's Balm for 10 minutes.' Sem possessivo → global pela regra de Temporary Immunity (Player Core pg. 408). O sistema não publica efeito para esta imunidade, então ela vive em flags."
   },
   "dash-of-herbs-immunity": {
     "label": "TROVADOR-ASSISTANT.Cooldown.DashOfHerbs",
@@ -96,8 +95,7 @@
     "anchor": "resolution",
     "group": false,
     "effectUuid": null,
-    "regra": "'The creature becomes temporarily immune to Dash of Herbs for 10 minutes.' Global. Sem efeito publicado.",
-    "img": "icons/magic/nature/leaf-herb-green.webp"
+    "regra": "'The creature becomes temporarily immune to Dash of Herbs for 10 minutes.' Global. Sem efeito publicado."
   },
   "torrent-in-the-blood-immunity": {
     "label": "TROVADOR-ASSISTANT.Cooldown.TorrentInTheBlood",
@@ -107,8 +105,7 @@
     "anchor": "resolution",
     "group": false,
     "effectUuid": null,
-    "regra": "'Each creature that benefited from this impulse becomes temporarily immune to Torrent in the Blood for 10 minutes.' Repare no 'that benefited': quem não foi curado NÃO fica imune. O módulo aplica só a quem foi escolhido como alvo, que é a melhor aproximação disponível sem ler o resultado criatura a criatura.",
-    "img": "icons/magic/water/wave-water-blue.webp"
+    "regra": "'Each creature that benefited from this impulse becomes temporarily immune to Torrent in the Blood for 10 minutes.' Repare no 'that benefited': quem não foi curado NÃO fica imune. O módulo aplica só a quem foi escolhido como alvo, que é a melhor aproximação disponível sem ler o resultado criatura a criatura."
   },
   "fresh-produce-satiety": {
     "label": "TROVADOR-ASSISTANT.Cooldown.FreshProduce",
@@ -118,8 +115,7 @@
     "anchor": "resolution",
     "group": false,
     "effectUuid": null,
-    "regra": "'The creature feels full for 10 minutes, during which it ... can't eat another piece of produce.' Não é uma imunidade nomeada, é saciedade — mas a consequência mecânica é idêntica, e modelar como cooldown evita um segundo mecanismo para a mesma coisa.",
-    "img": "icons/consumables/fruit/apple-red.webp"
+    "regra": "'The creature feels full for 10 minutes, during which it ... can't eat another piece of produce.' Não é uma imunidade nomeada, é saciedade — mas a consequência mecânica é idêntica, e modelar como cooldown evita um segundo mecanismo para a mesma coisa."
   },
   "spike-skin-immunity": {
     "label": "TROVADOR-ASSISTANT.Cooldown.SpikeSkin",
@@ -129,8 +125,7 @@
     "anchor": "resolution",
     "group": false,
     "effectUuid": null,
-    "regra": "'The target is temporarily immune to this impulse for 1 hour.' Global, 1 hora.",
-    "img": "icons/magic/earth/strike-body-stone-crystal.webp"
+    "regra": "'The target is temporarily immune to this impulse for 1 hour.' Global, 1 hora."
   },
   "rebirth-in-living-stone-recharge": {
     "label": "TROVADOR-ASSISTANT.Cooldown.RebirthInLivingStone",
@@ -141,8 +136,7 @@
     "group": false,
     "effectUuid": null,
     "regra": "'After you gain temporary Hit Points from this impulse, you can't do so again for 10 minutes.' Auto-recarga: mora em quem age. Como no Rousing Splash, a trava é sobre os PV temporários e não sobre a impulse inteira.",
-    "appliesTo": "origin",
-    "img": "icons/magic/earth/barrier-stone-brown.webp"
+    "appliesTo": "origin"
   },
   "demoralize-immunity": {
     "label": "TROVADOR-ASSISTANT.Cooldown.Demoralize",
@@ -154,5 +148,6 @@
     "effectUuid": null,
     "imgFrom": "Compendium.pf2e.actionspf2e.Item.2u915NdUyQan6uKF",
     "regra": "'Regardless of your result, the target is temporarily immune to YOUR attempts to Demoralize it for 10 minutes.' O POSSESSIVO é a exceção prevista pela regra de Temporary Immunity (Player Core pg. 408): sem ele o escopo seria global, com ele é POR ORIGEM — outro personagem ainda pode desmoralizar o mesmo alvo no mesmo minuto. Mesma forma da Medicina de Batalha, e por isso `group: true`: vários intimidadores sobre o mesmo inimigo viram UM ícone com uma entrada por intimidador, em vez de encher a ficha. Nasce em QUALQUER resultado, inclusive na falha — e é por isso que ela mora aqui, em `cooldowns`, e não em `outcomes`, que olha o grau. O sistema PF2e não rastreia nada disto: não há efeito, nem regra, nem flag. Lacuna real, conferida no código 8.5.1."
-  }
+  },
+  "_icones": "Repare que quase nenhuma entrada declara `img`. É deliberado, e é uma lição: eu escrevia caminhos de ícone do núcleo do Foundry DE CABEÇA, e o log do Will vinha cheio de 404. Não tenho como conferir a árvore de ícones da instalação dele daqui. O ícone agora vem, em ordem: de `imgFrom` (um documento do compêndio do próprio sistema, que sempre existe), do ITEM que a personagem realmente usou (idem, e é o ícone que o jogador já reconhece), e por fim de `icons/svg/aura.svg`, do núcleo desde sempre. Só declare `img` se tiver CONFERIDO que o arquivo existe."
 }

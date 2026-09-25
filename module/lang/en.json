@@ -241,7 +241,15 @@
       "Release": "Release ({n})",
       "ReleaseHint": "Release whoever you are holding: {nomes}. No printed rule covers letting go deliberately — this is a table lever.",
       "Released": "{n} grapple(s) released.",
-      "NothingHeld": "This character is not holding anyone."
+      "NothingHeld": "This character is not holding anyone.",
+      "TitleParty": "Assistant — {nome} (exploration)",
+      "Exploration": "via the party: {party}",
+      "ExplorationHint": "No token of their own on this scene. Acting from the party token — companions count as adjacent.",
+      "Adjacent": "everyone adjacent (exploration)",
+      "AdjacentShort": "adjacent",
+      "NoTokenToFocus": "This character has no token of their own on the scene — they are inside the party token.",
+      "BlockedTargetsWhy": "Can't resolve — {detalhe}. This action's range: {alcance} {unidade}.",
+      "NoEligibleTarget": "No target available — {detalhe}. This action's range: {alcance} {unidade}."
     },
     "GM": {
       "Title": "Trovador — scene tokens",

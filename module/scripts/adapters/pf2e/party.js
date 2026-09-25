@@ -8,6 +8,55 @@ export function membros() {
   catch { return []; }
 }
 
+/**
+ * A party a que este ator pertence — a ativa, ou qualquer uma que o contenha.
+ *
+ * `game.actors.party` é a party ATIVA, e é quase sempre a certa. Mas uma mesa
+ * pode ter mais de uma (um grupo B, os NPCs de uma facção), então a busca
+ * continua quando a ativa não serve.
+ */
+export function partyDe(ator) {
+  if (!ator) return null;
+  try {
+    const ativa = game.actors.party ?? null;
+    if (ativa?.members?.includes?.(ator)) return ativa;
+    for (const p of ator.parties ?? []) if (p) return p;
+    return null;
+  } catch { return null; }
+}
+
+/**
+ * O TOKEN DA PARTY na cena atual.
+ *
+ * Existe por causa do modo de exploração, e este é o pedido do Will depois do
+ * teste de jogo:
+ *
+ *   > *"quando estou usando modo de exploração, o grupo não consegue usar o
+ *   > assistant, e isso seria algo importante, permitir que os personagens
+ *   > possam ativar o assistant (e considerar os membros da Party todos
+ *   > adjacentes) quando a token da party estiver na cena."*
+ *
+ * Em exploração o Pathfinder troca os tokens individuais por UM token do grupo
+ * no mapa regional. Do ponto de vista do módulo, todo mundo some: o painel
+ * dizia *"este personagem não tem token na cena"* e acabava ali. Mas a ficção é
+ * clara — o grupo está viajando junto, e "adjacente" é a única leitura
+ * razoável de quem cabe no mesmo token.
+ */
+export function tokenDaParty(ator) {
+  const party = partyDe(ator);
+  if (!party) return null;
+  const tk = tokensDe(party)[0] ?? party.getActiveTokens?.()?.[0] ?? null;
+  if (tk) log.debug(`token da party "${party.name}" encontrado na cena`);
+  return tk ?? null;
+}
+
+/** Os membros da party deste ator, sem ele mesmo quando `incluirSelf` é falso. */
+export function membrosDaPartyDe(ator, { incluirSelf = true } = {}) {
+  const party = partyDe(ator);
+  const lista = party?.members ?? [];
+  return incluirSelf ? [...lista] : lista.filter((m) => m !== ator);
+}
+
 /** Tokens de um ator na cena atual. */
 export function tokensDe(ator) {
   try { return ator?.getActiveTokens(true, false) ?? []; }

@@ -2,6 +2,69 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.2.2] — 2026-09-25
+A rodada do primeiro TESTE DE JOGO de verdade — sessão inteira, com o grupo. O
+log dela entregou duas coisas que nenhum teste de bancada tinha pegado, e uma
+delas eu tinha causado duas versões antes.
+
+### Corrigido
+- **O TRATAR FERIMENTOS PAROU DE RESOLVER, e a culpa é da 1.2.0.** Na 1.2.0 eu
+  embrulhei a via de ação do sistema no `comCard`, achando que contar o card no
+  chat seria o sinal honesto de que a ação aconteceu. Foi o contrário: o
+  `treatWounds()` do sistema **abre um diálogo** e volta na hora, sem card
+  nenhum. O `comCard` via silêncio e respondia *"nenhuma via resolveu"* — e a
+  ação mais usada do módulo ficou inútil na mesa. O log tem três tentativas
+  seguidas, cada uma com o diálogo aberto logo antes. **O diálogo ERA a prova, e
+  eu a ignorei.** Quem confirma estas ações é o ouvinte do resultado, que já
+  existia: a imunidade só nasce quando uma rolagem chega ao chat.
+- **A cura entrava sem a imunidade.** Queixa do Will, e é consequência direta da
+  anterior. Quando nenhuma via resolvia, a resolução desistia — mas o ouvinte do
+  resultado e o bilhete da cura **ficavam vivos por um minuto**. A rolagem que o
+  jogador fazia à mão depois acordava esses órfãos: a cura entrava, e a imunidade
+  não, porque quem a aplica é o painel, que já tinha ido embora. O log mostra
+  três ouvintes órfãos disparando na mesma rolagem. Agora desistir desarma tudo
+  que foi armado.
+- **"Bloqueado" virou o motivo de verdade.** *"Trip fora de alcance não informa
+  fora de alcance"*. A lista de alvos já trazia o motivo em cada linha, mas o
+  aviso da recusa era genérico — e é o aviso que a pessoa lê no meio do combate.
+  Agora cada nome vem com a sua razão e com o alcance da ação, que numa manobra
+  muda conforme a arma na mão. E quando **nenhum** alvo serve, o painel diz por
+  quê em vez de pedir "escolha pelo menos um alvo".
+- **Os seis ícones 404 saíram do JSON.** Eu escrevia caminhos de ícone do núcleo
+  de cabeça e não tenho como conferir a árvore de ícones da instalação do Will
+  daqui. O ícone agora vem do compêndio, ou do item que a personagem usou, ou do
+  reserva — todos garantidos.
+
+### Adicionado
+- **MODO EXPLORAÇÃO: o grupo age pelo token do grupo.** Pedido do Will depois da
+  sessão: *"quando estou usando modo de exploração, o grupo não consegue usar o
+  assistant... permitir que os personagens possam ativar o assistant (e
+  considerar os membros da Party todos adjacentes) quando a token da party
+  estiver na cena."*
+
+  Em exploração o Pathfinder recolhe os tokens individuais e põe um do grupo no
+  mapa regional. Toda a triagem de alvos do módulo é geométrica, e sem tokens
+  não há o que medir: o painel morria em *"este personagem não tem token na
+  cena"*, justo quando o Tratar Ferimentos é mais usado. Agora, se o grupo está
+  na cena, o personagem age a partir dele e os companheiros contam como
+  adjacentes — que é a leitura fiel do que o token do grupo representa.
+
+  **Dispensar a geometria não dispensa a regra**, e isso tem teste: imunidade,
+  disposição e natureza do alvo continuam valendo inteiras em exploração. Um
+  aliado imune ao Tratar Ferimentos continua imune; um morto-vivo continua
+  sendo ferido por Curar. Só a distância deixa de existir. E manobra ofensiva
+  não lista companheiro de grupo — lista vazia é a resposta certa.
+
+### Novo teste
+`node testes/exploracao.test.mjs` — 20 asserções, com ênfase em provar que o
+atalho da distância não virou atalho de regra.
+
+### Nota de instalação
+O log da sessão dizia `Trovador Assistant 1.0.0 pronto` enquanto carregava 24
+ações e 12 cooldowns — que são os números da 1.2.1. O Foundry lê o `module.json`
+no START DO SERVIÇO: descompactar por cima com o serviço rodando deixa o código
+novo e o número velho. Um `systemctl restart foundryvtt` acerta o número.
+
 ## [1.2.1] — 2026-09-24
 A rodada de fechar lacunas. O Will: *"Você consegue preencher essas lacunas
 detectadas?"* — as que eu mesmo tinha marcado como "não verificado" nas duas

@@ -20,6 +20,42 @@ próximo agente lê.
 
 ## Achados / pendências
 
+- **1.2.2 (2026-09-25) — primeiro TESTE DE JOGO de verdade.** Sessão inteira com
+  o grupo. O log entregou duas coisas que nenhum teste de bancada tinha pegado:
+
+  * **Eu quebrei o Tratar Ferimentos na 1.2.0.** Embrulhei a via do sistema no
+    `comCard` achando que contar o card seria o sinal honesto. Mas o
+    `treatWounds()` **abre um diálogo** e volta sem card: o `comCard` via
+    silêncio e dizia "nenhuma via resolveu". A ação mais usada do módulo ficou
+    inútil na mesa por duas versões. **Lição: "não produziu card" não é o mesmo
+    que "não aconteceu".** O diálogo era a prova e eu a ignorei. Para estas
+    ações quem confirma é o ouvinte do resultado, que já existia.
+  * **Ouvintes órfãos.** Quando nenhuma via resolvia, a resolução desistia mas o
+    ouvinte do resultado e o bilhete da cura ficavam vivos por um minuto. A
+    rolagem manual seguinte os acordava: a cura entrava sem imunidade, porque
+    quem aplica a imunidade é o painel, que já tinha ido embora. **Lição: tudo
+    que é armado antes de uma via tem de ser desarmado quando ela falha.**
+
+- **MODO EXPLORAÇÃO entrou (pedido do Will na mesma sessão).** Em exploração o
+  PF2e recolhe os tokens individuais e põe um do grupo no mapa regional; toda a
+  triagem de alvos do módulo é geométrica e morria ali. Agora o personagem age
+  pelo token do grupo, com os companheiros adjacentes. **A parte que importa e
+  que tem teste: dispensar a geometria NÃO dispensa a regra** — imunidade,
+  disposição e natureza do alvo continuam valendo. Era a tentação óbvia do
+  atalho ("estão todos juntos, então pode tudo") e seria errada.
+
+- **Para a próxima vez que eu for "melhorar" a honestidade de uma via:** o
+  `comCard` continua certo para o `spell` (o `cast()` recusa em silêncio e
+  devolve `undefined` nos dois casos). É errado para a forma legada de
+  `game.pf2e.actions`, que abre diálogo. As duas coisas parecem iguais de fora e
+  não são.
+
+- **Nota de instalação, para não perder tempo de novo:** o Foundry lê o
+  `module.json` no START DO SERVIÇO. Descompactar por cima com o serviço rodando
+  deixa o código novo e o número de versão velho — o log da sessão dizia "1.0.0"
+  carregando 24 ações, que são da 1.2.1.
+
+
 - **1.2.1 (2026-09-24) — fechando as lacunas, apareceu um defeito de 1.0.0.**
   O Will pediu para preencher as lacunas que eu mesmo tinha marcado como "não
   verificado". Fechando-as, descobri que **os efeitos que escalam leem o nível

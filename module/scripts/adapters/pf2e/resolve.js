@@ -16,7 +16,7 @@
 
 import { log, setting, SETTINGS } from "../../core/constants.js";
 import { aplicarEfeitoDaAcao } from "./effects.js";
-import { aguardarCura } from "./healing.js";
+import { aguardarCura, cancelarCura } from "./healing.js";
 import { aplicarPorGrau } from "./outcomes.js";
 
 /**
@@ -85,10 +85,24 @@ const VIAS = {
       ...(res.options ?? {}),
     };
 
-    // A forma LEGADA (`_fn`) devolve `undefined` tenha ela funcionado ou não —
-    // é o caso do Bon Mot, que o sistema 8.5 ainda não converteu. Contar o card
-    // é o único sinal honesto; sem isso, "resolvido" seria chute.
-    if (acao._fn) return comCard(() => acao.use(opcoes));
+    // A FORMA LEGADA (`_fn`) — e o erro que ela me custou.
+    //
+    // Na 1.2.0 eu embrulhei esta via no `comCard`, achando que contar o card no
+    // chat seria o sinal honesto. Foi o contrário: o `treatWounds()` do sistema
+    // **abre um diálogo** e volta na hora, sem card nenhum. O `comCard` via
+    // silêncio e respondia "não resolveu" — e o Tratar Ferimentos, que é a ação
+    // mais usada do módulo, parou de resolver na mesa do Will. O log da sessão
+    // dele tem três "nenhuma via resolveu treat-wounds" seguidos, cada um com o
+    // diálogo aberto logo antes. O diálogo ERA a prova, e eu a ignorei.
+    //
+    // O sinal honesto para estas é outro e já existia: o OUVINTE DO RESULTADO.
+    // A imunidade só nasce quando uma rolagem desta ação chega ao chat, e se o
+    // jogador cancelar o diálogo nada nasce. Aqui basta não ter explodido.
+    if (acao._fn) {
+      await acao.use(opcoes);
+      log.debug(`${spec.id}: via legada acionada; quem confirma é o resultado no chat`);
+      return true;
+    }
     return (await acao.use(opcoes)) ?? true;
   },
 
@@ -169,22 +183,41 @@ export function escutarResultado(ator, spec, { timeoutMs = 120000 } = {}) {
     } catch { return false; }
   };
 
-  return new Promise((resolve) => {
+  let desistir = null;
+  const promessa = new Promise((resolve) => {
     let id = null;
-    const relogio = setTimeout(() => {
+    const encerrar = (valor, motivo) => {
+      clearTimeout(relogio);
       if (id !== null) Hooks.off("createChatMessage", id);
+      if (motivo) log.debug(`${spec.id}: ouvinte encerrado (${motivo})`);
+      resolve(valor);
+    };
+
+    const relogio = setTimeout(() => {
       log.warn(`${spec.id}: nenhum resultado em ${Math.round(timeoutMs / 1000)}s — imunidade NÃO aplicada`);
-      resolve(null);
+      encerrar(null);
     }, timeoutMs);
 
     id = Hooks.on("createChatMessage", (msg) => {
       if (!combina(msg)) return;
-      clearTimeout(relogio);
-      Hooks.off("createChatMessage", id);
       log.info(`${spec.id}: resultado no chat — imunidade pode nascer`);
-      resolve(msg);
+      encerrar(msg);
     });
+
+    desistir = () => encerrar(null, "cancelado");
   });
+
+  // DESISTIR é obrigatório, e a falta dele foi um defeito de verdade.
+  //
+  // Quando NENHUMA via resolvia, `resolverAcao` devolvia null e ia embora — mas
+  // este ouvinte ficava vivo por dois minutos. A próxima rolagem daquela ação,
+  // feita à mão pelo jogador, acordava um ouvinte órfão: a cura entrava (porque
+  // o bilhete dela também ficara pendurado) e a imunidade NÃO, porque quem a
+  // aplica é o painel, que já tinha desistido. É exatamente o que o Will
+  // relatou — *"a cura do jogador aplica mas não coloca a imunidade"* — e o log
+  // dele mostra três ouvintes órfãos disparando na mesma rolagem.
+  promessa.cancelar = () => desistir?.();
+  return promessa;
 }
 
 /**
@@ -264,7 +297,13 @@ export async function resolverAcao(ator, spec, alvos = []) {
   // O bilhete da cura, pela mesma razão e com mais pressa: o card de cura do
   // Tratar Ferimentos chega em menos de um segundo depois da perícia, e um
   // bilhete deixado depois da via chegaria tarde demais.
-  aguardarCura(ator, spec, alvos);
+  const bilheteCura = aguardarCura(ator, spec, alvos);
+
+  /** Desarma tudo que foi armado antes da via. Ver o comentário em `escutarResultado`. */
+  const desarmar = () => {
+    aguardando?.cancelar?.();
+    cancelarCura(bilheteCura);
+  };
 
   const ordem = res.via?.length ? res.via : ["system-action", "item", "spell", "macro"];
   for (const via of ordem) {
@@ -290,10 +329,12 @@ export async function resolverAcao(ator, spec, alvos = []) {
       }
     } catch (err) {
       log.error(`via "${via}" falhou em ${spec.id}:`, err?.message ?? err);
+      desarmar();
       throw err;
     }
   }
   log.warn(`nenhuma via resolveu ${spec.id} — vias tentadas: ${ordem.join(", ")}`);
+  desarmar();
   return null;
 }
 

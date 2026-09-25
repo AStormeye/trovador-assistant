@@ -8,7 +8,8 @@
 import { SystemAdapter } from "../../core/SystemAdapter.js";
 import { log, setting, SETTINGS } from "../../core/constants.js";
 import { medir, temLinhaDeEfeito } from "./distance.js";
-import { membros, tokensDe, universo, ehAliado, ehDisposto, reachDesarmado, alcanceDeManobra } from "./party.js";
+import { membros, tokensDe, universo, ehAliado, ehDisposto, reachDesarmado, alcanceDeManobra,
+         partyDe, tokenDaParty, membrosDaPartyDe } from "./party.js";
 import { procurarCooldown, aplicarCooldown, limparCooldown, temFeat, imuneA,
          detalharGrupo, efeitoAgrupado } from "./effects.js";
 import { registrarVigias, dispararShieldBlock, temCantripShieldAtivo, escudoAtivo } from "./reactions.js";
@@ -94,6 +95,16 @@ export class PF2eAdapter extends SystemAdapter {
   getUniverse(origemToken) { return universo(origemToken); }
   getPartyMembers() { return membros(); }
   getTokensFor(ator) { return tokensDe(ator); }
+  tokensOf(ator) { return tokensDe(ator); }
+
+  // --- modo exploração (token do grupo) -------------------------------------
+  /** A party deste ator, se houver. */
+  partyOf(ator) { return partyDe(ator); }
+  /** O token do grupo na cena atual — a porta de entrada do modo exploração. */
+  partyToken(ator) { return tokenDaParty(ator); }
+  /** Os companheiros de grupo, que em exploração contam como adjacentes. */
+  partyMembers(ator, opcoes) { return membrosDaPartyDe(ator, opcoes); }
+
   getUnarmedReach(token) { return reachDesarmado(token); }
   /** Alcance de uma manobra: o seu, ou o da arma com o trait dela. Ver party.js. */
   getManeuverReach(token, traits) { return alcanceDeManobra(token, traits); }

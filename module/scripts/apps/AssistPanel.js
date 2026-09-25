@@ -22,7 +22,7 @@
 import { MODULE_ID, log, t, rotulo } from "../core/constants.js";
 import { ActionCatalog } from "../core/ActionCatalog.js";
 import { CooldownRegistry } from "../core/CooldownRegistry.js";
-import { resolver as resolverAlvos } from "../core/TargetResolver.js";
+import { resolver as resolverAlvos, resolverNaParty } from "../core/TargetResolver.js";
 import { TimeService } from "../core/TimeService.js";
 import { escolherOrigens } from "./ImmunityDialog.js";
 
@@ -36,11 +36,19 @@ export class AssistPanel extends ApplicationV2 {
   /** @type {boolean} */          #mostrarIndisponiveis = false;
   /** @type {string|null} */      #varianteId = null;
   /** @type {Function|null} */    #voltar = null;
+  /**
+   * MODO EXPLORAÇÃO. Quando o personagem não tem token na cena mas o grupo tem,
+   * `#token` passa a ser o token do GRUPO e este campo guarda quem realmente
+   * age. Ver `resolverNaParty` no TargetResolver.
+   * @type {Actor|null}
+   */
+  #atorDaParty = null;
 
   constructor(token, options = {}) {
     super(options);
     this.#token = token;
     this.#voltar = options.voltar ?? null;
+    this.#atorDaParty = options.atorDaParty ?? null;
   }
 
   /** Redefine para onde o botão "voltar" leva (o painel do Mestre reaproveita a janela). */
@@ -75,8 +83,13 @@ export class AssistPanel extends ApplicationV2 {
   };
 
   get token() { return this.#token; }
-  get actor() { return this.#token?.actor ?? null; }
-  get title() { return t("Assist.Title", { nome: this.#token?.name ?? "?" }); }
+  /** Quem AGE. Em exploração é o personagem, não o grupo que o token representa. */
+  get actor() { return this.#atorDaParty ?? this.#token?.actor ?? null; }
+  get naParty() { return this.#atorDaParty !== null; }
+  get title() {
+    const nome = this.actor?.name ?? this.#token?.name ?? "?";
+    return this.naParty ? t("Assist.TitleParty", { nome }) : t("Assist.Title", { nome });
+  }
 
   get #adaptador() { return game.modules.get(MODULE_ID)?.api?.adapter ?? null; }
 
@@ -122,7 +135,7 @@ export class AssistPanel extends ApplicationV2 {
     let erro = null;
     if (spec) {
       try {
-        alvos = resolverAlvos(this.#token, spec.targeting ?? {}, { adapter: adaptador, spec });
+        alvos = this.#alvosDe(spec);
       } catch (err) {
         erro = err?.message ?? String(err);
         log.warn("painel: resolução de alvos falhou —", erro);
@@ -170,6 +183,8 @@ export class AssistPanel extends ApplicationV2 {
       agora: TimeService.format(),
       temShield: adaptador?.hasShieldCantrip?.(ator) ?? false,
       agarrando: adaptador?.heldGrapples?.(ator) ?? [],
+      exploracao: this.naParty,
+      nomeDaParty: this.naParty ? (this.#token?.name ?? adaptador?.partyOf?.(ator)?.name ?? "?") : null,
       temVolta: typeof this.#voltar === "function",
       cdSlug,
       cds,
@@ -236,11 +251,23 @@ export class AssistPanel extends ApplicationV2 {
         `data-tooltip="${t("GM.BackHint")}"><i class="fa-solid fa-chevron-left"></i> ${t("GM.Back")}</button>`
       : "";
 
+    // Em exploração quem aparece no cabeçalho é O PERSONAGEM, com uma etiqueta
+    // dizendo de onde ele está agindo. Mostrar o nome do token do grupo seria
+    // confuso: o jogador abriu o painel da personagem dele.
+    const retrato = ctx.exploracao
+      ? (ctx.ator?.prototypeToken?.texture?.src ?? ctx.ator?.img ?? "")
+      : (ctx.token?.document?.texture?.src ?? ctx.ator?.img ?? "");
+    const nomeTopo = ctx.exploracao ? (ctx.ator?.name ?? "—") : (ctx.token?.name ?? "—");
+    const etiqueta = ctx.exploracao
+      ? `<span class="ta-tag ta-tag-exploracao" data-tooltip="${esc(t("Assist.ExplorationHint"))}">` +
+        `<i class="fa-solid fa-person-hiking"></i> ${esc(t("Assist.Exploration", { party: ctx.nomeDaParty }))}</span>`
+      : "";
+
     const cabeca = [
       `<header class="ta-cabecalho">`,
       volta,
-      `<img src="${esc(ctx.token?.document?.texture?.src ?? ctx.ator?.img ?? "")}" alt="">`,
-      `<div><p class="ta-titulo">${esc(ctx.token?.name ?? "—")}</p>`,
+      `<img src="${esc(retrato)}" alt="">`,
+      `<div><p class="ta-titulo">${esc(nomeTopo)} ${etiqueta}</p>`,
       `<p class="ta-motivo">${esc(ctx.agora)}</p></div>`,
       `<button type="button" class="ta-botao-leve" data-action="atualizar">` +
         `<i class="fa-solid fa-rotate"></i> ${t("Assist.Refresh")}</button>`,
@@ -271,7 +298,7 @@ export class AssistPanel extends ApplicationV2 {
       `${esc(rotulo(v.label, v.id))}</button>`).join("");
     const barraVariantes = variantes ? `<div class="ta-variantes">${variantes}</div>` : "";
     const resumo = `<p class="ta-resumo">` +
-      `${t("Assist.Range", { alcance: a.alcance, unidade })} · ` +
+      `${a.exploracao ? t("Assist.Adjacent") : t("Assist.Range", { alcance: a.alcance, unidade })} · ` +
       `${Number.isFinite(a.maxAlvos) ? t("Assist.MaxTargets", { n: a.maxAlvos }) : t("Assist.AllTargets")} · ` +
       `${t("Assist.Eligible", { n: a.elegiveis.length, total: a.candidatos.length })}` +
       `</p>`;
@@ -281,7 +308,8 @@ export class AssistPanel extends ApplicationV2 {
       const motivo = c.reason ? `<span class="ta-motivo">${esc(c.reason)}</span>` : "";
       const distancia = c.isSelf
         ? t("Assist.Self")
-        : (Number.isFinite(c.distance) ? `${c.distance} ${esc(unidade)}` : "?");
+        : (c.naParty ? t("Assist.AdjacentShort")
+                     : (Number.isFinite(c.distance) ? `${c.distance} ${esc(unidade)}` : "?"));
 
       // O Mestre vê o número; o jogador vê que existe um. Esconder a linha
       // inteira seria pior: ele deixaria de saber que a ação rola contra uma
@@ -346,12 +374,28 @@ export class AssistPanel extends ApplicationV2 {
 
   // --- ações ----------------------------------------------------------------
 
+  /**
+   * Os candidatos para esta ação — pelo mapa, ou pelo grupo em exploração.
+   *
+   * Um caminho só, usado tanto pelo desenho quanto pela hora de agir, para as
+   * duas nunca discordarem. (Foi discordância entre duas cópias da mesma regra
+   * que produziu a regressão dos efeitos sintéticos na 1.0.0.)
+   */
+  #alvosDe(spec) {
+    const adaptador = this.#adaptador;
+    if (this.naParty) {
+      const membros = adaptador?.partyMembers?.(this.actor) ?? [];
+      return resolverNaParty(this.actor, membros, spec.targeting ?? {}, { adapter: adaptador, spec });
+    }
+    return resolverAlvos(this.#token, spec.targeting ?? {}, { adapter: adaptador, spec });
+  }
+
   /** Recalcula os candidatos na hora da ação: a cena pode ter mudado. */
   #recalcular() {
     const spec = this.#specAtual();
     if (!spec) return null;
     try {
-      return resolverAlvos(this.#token, spec.targeting ?? {}, { adapter: this.#adaptador, spec });
+      return this.#alvosDe(spec);
     } catch (err) {
       ui.notifications?.error(err?.message ?? String(err));
       return null;
@@ -388,7 +432,9 @@ export class AssistPanel extends ApplicationV2 {
   static async #focar(evento, alvo) {
     evento.stopPropagation();
     const token = canvas?.tokens?.get(alvo?.dataset?.tokenId);
-    if (!token) return;
+    // Em exploração não há token individual para centralizar: o companheiro
+    // está dentro do token do grupo. Dizer isso é melhor que um clique morto.
+    if (!token) return void ui.notifications?.info(t("Assist.NoTokenToFocus"));
     await canvas.animatePan({ x: token.center.x, y: token.center.y, duration: 250 });
     token.control({ releaseOthers: true });
   }
@@ -556,12 +602,38 @@ export class AssistPanel extends ApplicationV2 {
     const resultado = this.#recalcular();
     const escolhidos = (resultado?.candidatos ?? []).filter((c) => this.#selecao.has(c.tokenId));
     const precisaAlvo = (spec.targeting?.rangeType ?? "touch") !== "self";
-    if (precisaAlvo && !escolhidos.length) return void ui.notifications?.warn(t("Assist.SelectTargetFirst"));
+    if (precisaAlvo && !escolhidos.length) {
+      // "Escolha um alvo" é uma resposta inútil quando NÃO HÁ alvo escolhível.
+      // Se há candidatos e nenhum serve, o certo é dizer o que impede cada um.
+      const candidatos = resultado?.candidatos ?? [];
+      if (candidatos.length && !candidatos.some((c) => !c.blocked)) {
+        const unidade = canvas?.grid?.units ?? "ft";
+        return void ui.notifications?.warn(t("Assist.NoEligibleTarget", {
+          detalhe: candidatos.slice(0, 4)
+            .map((c) => `${c.name} (${c.reason ?? t(`Assist.Status.${c.status}`)})`).join("; "),
+          alcance: resultado?.alcance ?? "?",
+          unidade,
+        }));
+      }
+      return void ui.notifications?.warn(t("Assist.SelectTargetFirst"));
+    }
 
     const bloqueados = escolhidos.filter((c) => c.blocked);
     if (bloqueados.length) {
-      return void ui.notifications?.warn(t("Assist.BlockedTargets", {
-        nomes: bloqueados.map((c) => c.name).join(", "),
+      // DIZER O MOTIVO, não só "bloqueado". Queixa do Will depois do teste de
+      // jogo: *"Trip fora de alcance não informa fora de alcance"*. A lista de
+      // alvos já trazia o motivo em cada linha, mas o aviso da recusa era
+      // genérico — e é o aviso que a pessoa lê no calor do combate. Agora cada
+      // nome vem com a sua razão, e o alcance da ação vem junto, porque numa
+      // manobra ele muda conforme a arma na mão.
+      const unidade = canvas?.grid?.units ?? "ft";
+      const detalhe = bloqueados
+        .map((c) => `${c.name} (${c.reason ?? t(`Assist.Status.${c.status}`)})`)
+        .join("; ");
+      return void ui.notifications?.warn(t("Assist.BlockedTargetsWhy", {
+        detalhe,
+        alcance: resultado?.alcance ?? "?",
+        unidade,
       }));
     }
 
@@ -635,9 +707,13 @@ const abertos = new Map();
  * lista, e não dez janelas empilhadas. Sem ele, cada token tem a sua, que é o
  * certo para quem abriu da própria ficha.
  */
-export function abrirPainel(token, { voltar = null, posicao = null } = {}) {
+export function abrirPainel(token, { voltar = null, posicao = null, atorDaParty = null } = {}) {
   if (!token) { ui.notifications?.warn(t("Assist.NoToken")); return null; }
-  const chave = voltar ? "gm" : (token.id ?? token.actor?.id ?? "?");
+  // Em exploração vários personagens dividem o MESMO token do grupo, então a
+  // chave tem de ser a do personagem — senão o segundo a abrir o painel
+  // sequestraria a janela do primeiro.
+  const chave = voltar ? "gm"
+              : (atorDaParty?.id ?? token.id ?? token.actor?.id ?? "?");
 
   let painel = abertos.get(chave);
   if (painel && painel.rendered) {
@@ -648,7 +724,7 @@ export function abrirPainel(token, { voltar = null, posicao = null } = {}) {
     return painel;
   }
 
-  painel = new AssistPanel(token, { id: `trovador-assist-${chave}`, voltar });
+  painel = new AssistPanel(token, { id: `trovador-assist-${chave}`, voltar, atorDaParty });
   abertos.set(chave, painel);
   painel.render({ force: true, ...(posicao ? { position: posicao } : {}) });
   return painel;
@@ -704,8 +780,22 @@ export function abrirPara(algo) {
   if (algo.actor) return abrirPainel(algo);                      // Token
   if (algo.documentName === "Actor") {
     const token = algo.getActiveTokens?.(true, false)?.[0] ?? algo.getActiveTokens?.()?.[0];
-    if (!token) { ui.notifications?.warn(t("Assist.NoTokenForActor")); return null; }
-    return abrirPainel(token);
+    if (token) return abrirPainel(token);
+
+    // SEM TOKEN PRÓPRIO — o caso do modo de exploração, e a queixa do Will
+    // depois do teste de jogo: em exploração o Pathfinder recolhe os tokens
+    // individuais e põe um do GRUPO no mapa regional, e o painel morria aqui,
+    // justo quando o Tratar Ferimentos é mais usado. Se o grupo está na cena, o
+    // personagem age a partir dele, com os companheiros todos adjacentes.
+    const adaptador = game.modules.get(MODULE_ID)?.api?.adapter ?? null;
+    const daParty = adaptador?.partyToken?.(algo) ?? null;
+    if (daParty) {
+      log.info(`${algo.name} sem token na cena; agindo pelo token do grupo "${daParty.name}"`);
+      return abrirPainel(daParty, { atorDaParty: algo });
+    }
+
+    ui.notifications?.warn(t("Assist.NoTokenForActor"));
+    return null;
   }
   return abrirPainel(null);
 }

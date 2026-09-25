@@ -39,6 +39,11 @@ export class SystemAdapter {
   measureDistance(_originToken, _targetToken, _options) { return NaN; }
   /** Alcance de uma magia de toque: o reach desarmado, não "adjacente". */
   getUnarmedReach(_token) { return 5; }
+  tokensOf(_ator) { return []; }
+  /** Modo exploração: o sistema tem o conceito de "grupo com token próprio"? */
+  partyOf(_ator) { return null; }
+  partyToken(_ator) { return null; }
+  partyMembers(_ator) { return []; }
   hasLineOfEffect(_originToken, _targetToken) { return true; }
   isAlly(_originActor, _targetActor) { return false; }
   isWilling(_originActor, _targetActor) { return true; }

@@ -288,6 +288,106 @@ export function resolver(origemToken, targeting = {}, opcoes = {}) {
   return resultado;
 }
 
+/**
+ * MODO EXPLORAÇÃO — resolver alvos sem token individual na cena.
+ *
+ * Pedido do Will depois do teste de jogo: *"quando estou usando modo de
+ * exploração, o grupo não consegue usar o assistant... permitir que os
+ * personagens possam ativar o assistant (e considerar os membros da Party todos
+ * adjacentes) quando a token da party estiver na cena"*.
+ *
+ * Em exploração o Pathfinder põe UM token do grupo no mapa regional e recolhe
+ * os individuais. Toda a triagem deste arquivo é geométrica — mede distância
+ * entre dois tokens — e sem tokens ela não tem o que medir; o painel morria em
+ * "este personagem não tem token na cena", justo no momento em que o Tratar
+ * Ferimentos é mais usado.
+ *
+ * A DECISÃO: quem cabe no mesmo token do grupo está adjacente. Distância zero,
+ * linha de efeito livre, alcance irrelevante. Não é aproximação preguiçosa — é
+ * a leitura fiel da ficção que o token do grupo representa, e é a mesma que a
+ * mesa faz quando alguém diz "eu trato o ferimento dele enquanto acampamos".
+ *
+ * O QUE NÃO MUDA: imunidade, disposição e natureza do alvo continuam valendo
+ * inteiras. Um aliado imune ao Tratar Ferimentos continua imune em exploração;
+ * um morto-vivo continua sendo ferido por Curar. Só a GEOMETRIA é dispensada.
+ */
+export function resolverNaParty(origemAtor, membros, targeting = {}, opcoes = {}) {
+  const adaptador = opcoes.adapter
+    ?? game.modules.get("trovador-assistant")?.api?.adapter
+    ?? null;
+  if (!origemAtor) throw new Error("TargetResolver: ator de origem ausente");
+  if (!adaptador) throw new Error("TargetResolver: nenhum adaptador de sistema ativo");
+
+  const spec = { ...PADRAO, ...targeting, maxTargets: { ...PADRAO.maxTargets, ...(targeting.maxTargets ?? {}) } };
+  const candidatos = [];
+
+  for (const ator of membros ?? []) {
+    if (!ator) continue;
+    const ehOrigem = ator === origemAtor;
+    if (ehOrigem && !spec.allowSelf) continue;
+    if (spec.rangeType === "self" && !ehOrigem) continue;
+    // O eixo inimigo não faz sentido dentro da própria party: uma manobra de
+    // combate não tem alvo aqui, e mostrar a lista vazia é a resposta certa.
+    if (spec.enemyOnly) continue;
+    if (spec.allyOnly && !ehOrigem && !adaptador.isAlly(origemAtor, ator)) continue;
+
+    const problemas = [];
+    if (spec.requiresWilling && !ehOrigem && !adaptador.isWilling?.(origemAtor, ator)) {
+      problemas.push(STATUS.INDISPOSTO);
+    }
+
+    let detalheNatureza = null;
+    if (spec.healingType && adaptador.isHealedBy) {
+      if (adaptador.isHealedBy(ator, spec.healingType) === false) {
+        problemas.push(STATUS.PREJUDICIAL);
+        detalheNatureza = t(spec.healingType === "vitality"
+          ? "Target.Reason.HarmfulVitality" : "Target.Reason.HarmfulVoid");
+      }
+    }
+
+    const extra = opcoes.spec
+      ? (adaptador.checkApplicability?.(ator, opcoes.spec, origemAtor) ?? null)
+      : null;
+    if (extra?.status) problemas.push(extra.status);
+
+    const status = ORDEM.find((s) => problemas.includes(s)) ?? STATUS.ELEGIVEL;
+    const token = adaptador.tokensOf?.(ator)?.[0] ?? null;
+
+    candidatos.push({
+      token,
+      // Sem token individual, o id do ATOR é a chave estável da seleção.
+      tokenId: token?.id ?? ator.id,
+      actor: ator,
+      actorUuid: ator.uuid,
+      name: ator.name,
+      img: token?.document?.texture?.src ?? ator.img,
+      distance: 0,
+      status,
+      blocked: status !== STATUS.ELEGIVEL,
+      reason: motivo(status, { detalhe: status === STATUS.PREJUDICIAL ? detalheNatureza : extra?.detalhe }),
+      cooldownEndsAt: extra?.endsAt ?? null,
+      isSelf: ehOrigem,
+      /** Marca que esta linha veio do token do grupo, não de um token na cena. */
+      naParty: true,
+    });
+  }
+
+  candidatos.sort((a, b) =>
+    (a.blocked === b.blocked ? 0 : a.blocked ? 1 : -1) ||
+    a.name.localeCompare(b.name, game.i18n.lang));
+
+  log.debug(`alvos (exploração): ${candidatos.filter((c) => !c.blocked).length}/${candidatos.length}`);
+  return {
+    origem: null,
+    alcance: 0,
+    rangeType: spec.rangeType,
+    exploracao: true,
+    maxAlvos: maxAlvos(spec, origemAtor, adaptador),
+    candidatos,
+    elegiveis: candidatos.filter((c) => !c.blocked),
+  };
+}
+
 /** Linha única para chat ou log: "Lúmen — 15 ft — imune até 14:20". */
 export function descrever(candidato) {
   const partes = [candidato.name];

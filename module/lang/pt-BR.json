@@ -241,7 +241,15 @@
       "Release": "Soltar ({n})",
       "ReleaseHint": "Soltar quem você está segurando: {nomes}. Não há regra impressa para soltar de propósito — isto é alavanca de mesa.",
       "Released": "{n} agarre(s) soltos.",
-      "NothingHeld": "Este personagem não está segurando ninguém."
+      "NothingHeld": "Este personagem não está segurando ninguém.",
+      "TitleParty": "Assistente — {nome} (exploração)",
+      "Exploration": "pelo grupo: {party}",
+      "ExplorationHint": "Sem token próprio na cena. Agindo a partir do token do grupo — os companheiros contam como adjacentes.",
+      "Adjacent": "todos adjacentes (exploração)",
+      "AdjacentShort": "adjacente",
+      "NoTokenToFocus": "Este personagem não tem token próprio na cena — ele está dentro do token do grupo.",
+      "BlockedTargetsWhy": "Não dá para resolver — {detalhe}. Alcance desta ação: {alcance} {unidade}.",
+      "NoEligibleTarget": "Nenhum alvo disponível — {detalhe}. Alcance desta ação: {alcance} {unidade}."
     },
     "GM": {
       "Title": "Trovador — tokens da cena",

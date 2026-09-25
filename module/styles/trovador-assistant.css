@@ -574,3 +574,22 @@
   background: rgba(240, 96, 0, 0.08);
   border-radius: 3px;
 }
+
+/* --- 1.2.2: modo exploração (o personagem age pelo token do grupo) -------- */
+
+.trovador-assistant .ta-tag-exploracao {
+  background: var(--ta-grad);
+  color: #fff;
+  border-radius: 3px;
+  padding: 0 0.35rem;
+  font-size: 0.7em;
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* O companheiro que está dentro do token do grupo não tem distância a mostrar;
+   a palavra "adjacente" ocupa o lugar do número, em itálico para não se
+   confundir com uma medida. */
+.trovador-assistant .ta-candidato[data-marcado] .ta-distancia { white-space: nowrap; }

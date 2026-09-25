@@ -159,6 +159,23 @@ export function aguardarCura(ator, spec, alvos) {
   return bilhete;
 }
 
+/**
+ * Rasga um bilhete.
+ *
+ * Chamado quando a resolução DESISTE — nenhuma via respondeu, ou uma delas
+ * explodiu. Sem isto o bilhete ficava vivo por um minuto e era resgatado pela
+ * próxima rolagem daquela ação feita à mão: a cura entrava sem que o painel
+ * soubesse, e portanto sem imunidade. Foi o que o Will viu em mesa.
+ */
+export function cancelarCura(bilhete) {
+  if (!bilhete) return false;
+  const i = pendentes.indexOf(bilhete);
+  if (i < 0) return false;
+  pendentes.splice(i, 1);
+  log.debug(`bilhete de cura de ${bilhete.specId} cancelado`);
+  return true;
+}
+
 /** Tira do caminho os bilhetes vencidos. */
 function limparVencidos() {
   const agora = Date.now();
