@@ -18,6 +18,7 @@ export const SETTINGS = {
   AUTO_APPLY_HEALING: "autoApplyHealing",
   AUTO_APPLY_OUTCOMES: "autoApplyOutcomes",
   AUTO_GRAPPLE_UPKEEP: "autoGrappleUpkeep",
+  AUTO_COVER_UPKEEP: "autoCoverUpkeep",
   SHOW_INELIGIBLE_TARGETS: "showIneligibleTargets",
   DEBUG_LOG: "debugLog",
   /** Estado interno, não aparece na UI. */

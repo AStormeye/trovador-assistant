@@ -15,6 +15,7 @@ const WORLD_SETTINGS = [
   { key: SETTINGS.AUTO_APPLY_HEALING, default: true },
   { key: SETTINGS.AUTO_APPLY_OUTCOMES, default: true },
   { key: SETTINGS.AUTO_GRAPPLE_UPKEEP, default: true },
+  { key: SETTINGS.AUTO_COVER_UPKEEP, default: true },
 ];
 
 const CLIENT_SETTINGS = [

@@ -1,0 +1,90 @@
+{
+  "_leia-me": "Ações de POSICIONAMENTO e de COMPANHEIRO (1.3.0). Duas delas — Aparar e Tomar Cobertura — são casos em que o sistema JÁ automatiza a aplicação do efeito, e o trabalho do módulo é achar o caminho dele em vez de refazer. A lição custou uma versão inteira no Tratar Ferimentos. Ver research/09_tatica_e_companheiros.md.",
+
+  "parry": {
+    "label": "TROVADOR-ASSISTANT.Action.Parry",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["parry"], "itemTypes": ["action"] },
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": { "rangeType": "self", "allowSelf": true, "allyOnly": false, "maxTargets": { "base": 1 } },
+    "resolution": { "via": ["auxiliary"], "auxiliary": "parry" },
+    "cooldowns": [],
+    "requirements": [
+      { "when": "weapon-trait:parry", "label": "TROVADOR-ASSISTANT.Req.ParryWeapon" }
+    ],
+    "regra": "Trait de arma, não ação de compêndio: 'While wielding this weapon, if your proficiency with it is trained or better, you can spend a single action to position your weapon defensively, gaining a +1 circumstance bonus to AC until the start of your next turn.' +1 de CIRCUNSTÂNCIA, só na CA — não em Reflexos, não em mais nada. Dura até o INÍCIO do seu próximo turno. NÃO está em game.pf2e.actions: o sistema o expõe como botão auxiliar em cada ataque cuja arma tem o trait, e esse botão já aplica o `Effect: Parry` E já tem trava contra aparar duas vezes. Por isso a via é `auxiliary`: o módulo aperta o botão do sistema. Aplicar o efeito por fora pularia a trava e empilharia dois. Detalhe que o sistema deixa passar: ele confere só 'arma equipada + trait', não a proficiência TREINADA que o texto exige."
+  },
+
+  "take-cover": {
+    "label": "TROVADOR-ASSISTANT.Action.TakeCover",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["take-cover"], "itemTypes": ["action"] },
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": { "rangeType": "self", "allowSelf": true, "allyOnly": false, "maxTargets": { "base": 1 } },
+    "resolution": {
+      "via": ["system-action", "item"],
+      "action": "take-cover",
+      "options": { "effect": false }
+    },
+    "coverAction": true,
+    "cooldowns": [],
+    "requirements": [
+      { "when": "cover-available", "label": "TROVADOR-ASSISTANT.Req.CoverAvailable" }
+    ],
+    "regra": "Requisitos, palavra por palavra: 'You are benefiting from standard cover, are near a feature that allows you to take cover, or are prone.' Repare em STANDARD — cobertura MENOR (+1, a que uma criatura dá) não basta. Sobe cobertura padrão para MAIOR (+4 em CA, em Reflexos CONTRA ÁREA, e em Furtividade para Esconder-se ou Mover-se Furtivamente); sem cobertura, dá padrão (+2). Caído dá cobertura maior SÓ CONTRA ATAQUES À DISTÂNCIA, que é um grau à parte no efeito do sistema. O QUE O MÓDULO ACRESCENTA, e é o pedido do Will ('apenas se o personagem estiver adjacente a uma parede'): o sistema NÃO DETECTA cobertura — não há checkForCover, não há lógica de parede, não há API. E NUNCA EXPIRA o efeito: a duração dele é `unlimited`, enquanto a regra manda acabar quando você sai do quadrado, ataca, cai inconsciente ou encerra de graça. Detectar e expirar é o trabalho; aplicar não, porque a ação do sistema já aplica — daí `options: { effect: false }`, que é a válvula documentada no código dele."
+  },
+
+  "command-an-animal": {
+    "label": "TROVADOR-ASSISTANT.Action.CommandAnAnimal",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["command-an-animal"], "itemTypes": ["action"] },
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": {
+      "rangeType": "unlimited",
+      "allyOnly": false,
+      "enemyOnly": false,
+      "allowSelf": false,
+      "maxTargets": { "base": 1 }
+    },
+    "resolution": {
+      "via": ["system-action", "item"],
+      "action": "command-an-animal",
+      "dc": "will",
+      "resultTimeout": 120
+    },
+    "cooldowns": [],
+    "regra": "Natureza contra a CD de VONTADE do animal. SEM ALCANCE IMPRESSO — o texto não diz distância nenhuma, só que a ação é auditiva; por isso `rangeType: \"unlimited\"`, em vez de eu inventar 30 pés. Três graus impressos: sucesso, falha e falha crítica (o sistema trata sucesso crítico junto do sucesso). Falha automática se o animal é hostil ou hostil-ish; um passo a mais se ele é prestativo. Custo: UMA ação por ação básica comandada — comandar uma atividade de duas ações custa duas. Com o feat RIDE, comandar movimento na montaria que você monta tem sucesso automático e ela age NO SEU TURNO, como um lacaio; sem o feat, ela age no turno dela. O módulo não aplica nada: o resultado é uma instrução ao animal, e quem a executa é a mesa."
+  },
+
+  "mount": {
+    "label": "TROVADOR-ASSISTANT.Action.Mount",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["mount"], "itemTypes": ["action"] },
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": false,
+      "enemyOnly": false,
+      "allowSelf": false,
+      "requiresWilling": true,
+      "maxTargets": { "base": 1 }
+    },
+    "resolution": { "via": ["system-action", "item"], "action": "mount" },
+    "cooldowns": [],
+    "regra": "'Requirements: You are adjacent to a creature that is at least one size larger than you and is willing to be your mount.' O módulo confere a adjacência e a disposição; o TAMANHO fica com a mesa — comparar categorias é fácil, mas uma montaria de tamanho igual com permissão do Mestre é caso comum demais para o módulo recusar. Montado: −2 de circunstância em Reflexos, a única ação de movimento que sobra ao cavaleiro é Montar (para desmontar), e ele ocupa TODOS os quadrados da montaria para efeito de ataques — o que importa para o alcance das manobras. Nada disso é automatizado pelo sistema nem por aqui: é estado de mesa. A mesma ação desmonta."
+  },
+
+  "support": {
+    "label": "TROVADOR-ASSISTANT.Action.Support",
+    "enabled": true,
+    "match": { "system": "pf2e", "slugs": ["support"], "itemTypes": ["action", "feat"] },
+    "activity": { "mode": "encounter", "durationSeconds": 0, "pending": false },
+    "targeting": { "rangeType": "self", "allowSelf": true, "allyOnly": false, "maxTargets": { "base": 1 } },
+    "resolution": { "via": ["item", "system-action"], "action": "support" },
+    "cooldowns": [],
+    "requirements": [
+      { "when": "has:support", "label": "TROVADOR-ASSISTANT.Req.SupportAction" }
+    ],
+    "regra": "ENTRADA PARCIAL, e é honesto dizer por quê. Quem age é o COMPANHEIRO, e o benefício cai no handler: 'You gain the benefits listed in the companion type's Support Benefit entry.' O benefício é DIFERENTE por tipo de companheiro (o Cavalo dá bônus de dano; o Urso, dano cortante; o Gato deixa o alvo desprevenido) e o sistema PF2e 8.5 **não traz nada disso**: não existe tipo de ator de companheiro animal, não existe pacote de companheiros, não existe item Support, e `support` não está registrado em game.pf2e.actions. O que o Will tem é o módulo `pf2e-animal-companions`, de terceiros, e é dele que sai a ficha do bicho. Então esta entrada aciona o item Support que ESTIVER na ficha do companheiro e para por aí — o benefício em si depende de saber o que aquele módulo grava. Regra que vale a pena conhecer: um companheiro carregando cavaleiro usa só o Deslocamento terrestre e NÃO PODE mover e Apoiar no mesmo turno — a não ser que tenha a habilidade especial `mount`, que remove as duas restrições. É exatamente disso que fala o pedido 'ações de benefício para personagens montados'."
+  }
+}

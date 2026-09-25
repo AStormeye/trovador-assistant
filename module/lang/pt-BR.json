@@ -51,6 +51,10 @@
       "autoGrappleUpkeep": {
         "Name": "Manter e desfazer o agarre",
         "Hint": "O agarre dura até o fim do seu próximo turno e cai se você se mover — e o Pathfinder 2e do Foundry não implementa nenhuma das duas coisas. Com isto ligado, o módulo desfaz o agarre na hora certa. Desligue e as condições ficam até alguém removê-las à mão."
+      },
+      "autoCoverUpkeep": {
+        "Name": "Encerrar a cobertura na hora certa",
+        "Hint": "A regra diz que Tomar Cobertura acaba quando você sai do quadrado, usa uma ação de ataque ou fica inconsciente — e o efeito do Pathfinder tem duração ILIMITADA, ou seja, o sistema nunca a encerra. Com isto ligado, o módulo encerra. Desligue e a cobertura fica até alguém remover à mão."
       }
     },
     "Conflict": {
@@ -151,7 +155,12 @@
       "Reposition": "Reposicionar",
       "Trip": "Derrubar",
       "Disarm": "Desarmar",
-      "Escape": "Escapar"
+      "Escape": "Escapar",
+      "Parry": "Aparar",
+      "TakeCover": "Tomar Cobertura",
+      "CommandAnAnimal": "Comandar um Animal",
+      "Mount": "Montar",
+      "Support": "Apoiar"
     },
     "Cooldown": {
       "TreatWounds": "Tratar Ferimentos",
@@ -305,7 +314,10 @@
       "FeatSpikeSkin": "ter a impulse Pele de Espinhos",
       "FeatBonMot": "exige o feat Bon Mot",
       "AthleticsTrained": "exige treinamento em Atletismo",
-      "Held": "exige estar agarrado, preso ou imobilizado"
+      "Held": "exige estar agarrado, preso ou imobilizado",
+      "ParryWeapon": "exige empunhar uma arma com o trait Aparar",
+      "CoverAvailable": "exige cobertura por perto (parede, ou estar caído)",
+      "SupportAction": "exige a ação Apoiar na ficha do companheiro"
     },
     "Variant": {
       "Action1": "1 ação",
@@ -345,6 +357,23 @@
         "regra": "a própria regra da manobra",
         "manual": "removido à mão",
         "escape": "o alvo Escapou"
+      }
+    },
+    "Cover": {
+      "NoToken": "sem token na cena para medir cobertura",
+      "FromStandard": "já sob cobertura padrão — sobe para maior",
+      "AlreadyGreater": "já está sob cobertura maior",
+      "NearWall": "parede a {d} {unidade}",
+      "Prone": "caído — cobertura maior contra ataques à distância",
+      "Nothing": "nenhuma parede perto (a mais próxima está a {d} {unidade})",
+      "Applied": "Cobertura {grau} aplicada — {motivo}.",
+      "EndedMove": "A cobertura de {nome} acabou: saiu do quadrado.",
+      "EndedAttack": "A cobertura de {nome} acabou: atacou.",
+      "Level": {
+        "lesser": "menor (+1)",
+        "standard": "padrão (+2)",
+        "greater": "maior (+4)",
+        "greater-prone": "maior contra ataques à distância (+4)"
       }
     }
   }

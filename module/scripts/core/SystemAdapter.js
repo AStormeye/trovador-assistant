@@ -44,6 +44,8 @@ export class SystemAdapter {
   partyOf(_ator) { return null; }
   partyToken(_ator) { return null; }
   partyMembers(_ator) { return []; }
+  hasEquippedWeaponWithTrait(_ator, _trait) { return false; }
+  coverAvailable(_ator) { return { pode: false, grau: null, motivo: "", distancia: null }; }
   hasLineOfEffect(_originToken, _targetToken) { return true; }
   isAlly(_originActor, _targetActor) { return false; }
   isWilling(_originActor, _targetActor) { return true; }

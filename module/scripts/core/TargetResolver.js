@@ -86,6 +86,13 @@ const PADRAO = {
 function alcanceEfetivo(spec, origemToken, adaptador) {
   switch (spec.rangeType) {
     case "self": return 0;
+    /**
+     * A regra NÃO imprime alcance. É o caso do Comandar um Animal: o texto não
+     * diz distância nenhuma, só que a ação é auditiva. Inventar 30 pés seria
+     * exatamente o tipo de chute que este módulo não dá — então não há teto, e
+     * quem julga a distância é a mesa.
+     */
+    case "unlimited": return Number.POSITIVE_INFINITY;
     case "touch": return adaptador?.getUnarmedReach?.(origemToken) ?? 5;
     /**
      * MANOBRA. Como `touch`, mas ciente da arma: o trait `trip` (e os gêmeos

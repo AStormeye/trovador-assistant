@@ -51,6 +51,10 @@
       "autoGrappleUpkeep": {
         "Name": "Maintain and release grapples",
         "Hint": "A grapple lasts until the end of your next turn and ends if you move — and the PF2e system implements neither. With this on, the module releases the grapple at the right moment. Turn it off and the conditions stay until someone removes them by hand."
+      },
+      "autoCoverUpkeep": {
+        "Name": "End cover at the right moment",
+        "Hint": "The rule says Take Cover ends when you move from your space, use an attack action or fall unconscious — and the PF2e effect has UNLIMITED duration, so the system never ends it. With this on, the module does. Turn it off and cover stays until someone removes it by hand."
       }
     },
     "Conflict": {
@@ -151,7 +155,12 @@
       "Reposition": "Reposition",
       "Trip": "Trip",
       "Disarm": "Disarm",
-      "Escape": "Escape"
+      "Escape": "Escape",
+      "Parry": "Parry",
+      "TakeCover": "Take Cover",
+      "CommandAnAnimal": "Command an Animal",
+      "Mount": "Mount",
+      "Support": "Support"
     },
     "Cooldown": {
       "TreatWounds": "Treat Wounds",
@@ -305,7 +314,10 @@
       "FeatSpikeSkin": "have the Spike Skin impulse",
       "FeatBonMot": "requires the Bon Mot feat",
       "AthleticsTrained": "requires trained in Athletics",
-      "Held": "requires being grabbed, restrained or immobilized"
+      "Held": "requires being grabbed, restrained or immobilized",
+      "ParryWeapon": "requires wielding a weapon with the parry trait",
+      "CoverAvailable": "requires cover nearby (a wall, or being prone)",
+      "SupportAction": "requires the Support action on the companion's sheet"
     },
     "Variant": {
       "Action1": "1 action",
@@ -345,6 +357,23 @@
         "regra": "the manoeuvre's own rule",
         "manual": "removed by hand",
         "escape": "the target Escaped"
+      }
+    },
+    "Cover": {
+      "NoToken": "no token on the scene to measure cover from",
+      "FromStandard": "already under standard cover — upgrading to greater",
+      "AlreadyGreater": "already under greater cover",
+      "NearWall": "wall {d} {unidade} away",
+      "Prone": "prone — greater cover against ranged attacks",
+      "Nothing": "no wall nearby (nearest is {d} {unidade} away)",
+      "Applied": "{grau} cover applied — {motivo}.",
+      "EndedMove": "{nome}'s cover ended: left the space.",
+      "EndedAttack": "{nome}'s cover ended: attacked.",
+      "Level": {
+        "lesser": "Lesser (+1)",
+        "standard": "Standard (+2)",
+        "greater": "Greater (+4)",
+        "greater-prone": "Greater against ranged attacks (+4)"
       }
     }
   }

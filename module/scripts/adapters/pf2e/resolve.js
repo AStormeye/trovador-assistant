@@ -14,10 +14,11 @@
  * `TrovadorAssistant.probe()` imprime, por ação, quais vias respondem aqui.
  */
 
-import { log, setting, SETTINGS } from "../../core/constants.js";
+import { log, t, setting, SETTINGS } from "../../core/constants.js";
 import { aplicarEfeitoDaAcao } from "./effects.js";
 import { aguardarCura, cancelarCura } from "./healing.js";
 import { aplicarPorGrau } from "./outcomes.js";
+import { coberturaDisponivel, aplicarCobertura } from "./cover.js";
 
 /**
  * A ação registrada no sistema, aceitando as duas formas que o PF2e já usou:
@@ -130,6 +131,41 @@ const VIAS = {
       if (typeof magia.toMessage === "function") return magia.toMessage();
       return undefined;
     });
+  },
+
+  /**
+   * AÇÃO AUXILIAR DE ARMA — o caminho do Aparar.
+   *
+   * O Aparar não é uma ação do compêndio nem está em `game.pf2e.actions`. Ele é
+   * um botão que o sistema pendura em cada ataque cuja arma tem o trait
+   * `parry`, do mesmo jeito que Erguer o Escudo e Sacar. E o handler dele já
+   * aplica o `Effect: Parry` E tem uma trava contra aparar duas vezes.
+   *
+   * Por isso o módulo CHAMA o botão do sistema em vez de aplicar o efeito por
+   * fora: aplicar por fora seria pular a trava e empilhar dois efeitos. A
+   * lição é a mesma do Tratar Ferimentos — quando o sistema já faz, o trabalho
+   * do módulo é achar o caminho dele, não refazer.
+   */
+  auxiliary: async (ator, spec, res) => {
+    const nome = res.auxiliary;
+    if (!nome) return undefined;
+    try {
+      for (const ataque of ator.system?.actions ?? []) {
+        for (const aux of ataque.auxiliaryActions ?? []) {
+          if (aux?.action !== nome) continue;
+          await aux.execute();
+          log.info(`${spec.id}: ação auxiliar "${nome}" de ${ataque.item?.name ?? "?"} acionada`);
+          return true;
+        }
+      }
+    } catch (err) {
+      log.error(`ação auxiliar "${nome}" falhou:`, err?.message ?? err);
+      return undefined;
+    }
+    // Nenhum botão: ou a arma não está empunhada, ou o efeito já está ativo —
+    // e o sistema esconde o botão nos dois casos.
+    log.info(`${spec.id}: nenhuma ação auxiliar "${nome}" disponível agora`);
+    return undefined;
   },
 
   /** Macro de compêndio — como várias ações do PF2e ainda são distribuídas. */
@@ -314,6 +350,20 @@ export async function resolverAcao(ator, spec, alvos = []) {
       if (resultado !== undefined) {
         log.info(`${spec.id} resolvido pela via "${via}"`);
         const efeitos = await aplicarEfeitos(ator, spec, alvos, res);
+
+        // COBERTURA. A ação do sistema aplicaria o `Effect: Cover` sozinha, com
+        // um pop-up perguntando o grau — e é por isso que o catálogo passa
+        // `options: { effect: false }`. O grau aqui já foi DETECTADO olhando as
+        // paredes; perguntar seria pedir ao jogador que repetisse o que o
+        // módulo acabou de descobrir.
+        if (spec.coverAction) {
+          const tk = ator.getActiveTokens?.(true, false)?.[0] ?? null;
+          const achado = coberturaDisponivel(tk);
+          await aplicarCobertura(ator, achado.grau ?? "standard");
+          ui.notifications?.info(t("Cover.Applied", {
+            grau: t(`Cover.Level.${achado.grau ?? "standard"}`), motivo: achado.motivo,
+          }));
+        }
 
         // O painel também espera por `aguardando` (para a imunidade). Esperar a
         // MESMA promessa em dois lugares é de graça, e deixa a aplicação por

@@ -19,6 +19,7 @@ import { resolverAcao, sondar, itemDaAcao } from "./resolve.js";
 import { registrarCuraAutomatica } from "./healing.js";
 import { registrarAplicacaoPorGrau } from "./outcomes.js";
 import { registrarAgarre, agarresNaCena } from "./grapple.js";
+import { registrarCobertura, coberturaDisponivel, removerCobertura, coberturaAtual } from "./cover.js";
 import { SocketBridge } from "../../core/SocketBridge.js";
 import { CooldownRegistry } from "../../core/CooldownRegistry.js";
 
@@ -32,6 +33,7 @@ export class PF2eAdapter extends SystemAdapter {
     registrarCuraAutomatica();
     registrarAplicacaoPorGrau();
     registrarAgarre();
+    registrarCobertura();
     registrarBloqueios(this);
   }
 
@@ -166,6 +168,35 @@ export class PF2eAdapter extends SystemAdapter {
   hasSpell(ator, slug) { return temMagia(ator, slug); }
   hasPhysical(ator, slug) { return temItemFisico(ator, slug); }
   hasAnyItem(ator, slug) { return temQualquerItem(ator, slug); }
+
+  /**
+   * Empunha uma arma com este trait?
+   *
+   * O teste é o MESMO do sistema (`character/helpers.ts`): arma equipada, com o
+   * trait no array. Note que o sistema NÃO confere a proficiência treinada que
+   * o texto do trait exige — nisto o módulo é mais rigoroso, porque a lista de
+   * ações do painel existe justamente para mostrar só o que a personagem pode.
+   */
+  hasEquippedWeaponWithTrait(ator, trait) {
+    try {
+      return (ator?.itemTypes?.weapon ?? []).some((w) => {
+        if (!w.isEquipped) return false;
+        if (!(w.system?.traits?.value ?? []).includes(trait)) return false;
+        const rank = w.system?.proficient ?? null;      // quando o sistema informa
+        if (rank === false) return false;
+        return true;
+      });
+    } catch { return false; }
+  }
+
+  // --- cobertura ------------------------------------------------------------
+  /** Há cobertura a tomar daqui? Ver cover.js — o sistema não detecta nada disso. */
+  coverAvailable(ator) {
+    const tk = tokensDe(ator)[0] ?? null;
+    return coberturaDisponivel(tk);
+  }
+  currentCover(ator) { return coberturaAtual(ator); }
+  async dropCover(ator) { return removerCobertura(ator, "manual"); }
 
   /**
    * Esta criatura é CURADA por esta energia?

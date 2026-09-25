@@ -2,6 +2,60 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.3.0] — 2026-09-25
+Tática e companheiros, mais a bateria que faltava: a do JOGADOR.
+
+### Adicionado
+- **Bateria do jogador** (`research/TESTE_JOGADOR.js` + o roteiro em `.md`).
+  Tudo neste módulo foi testado pelo Mestre até aqui, e o Mestre é o usuário
+  fácil: enxerga todos os tokens, escreve em qualquer ficha, vê todas as CDs e
+  tem o painel do menu à esquerda. O jogador não tem nada disso. A bateria
+  procura os três limites que só o cliente dele revela: **permissão** (aplicar
+  imunidade num aliado que não é seu passa pelo socketlib e pelo Mestre eleito —
+  sem os dois, falha quieto), **vazamento** (nenhum token invisível pode
+  aparecer na lista, nenhuma CD pode aparecer para o jogador) e **acesso** (os
+  botões existem para ele, e o painel do Mestre não). Ela termina copiando um
+  relatório para a área de transferência.
+- **Aparar.** Trait de arma, +1 de circunstância na CA até o início do seu
+  próximo turno. **Não existe ação de Aparar** no compêndio nem em
+  `game.pf2e.actions`: o sistema o expõe como botão auxiliar da arma, e esse
+  botão já aplica o efeito e já trava contra aparar duas vezes. Então o módulo
+  **aperta o botão do sistema** em vez de aplicar o efeito por fora. O que ele
+  acrescenta é a proficiência treinada, que o texto do trait exige e o sistema
+  não confere.
+- **Tomar Cobertura, com detecção** — o "apenas se" do pedido do Will. O sistema
+  aplica o `Effect: Cover` sozinho e modela bem os quatro graus, inclusive o
+  "maior só contra ataques à distância" de quem está caído. Mas **não detecta
+  cobertura** (não há `checkForCover`, nem lógica de parede, nem API) e **nunca
+  expira o efeito** (a duração dele é `unlimited`, enquanto a regra manda acabar
+  ao sair do quadrado, atacar ou cair inconsciente). O módulo detecta, aplica
+  com o grau já escolhido — sem pop-up, porque perguntar seria pedir ao jogador
+  que repetisse o que o módulo descobriu — e expira nas três situações.
+- **Comandar um Animal** e **Montar**, as duas registradas no sistema. Comandar
+  não tem alcance impresso, e por isso entra como `unlimited` em vez de eu
+  inventar 30 pés.
+- **Apoiar, parcial e declarado como tal.** Quem age é o companheiro e o
+  benefício cai no handler — mas o benefício é **diferente por tipo de
+  companheiro**, e o PF2e 8.5 **não traz nenhum**: não existe tipo de ator de
+  companheiro, nem pacote, nem item Support. Quem traz isso é o módulo de
+  terceiros da mesa. A entrada aciona o item Support que estiver na ficha do
+  bicho e para aí.
+
+### Decisões que vale registrar
+- **A detecção de cobertura avisa, não recusa.** A regra fala em "um obstáculo
+  que poderia bloquear armas"; o que o Foundry sabe é onde estão as paredes. Um
+  mapa tem caixotes e carroças que não são paredes. Recusar com base numa
+  varredura de paredes seria o módulo achando que sabe mais que o Mestre sobre o
+  mapa dele.
+- **Aparar e Tomar Cobertura não declaram `effectUuid`**, e o teste agora
+  impede que declarem. Seria empilhar um segundo efeito e dobrar o bônus. É a
+  lição do Tratar Ferimentos ao contrário: lá eu não achei o caminho do sistema
+  e o declarei inexistente; aqui a tentação é ignorá-lo.
+- **A regra de montaria que o pedido queria** não é uma ação nova: um companheiro
+  carregando cavaleiro usa só o Deslocamento terrestre e **não pode mover e
+  Apoiar no mesmo turno**, a menos que tenha a habilidade especial `mount`, que
+  remove as duas restrições.
+
 ## [1.2.2] — 2026-09-25
 A rodada do primeiro TESTE DE JOGO de verdade — sessão inteira, com o grupo. O
 log dela entregou duas coisas que nenhum teste de bancada tinha pegado, e uma

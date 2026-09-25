@@ -60,6 +60,30 @@ export function avaliar(when, contexto = {}) {
     return adaptador?.hasAnyItem?.(origem, when.slice("has:".length)) ?? false;
   }
 
+  /**
+   * `weapon-trait:parry` — o personagem empunha uma arma com este trait?
+   *
+   * Existe pelo Aparar, e a regra dele mora num lugar improvável: não há ação
+   * de Aparar no compêndio nem no registro do sistema. O que existe é o TRAIT
+   * da arma, que diz *"While wielding this weapon, if your proficiency with it
+   * is trained or better, you can spend a single action..."*. Então a pergunta
+   * certa não é "você tem a ação?", é "você está com a arma na mão?".
+   */
+  if (when.startsWith("weapon-trait:")) {
+    return adaptador?.hasEquippedWeaponWithTrait?.(origem, when.slice("weapon-trait:".length)) ?? false;
+  }
+
+  /**
+   * `cover-available` — há cobertura a tomar daqui?
+   *
+   * Pedido do Will, textual: *"Get Cover (apenas se o personagem estiver
+   * adjacente a uma parede ou algo que permita a ele fazer isso)"*. É a única
+   * condição do catálogo que olha o MAPA em vez da ficha. Ver adapters/pf2e/cover.js.
+   */
+  if (when === "cover-available") {
+    return adaptador?.coverAvailable?.(origem)?.pode === true;
+  }
+
   // Marcadores de evento não são avaliados aqui: quem dispara a reação decide.
   if (when.startsWith("reaction:")) return false;
 

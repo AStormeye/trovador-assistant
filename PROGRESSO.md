@@ -20,6 +20,36 @@ próximo agente lê.
 
 ## Achados / pendências
 
+- **1.3.0 (2026-09-25) — tática, companheiros e a bateria do JOGADOR.**
+
+  * **A bateria do jogador era a lacuna de teste mais séria do projeto.** Tudo
+    foi testado pelo Mestre, que é o usuário fácil. Os três limites que só o
+    cliente do jogador revela: permissão (socketlib + Mestre eleito, e falha
+    quieta sem eles), vazamento (token invisível na lista, CD exposta) e acesso.
+    `research/TESTE_JOGADOR.js` + roteiro em `.md` para mandar ao jogador.
+  * **Aparar e Tomar Cobertura: o sistema JÁ aplica os efeitos.** Aparar é botão
+    auxiliar da arma, com trava contra dobrar; Tomar Cobertura é `SimpleAction`
+    com campo `effect:` que cria o `Effect: Cover` sozinho. **O módulo aperta o
+    botão do sistema em vez de refazer** — e o teste agora impede que alguém
+    declare `effectUuid` nessas duas. É a lição do Tratar Ferimentos ao
+    contrário.
+  * **O que falta no sistema, e é o que o módulo acrescenta:** cobertura não é
+    DETECTADA por nada (sem `checkForCover`, sem lógica de parede, sem API) e
+    nunca EXPIRA (duração `unlimited` contra uma regra que manda acabar ao sair
+    do quadrado, atacar ou cair inconsciente).
+  * **O sistema não tem companheiro animal.** Sem tipo de ator, sem pacote, sem
+    item Support, `support` não registrado. Quem faz isso é o
+    `pf2e-animal-companions` da mesa do Will, que eu não inspecionei. **É a
+    maior pergunta em aberto**, e a resposta destrava os benefícios de Apoiar
+    por tipo.
+  * **A regra de montaria que o pedido queria** não é ação nova: companheiro
+    carregando cavaleiro não pode mover e Apoiar no mesmo turno, a menos que
+    tenha a habilidade `mount`.
+
+- **PENDENTE, aguardando o Will:** como se chama a ação Apoiar na ficha dos
+  companheiros da mesa dele, e onde o benefício por tipo está escrito.
+
+
 - **1.2.2 (2026-09-25) — primeiro TESTE DE JOGO de verdade.** Sessão inteira com
   o grupo. O log entregou duas coisas que nenhum teste de bancada tinha pegado:
 

@@ -87,11 +87,36 @@ const SEM_EFEITO_DE_PROPOSITO = [
   "torrent-in-the-blood", "fresh-produce",
   "demoralize", "bon-mot", "grapple", "shove",  // manobras: o efeito vem do GRAU
   "reposition", "trip", "disarm", "escape",
+  // Tática (1.3.0). As três primeiras NÃO declaram efeito de propósito, e cada
+  // uma por uma razão diferente — vale saber qual, porque a tentação de
+  // "consertar" isso pondo um UUID aqui é real.
+  "parry",             // o SISTEMA aplica o Effect: Parry, com trava contra dobrar
+  "take-cover",        // idem Effect: Cover; o módulo só detecta e expira
+  "command-an-animal", // o resultado é uma instrução ao animal, não um efeito
+  "mount",             // estado de mesa; o sistema não modela montaria
+  "support",           // o benefício varia por tipo de companheiro, e o sistema não traz nenhum
 ];
 const semEfeito = Object.entries(acoes).filter(([, a]) => !a.effectUuid).map(([id]) => id);
 const inesperadas = semEfeito.filter((id) => !SEM_EFEITO_DE_PROPOSITO.includes(id));
 ok("nenhuma ação perdeu o efeito sem explicação", inesperadas.length === 0,
   inesperadas.join(", "));
+
+// O SISTEMA JÁ APLICA estes dois. Declarar um `effectUuid` aqui empilharia um
+// segundo efeito e dobraria o bônus de circunstância — e no Aparar pularia a
+// trava do próprio sistema contra aparar duas vezes. Foi a lição do Tratar
+// Ferimentos ao contrário: lá eu não achei o caminho do sistema; aqui a
+// tentação é ignorá-lo.
+for (const id of ["parry", "take-cover"]) {
+  ok(`${id}: NÃO declara efeito (quem aplica é o sistema)`, !acoes[id]?.effectUuid,
+    acoes[id]?.effectUuid);
+}
+ok("take-cover manda o sistema NÃO aplicar o efeito dele",
+  acoes["take-cover"]?.resolution?.options?.effect === false,
+  "sem `options: { effect: false }` o sistema aplica o dele e o módulo o dele — dois");
+ok("take-cover está marcado como ação de cobertura",
+  acoes["take-cover"]?.coverAction === true);
+ok("parry vai pela via auxiliar do sistema",
+  acoes.parry?.resolution?.via?.[0] === "auxiliary" && acoes.parry?.resolution?.auxiliary === "parry");
 
 // E o contrário: uma manobra NÃO deve ganhar effectUuid, porque o efeito dela
 // depende do grau de sucesso e mora em `outcomes`.
