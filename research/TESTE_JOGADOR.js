@@ -23,8 +23,10 @@
  *      Mestre está escondendo.
  *   3. ACESSO — os botões que abrem o painel existem para ele?
  *
- * SEGURANÇA. `TJ.tudo()` só LÊ: não escreve em ficha nenhuma e não mexe no
- * relógio. A bateria que escreve é separada e você chama de propósito.
+ * SEGURANÇA. `TJ.tudo()` não escreve em ficha nenhuma e não mexe no relógio da
+ * campanha. A única coisa que ele MEXE é abrir a janela do Assistant, que é
+ * parte do que ele precisa conferir. A bateria que escreve de verdade é
+ * separada, e você a chama de propósito.
  */
 
 (() => {
@@ -88,7 +90,18 @@
     console.log(`     personagem: ${ator.name}`);
 
     // a) botão na ficha
-    const ficha = Object.values(ui.windows ?? {}).find((w) => w.document === ator || w.actor === ator);
+    //
+    // DEFEITO CORRIGIDO ANTES DE ESTE ARQUIVO SAIR DAQUI: eu procurava a ficha
+    // só em `ui.windows`, que no Foundry 13+ guarda apenas as janelas do
+    // ApplicationV2 ANTIGO. As fichas do Pathfinder 2e migraram, e vivem em
+    // `foundry.applications.instances`. Procurar num lugar só faria o teste
+    // dizer "não achei a ficha" com a ficha aberta na tela — e o jogador
+    // reportaria um defeito que não existe.
+    const janelas = [
+      ...Object.values(ui.windows ?? {}),
+      ...(foundry.applications?.instances?.values?.() ?? []),
+    ];
+    const ficha = janelas.find((w) => w?.document === ator || w?.actor === ator);
     if (ficha?.element) {
       const raiz = ficha.element instanceof HTMLElement ? ficha.element : ficha.element[0];
       const botao = raiz?.querySelector?.(".trovador-assistant-open");
@@ -101,6 +114,7 @@
       }
     } else {
       nota("nenhuma ficha sua aberta; abra a sua e rode TJ.entradas() de novo.");
+      console.log(`     (janelas abertas agora: ${janelas.length})`);
     }
 
     // b) o painel do Mestre NÃO pode aparecer para jogador
@@ -329,12 +343,15 @@
       `${falhas} falha(s), ${avisos} nota(s).`,
     ].join("\n");
     console.log(`%c\n${texto}\n`, "color:#f2ecf5;background:#2a1030;padding:8px");
-    try {
-      game.clipboard?.copyPlainText?.(texto);
-      ui.notifications?.info("Relatório copiado — cole para o Will.");
-    } catch {
-      console.log("%cSelecione o bloco acima e copie à mão.", "color:#e08a2e");
+    // Três caminhos para copiar, porque este é o passo final e não pode falhar
+    // por causa de uma API renomeada: o do Foundry, o do navegador, e o aviso.
+    let copiou = false;
+    try { game.clipboard?.copyPlainText?.(texto); copiou = true; } catch { /* segue */ }
+    if (!copiou) {
+      try { navigator.clipboard?.writeText?.(texto); copiou = true; } catch { /* segue */ }
     }
+    if (copiou) ui.notifications?.info("Relatório copiado — cole numa mensagem para o Will.");
+    else console.log("%cSelecione o bloco roxo acima e copie à mão (Ctrl+C).", "color:#e08a2e;font-weight:bold");
     return texto;
   };
 

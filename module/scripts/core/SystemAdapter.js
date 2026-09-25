@@ -46,6 +46,11 @@ export class SystemAdapter {
   partyMembers(_ator) { return []; }
   hasEquippedWeaponWithTrait(_ator, _trait) { return false; }
   coverAvailable(_ator) { return { pode: false, grau: null, motivo: "", distancia: null }; }
+  /** Companheiros animais: o sistema pode nem ter o conceito. */
+  isCompanion(_ator) { return false; }
+  visibleCompanions() { return []; }
+  companionOf(_ator) { return null; }
+  companionOverview(_ator) { return { marcado: false }; }
   hasLineOfEffect(_originToken, _targetToken) { return true; }
   isAlly(_originActor, _targetActor) { return false; }
   isWilling(_originActor, _targetActor) { return true; }

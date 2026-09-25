@@ -159,8 +159,7 @@
       "Parry": "Aparar",
       "TakeCover": "Tomar Cobertura",
       "CommandAnAnimal": "Comandar um Animal",
-      "Mount": "Montar",
-      "Support": "Apoiar"
+      "Mount": "Montar"
     },
     "Cooldown": {
       "TreatWounds": "Tratar Ferimentos",
@@ -316,8 +315,7 @@
       "AthleticsTrained": "exige treinamento em Atletismo",
       "Held": "exige estar agarrado, preso ou imobilizado",
       "ParryWeapon": "exige empunhar uma arma com o trait Aparar",
-      "CoverAvailable": "exige cobertura por perto (parede, ou estar caído)",
-      "SupportAction": "exige a ação Apoiar na ficha do companheiro"
+      "CoverAvailable": "exige cobertura por perto (parede, ou estar caído)"
     },
     "Variant": {
       "Action1": "1 ação",
@@ -375,6 +373,28 @@
         "greater": "maior (+4)",
         "greater-prone": "maior contra ataques à distância (+4)"
       }
+    },
+    "Companion": {
+      "Mark": "Marcar companheiro",
+      "Change": "Trocar de companheiro",
+      "PickTitle": "Companheiro animal",
+      "PickHint": "Qual criatura este personagem comanda? O painel vai poder acionar o Apoiar dela.",
+      "None": "nenhum",
+      "Confirm": "Marcar",
+      "Marked": "{nome} marcado como seu companheiro.",
+      "Unmarked": "Companheiro desmarcado.",
+      "NoneVisible": "Nenhum companheiro animal visível para você. Eles são fichas de personagem com a classe Animal Companion — do módulo PF2e Companion Compendia.",
+      "NoneMarked": "Nenhum companheiro marcado. Use \"Marcar companheiro\" primeiro.",
+      "Support": "Apoiar",
+      "SupportHint": "Aciona a habilidade de Apoiar do companheiro e põe o benefício em você.",
+      "Supported": "Apoiar de {nome}: {n} benefício(s) aplicado(s) em você.",
+      "SupportNoEffect": "Apoiar de {nome} acionado. Este companheiro não tem efeito publicado — o benefício está no card, para a mesa aplicar.",
+      "NoSupport": "{nome} não tem a ação Apoiar na ficha. Confira se a ancestralidade do companheiro foi aplicada.",
+      "Mount": "montaria",
+      "MountHint": "Tem a habilidade especial \"mount\": carregando cavaleiro, ainda pode mover e Apoiar no mesmo turno.",
+      "NoMount": "sem \"mount\"",
+      "NoMountHint": "Não tem a habilidade especial \"mount\". Carregando cavaleiro, usa só o Deslocamento terrestre e não pode mover e Apoiar no mesmo turno.",
+      "MountWarning": "{nome} não tem a habilidade \"mount\": se estiver carregando cavaleiro, não pode ter se movido neste turno para Apoiar."
     }
   }
 }

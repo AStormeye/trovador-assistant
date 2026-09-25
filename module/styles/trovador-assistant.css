@@ -593,3 +593,40 @@
    a palavra "adjacente" ocupa o lugar do número, em itálico para não se
    confundir com uma medida. */
 .trovador-assistant .ta-candidato[data-marcado] .ta-distancia { white-space: nowrap; }
+
+/* --- 1.3.1: faixa do companheiro animal ---------------------------------- */
+
+/* Uma linha, no topo da coluna de ações: quem é o bicho e o botão de Apoiar.
+   Só aparece para quem tem companheiro — o painel de quem não tem não cresce
+   por causa de uma mecânica que ele não usa. */
+.trovador-assistant .ta-companheiro {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+  padding: 0.25rem 0.35rem;
+  border: 1px solid var(--ta-roxo);
+  border-left: 3px solid var(--ta-laranja);
+  border-radius: 4px;
+  background: rgba(106, 16, 96, 0.1);
+}
+
+.trovador-assistant .ta-companheiro[data-marcado="false"] {
+  border-left-color: var(--ta-apagado);
+  background: none;
+  justify-content: center;
+}
+
+.trovador-assistant .ta-companheiro img {
+  width: 24px; height: 24px; flex: 0 0 auto;
+  border: 1px solid var(--ta-roxo); border-radius: 3px; object-fit: cover;
+}
+
+.trovador-assistant .ta-companheiro-nome {
+  flex: 1 1 auto; font-size: 0.85em; font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* A etiqueta de "sem mount" é informativa, não um alerta: quem decide se o
+   personagem está montado é a mesa, e o módulo não bloqueia nada por isso. */
+.trovador-assistant .ta-tag-fraca { opacity: 0.6; font-weight: 400; }

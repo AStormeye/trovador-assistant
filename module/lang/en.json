@@ -159,8 +159,7 @@
       "Parry": "Parry",
       "TakeCover": "Take Cover",
       "CommandAnAnimal": "Command an Animal",
-      "Mount": "Mount",
-      "Support": "Support"
+      "Mount": "Mount"
     },
     "Cooldown": {
       "TreatWounds": "Treat Wounds",
@@ -316,8 +315,7 @@
       "AthleticsTrained": "requires trained in Athletics",
       "Held": "requires being grabbed, restrained or immobilized",
       "ParryWeapon": "requires wielding a weapon with the parry trait",
-      "CoverAvailable": "requires cover nearby (a wall, or being prone)",
-      "SupportAction": "requires the Support action on the companion's sheet"
+      "CoverAvailable": "requires cover nearby (a wall, or being prone)"
     },
     "Variant": {
       "Action1": "1 action",
@@ -375,6 +373,28 @@
         "greater": "Greater (+4)",
         "greater-prone": "Greater against ranged attacks (+4)"
       }
+    },
+    "Companion": {
+      "Mark": "Mark companion",
+      "Change": "Change companion",
+      "PickTitle": "Animal companion",
+      "PickHint": "Which creature does this character command? The panel will be able to trigger its Support.",
+      "None": "none",
+      "Confirm": "Mark",
+      "Marked": "{nome} marked as your companion.",
+      "Unmarked": "Companion unmarked.",
+      "NoneVisible": "No animal companion visible to you. They are character actors with the Animal Companion class — from the PF2e Companion Compendia module.",
+      "NoneMarked": "No companion marked. Use \"Mark companion\" first.",
+      "Support": "Support",
+      "SupportHint": "Triggers the companion's Support ability and puts the benefit on you.",
+      "Supported": "{nome}'s Support: {n} benefit(s) applied to you.",
+      "SupportNoEffect": "{nome}'s Support triggered. This companion has no published effect — the benefit is in the card for the table to apply.",
+      "NoSupport": "{nome} has no Support action on their sheet. Check that the companion's ancestry was applied.",
+      "Mount": "mount",
+      "MountHint": "Has the \"mount\" special ability: while carrying a rider it can still move and Support on the same turn.",
+      "NoMount": "no \"mount\"",
+      "NoMountHint": "Lacks the \"mount\" special ability. While carrying a rider it uses only its land Speed and cannot move and Support on the same turn.",
+      "MountWarning": "{nome} lacks the \"mount\" ability: if carrying a rider, it cannot have moved this turn and still Support."
     }
   }
 }

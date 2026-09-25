@@ -72,6 +72,8 @@ export class AssistPanel extends ApplicationV2 {
       limpar: AssistPanel.#limpar,
       shieldBlock: AssistPanel.#shieldBlock,
       soltarAgarre: AssistPanel.#soltarAgarre,
+      marcarCompanheiro: AssistPanel.#marcarCompanheiro,
+      apoiar: AssistPanel.#apoiar,
       resolver: AssistPanel.#resolver,
       gerirImunidade: AssistPanel.#gerirImunidade,
       alternarIndisponiveis: AssistPanel.#alternarIndisponiveis,
@@ -183,6 +185,8 @@ export class AssistPanel extends ApplicationV2 {
       agora: TimeService.format(),
       temShield: adaptador?.hasShieldCantrip?.(ator) ?? false,
       agarrando: adaptador?.heldGrapples?.(ator) ?? [],
+      companheiro: adaptador?.companionOverview?.(ator) ?? { marcado: false },
+      temCompanheiros: (adaptador?.visibleCompanions?.() ?? []).length > 0,
       exploracao: this.naParty,
       nomeDaParty: this.naParty ? (this.#token?.name ?? adaptador?.partyOf?.(ator)?.name ?? "?") : null,
       temVolta: typeof this.#voltar === "function",
@@ -234,11 +238,58 @@ export class AssistPanel extends ApplicationV2 {
 
     return [
       `<aside class="ta-coluna ta-coluna-acoes">`,
+      this.#faixaCompanheiro(ctx),
       `<h3>${t("Assist.Actions")}</h3>`,
       `<ul class="ta-lista-acoes">${linhas.length ? linhas.join("") : vazio}${rodape}</ul>`,
       `<h3>${t("Assist.Cooldowns")}</h3>`,
       `<ul class="ta-lista-vigor">${vigor}</ul>`,
       `</aside>`,
+    ].join("");
+  }
+
+  /**
+   * A faixa do companheiro animal.
+   *
+   * Desenho do Will: *"o apoiar é basicamente 'ativar' a habilidade de apoiar
+   * da criatura que o personagem marcou como montado a partir do nosso
+   * assistente"*. Então a faixa faz as duas coisas numa linha só — mostra quem
+   * está marcado e aciona o Apoiar dele.
+   *
+   * Só aparece para quem tem companheiro à vista. Um personagem sem bicho nunca
+   * vê esta faixa; o painel dele não fica mais comprido por causa de uma
+   * mecânica que ele não usa.
+   */
+  #faixaCompanheiro(ctx) {
+    const c = ctx.companheiro;
+    if (!ctx.temCompanheiros && !c.marcado) return "";
+
+    if (!c.marcado) {
+      return `<div class="ta-companheiro" data-marcado="false">` +
+        `<button type="button" class="ta-botao-leve" data-action="marcarCompanheiro">` +
+        `<i class="fa-solid fa-paw"></i> ${t("Companion.Mark")}</button></div>`;
+    }
+
+    // A habilidade `mount` muda o que o bicho consegue fazer no turno em que
+    // carrega alguém, e é a regra que o pedido do Will tocava. Vale uma
+    // etiqueta, não um bloqueio: quem decide se está montado é a mesa.
+    const marca = c.mount
+      ? `<span class="ta-tag" data-tooltip="${esc(t("Companion.MountHint"))}">` +
+        `<i class="fa-solid fa-horse"></i> ${t("Companion.Mount")}</span>`
+      : `<span class="ta-tag ta-tag-fraca" data-tooltip="${esc(t("Companion.NoMountHint"))}">` +
+        `${t("Companion.NoMount")}</span>`;
+
+    return [
+      `<div class="ta-companheiro" data-marcado="true">`,
+      `<img src="${esc(c.img ?? "")}" alt="">`,
+      `<span class="ta-companheiro-nome">${esc(c.nome)}</span>`,
+      marca,
+      `<button type="button" class="ta-botao-leve" data-action="apoiar"`,
+      c.temApoiar ? "" : " disabled",
+      ` data-tooltip="${esc(c.temApoiar ? t("Companion.SupportHint") : t("Companion.NoSupport", { nome: c.nome }))}">`,
+      `<i class="fa-solid fa-hands-holding"></i> ${t("Companion.Support")}</button>`,
+      `<button type="button" class="ta-botao-leve" data-action="marcarCompanheiro"`,
+      ` data-tooltip="${esc(t("Companion.Change"))}"><i class="fa-solid fa-repeat"></i></button>`,
+      `</div>`,
     ].join("");
   }
 
@@ -580,6 +631,58 @@ export class AssistPanel extends ApplicationV2 {
     const n = await this.#adaptador?.releaseGrapples?.(this.actor);
     ui.notifications?.[n ? "info" : "warn"](
       n ? t("Assist.Released", { n }) : t("Assist.NothingHeld"));
+    await this.render();
+  }
+
+  /** Escolhe (ou troca) o companheiro deste personagem. */
+  static async #marcarCompanheiro() {
+    const ad = this.#adaptador;
+    const lista = ad?.visibleCompanions?.() ?? [];
+    const atual = ad?.companionOf?.(this.actor) ?? null;
+
+    if (!lista.length) return void ui.notifications?.warn(t("Companion.NoneVisible"));
+
+    const opcoes = lista.map((a) =>
+      `<option value="${esc(a.uuid)}"${a === atual ? " selected" : ""}>${esc(a.name)}</option>`).join("");
+    const corpo = `<p>${t("Companion.PickHint")}</p>` +
+      `<select name="quem" style="width:100%">` +
+      `<option value="">— ${t("Companion.None")} —</option>${opcoes}</select>`;
+
+    const escolhido = await foundry.applications.api.DialogV2.prompt({
+      window: { title: t("Companion.PickTitle"), icon: "fa-solid fa-paw" },
+      classes: ["trovador-assistant"],
+      content: corpo,
+      ok: { label: t("Companion.Confirm"), callback: (_e, botao) => botao.form.elements.quem.value },
+      rejectClose: false,
+    }).catch(() => null);
+    if (escolhido === null) return;              // cancelou: nada muda
+
+    const alvo = escolhido ? await fromUuid(escolhido) : null;
+    await ad?.markCompanion?.(this.actor, alvo);
+    ui.notifications?.info(alvo
+      ? t("Companion.Marked", { nome: alvo.name })
+      : t("Companion.Unmarked"));
+    await this.render();
+  }
+
+  /**
+   * Aciona o Apoiar do companheiro marcado.
+   *
+   * O módulo de companheiros para no card de chat e deixa um link para alguém
+   * clicar; aplicar o efeito em quem mandou é o passo que ninguém automatiza, e
+   * é exatamente o que o Will pediu do assistente.
+   */
+  static async #apoiar() {
+    const r = await this.#adaptador?.triggerSupport?.(this.actor);
+    if (!r?.ok) return void ui.notifications?.warn(r?.motivo ?? t("Companion.NoneMarked"));
+
+    if (!r.efeito) ui.notifications?.info(r.motivo);
+    else ui.notifications?.info(t("Companion.Supported", { nome: r.nome, n: r.aplicados ?? 0 }));
+
+    // A regra que o pedido tocava, dita no momento em que importa: sem a
+    // habilidade `mount`, um companheiro carregando cavaleiro não pode mover E
+    // apoiar no mesmo turno.
+    if (!r.mount) ui.notifications?.warn(t("Companion.MountWarning", { nome: r.nome }));
     await this.render();
   }
 

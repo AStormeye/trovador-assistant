@@ -2,6 +2,53 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.3.1] — 2026-09-25
+O Apoiar, do jeito que o Will desenhou — e uma correção no próprio teste do
+jogador, antes que ele saísse daqui.
+
+### Corrigido
+- **O teste do jogador procurava a ficha no lugar errado.** Eu olhava só
+  `ui.windows`, que no Foundry 13+ guarda apenas as janelas do sistema antigo;
+  as fichas do Pathfinder migraram para `foundry.applications.instances`. O
+  teste diria *"não achei a ficha"* com a ficha aberta na tela, e o jogador
+  reportaria um defeito que não existe. Agora procura nos dois, e a cópia do
+  relatório tem três caminhos em vez de um.
+
+### Adicionado
+- **Apoiar, pelo companheiro marcado.** Desenho do Will: *"o apoiar é
+  basicamente 'ativar' a habilidade de apoiar da criatura que o personagem
+  marcou como montado a partir do nosso assistente"*. É a leitura certa, e ela
+  evita a armadilha em que eu quase caí: **não é preciso catalogar os 99
+  benefícios**, um por tipo de bicho. O benefício já está na ficha do
+  companheiro; o que faltava era o encanamento.
+  - Uma faixa no topo da coluna de ações marca o companheiro e aciona o Apoiar
+    dele. Só aparece para quem tem companheiro à vista.
+  - O card vai ao chat exatamente como se alguém clicasse na ficha do bicho, **e
+    o efeito entra em quem mandou** — que é o passo que ninguém automatiza.
+  - A etiqueta diz se o bicho tem a habilidade **`mount`**, porque é a regra que
+    o pedido tocava: sem ela, um companheiro carregando cavaleiro **não pode
+    mover e Apoiar no mesmo turno**. O painel avisa; não bloqueia, porque quem
+    decide se está montado é a mesa.
+
+### O que a investigação do `pf2e-animal-companions` mudou
+- **É um módulo só de compêndio.** O código inteiro dele tem 1.580 bytes e
+  serve para um aviso de migração de Eidolon. **Sem API, sem hooks, sem socket,
+  e sem vínculo companheiro↔dono em lugar nenhum.** A marcação do assistente é a
+  única ligação que vai existir.
+- **Acionar o Apoiar não aplica o benefício**, nem lá nem no sistema: 69 dos 99
+  itens têm `rules: []`, e o benefício vive num efeito separado, ligado só por
+  um link na descrição que um humano clica. É o inverso do Tomar Cobertura —
+  lá o sistema já aplicava e eu não podia repetir; aqui ninguém aplica.
+- **A integração é acoplada à forma dos dados**, e três irregularidades reais
+  entraram no teste: oito benefícios com `slug: null`, um com "benefit" em
+  minúscula, e a habilidade `mount` que é **prosa em HTML**, em dois formatos.
+- O Apoiar **saiu do catálogo**: não é ação do personagem, e mantê-lo lá
+  prometeria uma ação que ele não tem.
+
+### Novo teste
+`node testes/companheiros.test.mjs` — 25 asserções, e os dublês reproduzem as
+irregularidades dos dados reais em vez de um caso ideal.
+
 ## [1.3.0] — 2026-09-25
 Tática e companheiros, mais a bateria que faltava: a do JOGADOR.
 

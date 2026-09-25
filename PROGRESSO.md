@@ -20,6 +20,31 @@ próximo agente lê.
 
 ## Achados / pendências
 
+- **1.3.1 (2026-09-25) — Apoiar pelo companheiro marcado.** O desenho é do Will
+  e evitou trabalho errado: *"o apoiar é basicamente ativar a habilidade de
+  apoiar da criatura que o personagem marcou"*. Eu ia catalogar os 99 benefícios
+  por tipo de bicho; não era preciso — o benefício **já está na ficha do
+  companheiro**, e o que faltava era o encanamento (marcar quem é o bicho, achar
+  a ação, acioná-la, pôr o efeito em quem mandou).
+
+- **O `pf2e-animal-companions` é só compêndio.** Código inteiro: 1.580 bytes,
+  para um aviso de migração. **Sem API, sem hooks, sem socket, sem vínculo
+  companheiro↔dono.** A marcação do assistente é a única ligação que existe.
+  Consequência: estamos acoplados à FORMA DOS DADOS de um módulo sem API
+  versionada, e as três irregularidades reais dele estão no teste — oito
+  benefícios com `slug: null`, um com "benefit" minúsculo, e a habilidade
+  `mount` que é **prosa em HTML** em dois formatos. **É o ponto mais frágil do
+  projeto inteiro**; se quebrar, quebra por atualização de conteúdo de
+  terceiro, não por código nosso.
+
+- **Defeito no próprio teste do jogador, achado antes de ele sair.** Eu
+  procurava a ficha só em `ui.windows`, e as fichas do PF2e vivem em
+  `foundry.applications.instances` desde o Foundry 13. O teste diria "não achei
+  a ficha" com ela aberta na tela. **Lição: um teste que chama API errada
+  reporta defeito onde não há** — por isso agora há uma auditoria que confere se
+  toda chamada de API do teste existe mesmo no módulo.
+
+
 - **1.3.0 (2026-09-25) — tática, companheiros e a bateria do JOGADOR.**
 
   * **A bateria do jogador era a lacuna de teste mais séria do projeto.** Tudo

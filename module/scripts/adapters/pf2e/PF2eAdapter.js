@@ -11,7 +11,7 @@ import { medir, temLinhaDeEfeito } from "./distance.js";
 import { membros, tokensDe, universo, ehAliado, ehDisposto, reachDesarmado, alcanceDeManobra,
          partyDe, tokenDaParty, membrosDaPartyDe } from "./party.js";
 import { procurarCooldown, aplicarCooldown, limparCooldown, temFeat, imuneA,
-         detalharGrupo, efeitoAgrupado } from "./effects.js";
+         detalharGrupo, efeitoAgrupado, aplicarUuid } from "./effects.js";
 import { registrarVigias, dispararShieldBlock, temCantripShieldAtivo, escudoAtivo } from "./reactions.js";
 import { possuiAcao, temMagia, temItemFisico, temQualquerItem } from "./actions.js";
 import { registrarBloqueios } from "./enforcement.js";
@@ -20,6 +20,8 @@ import { registrarCuraAutomatica } from "./healing.js";
 import { registrarAplicacaoPorGrau } from "./outcomes.js";
 import { registrarAgarre, agarresNaCena } from "./grapple.js";
 import { registrarCobertura, coberturaDisponivel, removerCobertura, coberturaAtual } from "./cover.js";
+import { ehCompanheiro, companheirosVisiveis, companheiroDe, marcarCompanheiro,
+         panoramaDoCompanheiro, acionarApoiar } from "./companions.js";
 import { SocketBridge } from "../../core/SocketBridge.js";
 import { CooldownRegistry } from "../../core/CooldownRegistry.js";
 
@@ -197,6 +199,19 @@ export class PF2eAdapter extends SystemAdapter {
   }
   currentCover(ator) { return coberturaAtual(ator); }
   async dropCover(ator) { return removerCobertura(ator, "manual"); }
+
+  // --- companheiros animais -------------------------------------------------
+  //
+  // O módulo `pf2e-animal-companions` é só compêndio: sem API, sem hooks, sem
+  // vínculo companheiro↔dono. Tudo aqui é leitura de dado e escrita nossa.
+  isCompanion(ator) { return ehCompanheiro(ator); }
+  visibleCompanions() { return companheirosVisiveis(); }
+  companionOf(ator) { return companheiroDe(ator); }
+  async markCompanion(ator, companheiro) { return marcarCompanheiro(ator, companheiro); }
+  companionOverview(ator) { return panoramaDoCompanheiro(ator); }
+  async triggerSupport(ator) { return acionarApoiar(ator, { adaptador: this }); }
+  /** Ponte genérica para o motor de efeitos, usada pelo Apoiar. */
+  async applyUuid(uuid, alvos, opcoes) { return aplicarUuid(uuid, alvos, opcoes); }
 
   /**
    * Esta criatura é CURADA por esta energia?
