@@ -137,8 +137,15 @@ export async function montar(cavaleiro, montaria) {
   const posBicho = { x: tkMon.document.x, y: tkMon.document.y };
   const posCavaleiro = { x: tkCav.document.x, y: tkCav.document.y };
 
+  // ESCONDER DE VERDADE. `hidden` sozinho tira a token dos jogadores, mas o
+  // mestre continua vendo um fantasma translúcido por cima da token montada —
+  // era exatamente a queixa do Will. `alpha: 0` apaga o desenho para todo
+  // mundo, mestre incluído; a opacidade anterior fica guardada no registro e
+  // volta ao desmontar, porque quem pinta uma token a 0.6 quer ela a 0.6.
+  const alphaAnterior = tkMon.document.alpha ?? 1;
+
   await tkCav.document.update({ ...posBicho }, { [FLAG_SCOPE]: { bypass: true } });
-  await tkMon.document.update({ hidden: true }, { [FLAG_SCOPE]: { bypass: true } });
+  await tkMon.document.update({ hidden: true, alpha: 0 }, { [FLAG_SCOPE]: { bypass: true } });
 
   await cavaleiro.createEmbeddedDocuments("Item", [efeitoMontado(montaria)],
     { [FLAG_SCOPE]: { bypass: true } });
@@ -149,6 +156,7 @@ export async function montar(cavaleiro, montaria) {
       tokenMontariaId: tkMon.id,
       cenaId: canvas?.scene?.id ?? null,
       posAnterior: posCavaleiro,
+      alphaAnterior,
       quando: game.time.worldTime,
     },
   });
@@ -170,21 +178,24 @@ export async function desmontar(ator) {
   if (!par) return { ok: false, motivo: t("Mounted.NotMounted") };
   const { cavaleiro, montaria } = par;
 
+  const registro = montariaDe(cavaleiro);
+  const alpha = registro?.alphaAnterior ?? 1;
+
   const tkCav = tokenDe(cavaleiro);
-  const tkMon = canvas?.tokens?.get(montariaDe(cavaleiro)?.tokenMontariaId)
+  const tkMon = canvas?.tokens?.get(registro?.tokenMontariaId)
              ?? montaria.getActiveTokens?.(false, false)?.[0] ?? null;
 
   if (tkMon && tkCav) {
     const passo = canvas?.grid?.size ?? 100;
     await tkMon.document.update({
-      hidden: false, x: tkCav.document.x, y: tkCav.document.y,
+      hidden: false, alpha, x: tkCav.document.x, y: tkCav.document.y,
     }, { [FLAG_SCOPE]: { bypass: true } });
     // O cavaleiro sai para um quadrado ao lado, como manda a ação Montar
     // ("moving off the mount into a space adjacent to it").
     await tkCav.document.update({ x: tkCav.document.x + passo },
       { [FLAG_SCOPE]: { bypass: true } });
   } else if (tkMon) {
-    await tkMon.document.update({ hidden: false }, { [FLAG_SCOPE]: { bypass: true } });
+    await tkMon.document.update({ hidden: false, alpha }, { [FLAG_SCOPE]: { bypass: true } });
   }
 
   const slug = setting(SETTINGS.MOUNTED_SLUG, SLUG_MONTADO) || SLUG_MONTADO;
@@ -206,8 +217,10 @@ export async function desmontar(ator) {
 /**
  * "Quem leva isto?" — o pop-up que o Will pediu, um só para os três casos.
  *
- * `permitirAmbos` existe porque salvaguarda e efeito podem cair nos dois (a
- * bola de fogo pega cavalo e cavaleiro), mas dano não: um golpe acerta um.
+ * `permitirAmbos` existe porque nem todo acerto escolhe um só: uma bola de
+ * fogo pega cavalo e cavaleiro, e o dano dela tem de resolver contra os dois.
+ * Quando o par leva "ambos", cada um recebe a ROLAGEM INTEIRA e passa pelo
+ * IWR dele — é a mesma razão de interceptar antes do cálculo, não depois.
  *
  * @returns {Promise<Actor[]|null>} os escolhidos, ou null se cancelou.
  */
@@ -272,7 +285,7 @@ function envolverDano() {
     const escolhidos = await perguntarQuem(par, {
       titulo: t("Mounted.DamageTitle"),
       texto: t("Mounted.DamageText", { n: quanto, nome: this.name }),
-      permitirAmbos: false,
+      permitirAmbos: true,
       padrao: this,
     });
     if (!escolhidos) {
@@ -280,14 +293,23 @@ function envolverDano() {
       return this;
     }
 
-    const alvo = escolhidos[0];
-    if (alvo === this) return original(params);
+    // Um só, e é quem já ia levar: deixa o sistema seguir intocado.
+    if (escolhidos.length === 1 && escolhidos[0] === this) return original(params);
 
     roteando = true;
     try {
-      const tk = alvo.getActiveTokens?.(true, true)?.[0] ?? params?.token ?? null;
-      log.info(`dano desviado de ${this.name} para ${alvo.name}`);
-      return await alvo.applyDamage({ ...params, token: tk });
+      let devolver = this;
+      for (const alvo of escolhidos) {
+        if (alvo === this) {
+          devolver = (await original(params)) ?? this;
+          continue;
+        }
+        const tk = alvo.getActiveTokens?.(true, true)?.[0] ?? params?.token ?? null;
+        log.info(`dano ${escolhidos.length > 1 ? "duplicado" : "desviado"} de ${this.name} para ${alvo.name}`);
+        const r = await alvo.applyDamage({ ...params, token: tk });
+        if (escolhidos.length === 1) devolver = r ?? this;
+      }
+      return devolver;
     } finally { roteando = false; }
   };
 

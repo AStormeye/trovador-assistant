@@ -59,7 +59,7 @@
       },
       "mountedPromptDamage": {
         "Name": "Ask who takes the damage",
-        "Hint": "With the pair mounted on one token, every incoming damage opens a prompt to pick between rider and mount. The question comes BEFORE resistances are computed, so whoever you pick has their own IWR applied — not the other one's."
+        "Hint": "With the pair mounted on one token, every incoming damage opens a prompt to pick rider, mount or both. The question comes BEFORE resistances are computed, so whoever you pick has their own IWR applied — not the other one's; pick both and each resolves the full roll against their own IWR."
       },
       "mountedPromptSaves": {
         "Name": "Offer the other one's save",
@@ -454,7 +454,7 @@
       "WhoTitle": "Who takes this?",
       "Both": "Both",
       "DamageTitle": "Damage on the mounted pair",
-      "DamageText": "{n} damage incoming on {nome}. Who takes it? Whoever you pick has THEIR resistances applied — not the other one’s.",
+      "DamageText": "{n} damage incoming on {nome}. Who takes it? Whoever you pick has THEIR resistances applied — not the other one’s. \"Both\" applies the full roll to each, for fireballs and the like.",
       "EffectTitle": "Effect on the mounted pair",
       "EffectText2": "\"{efeito}\" incoming on {nome}. Who gets it?",
       "SaveTitle": "Mounted pair save",

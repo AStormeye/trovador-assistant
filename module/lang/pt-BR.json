@@ -59,7 +59,7 @@
       },
       "mountedPromptDamage": {
         "Name": "Perguntar quem leva o dano",
-        "Hint": "Com o par montado numa token só, todo dano que chega abre um pop-up para escolher entre cavaleiro e montaria. A pergunta vem ANTES do cálculo de resistências, então quem você escolher tem o IWR dele aplicado — não o do outro."
+        "Hint": "Com o par montado numa token só, todo dano que chega abre um pop-up para escolher entre cavaleiro, montaria ou os dois. A pergunta vem ANTES do cálculo de resistências, então quem você escolher tem o IWR dele aplicado — não o do outro; escolhendo os dois, cada um resolve a rolagem inteira com o IWR dele."
       },
       "mountedPromptSaves": {
         "Name": "Oferecer a salvaguarda do outro",
@@ -454,7 +454,7 @@
       "WhoTitle": "Quem leva isso?",
       "Both": "Os dois",
       "DamageTitle": "Dano no par montado",
-      "DamageText": "{n} de dano chegando em {nome}. Quem leva? As resistências de quem você escolher é que valem.",
+      "DamageText": "{n} de dano chegando em {nome}. Quem leva? As resistências de quem você escolher é que valem. \"Os dois\" aplica a rolagem inteira em cada um — para bola de fogo e afins.",
       "EffectTitle": "Efeito no par montado",
       "EffectText2": "\"{efeito}\" chegando em {nome}. Em quem entra?",
       "SaveTitle": "Salvaguarda do par",

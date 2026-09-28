@@ -2,6 +2,24 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.4.2] — 2026-09-28
+Dois ajustes de mesa na montaria, pedidos depois do primeiro teste de jogo com
+o par montado.
+
+### Corrigido
+- **A token da montaria some de verdade.** `hidden: true` tira a token dos
+  jogadores, mas o mestre continuava vendo um fantasma translúcido por cima da
+  token montada. Montar agora também zera a opacidade (`alpha: 0`) e guarda a
+  opacidade anterior no registro do par; desmontar devolve o valor guardado, e
+  não um `1` chutado — quem pinta uma token a 0.6 quer ela a 0.6.
+
+### Adicionado
+- **"Os dois" no pop-up de dano.** O dano deixou de assumir que todo acerto
+  escolhe um só: uma bola de fogo pega cavalo e cavaleiro. Escolhendo os dois,
+  **cada um recebe a rolagem inteira e resolve o IWR dele** — que é a razão de
+  a interceptação acontecer antes do cálculo de resistências, e não depois. Com
+  um só escolhido nada mudou.
+
 ## [1.4.1] — 2026-09-28
 Uma linha errada na 1.4.0 derrubou metade do módulo em silêncio. Esta versão
 conserta a linha e, mais importante, faz o módulo parar de ser capaz disso.
