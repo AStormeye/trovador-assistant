@@ -1,0 +1,113 @@
+name: Release
+
+# Marcou uma tag `vX.Y.Z`, sai uma release com `module.json` e `module.zip`.
+# É o mesmo desenho do Trovador Shapeshift, com uma diferença de layout: ali o
+# repositório INTEIRO é o módulo; aqui o repositório é o pacote de trabalho
+# (pesquisa, testes, documentação) e o módulo mora em `module/`. Por isso o zip
+# é feito de dentro dessa pasta — o `module.json` precisa ficar na RAIZ do zip,
+# ou o Foundry não reconhece o pacote.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # A bateria roda ANTES de empacotar, e o `set -e` implícito derruba o job
+      # se qualquer arquivo falhar. Publicar é a última coisa que deveria
+      # acontecer sem conferência: uma vez que a release existe, o Foundry de
+      # quem instalou vai buscá-la sozinho.
+      - name: Rodar os testes
+        run: |
+          for f in testes/*.test.mjs; do
+            echo "── $f"
+            node "$f"
+          done
+
+      - name: Versão a partir da tag
+        id: v
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      # As URLs são derivadas do repositório em que o workflow está rodando, e
+      # não escritas à mão. Se o repo for renomeado ou bifurcado, o manifesto
+      # continua apontando para o lugar certo sem ninguém lembrar de editar.
+      - name: Atualizar module.json (versão + URLs do repo)
+        env:
+          REPO: ${{ github.repository }}
+          VER: ${{ steps.v.outputs.version }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const caminho = "module/module.json";
+            const m = JSON.parse(fs.readFileSync(caminho, "utf8"));
+            const repo = process.env.REPO, ver = process.env.VER;
+            if (m.version !== ver) {
+              console.log(`aviso: module.json dizia ${m.version}, a tag diz ${ver} — vale a tag`);
+            }
+            m.version = ver;
+            m.url = `https://github.com/${repo}`;
+            m.manifest = `https://github.com/${repo}/releases/latest/download/module.json`;
+            m.download = `https://github.com/${repo}/releases/download/v${ver}/module.zip`;
+            m.readme = `https://github.com/${repo}/blob/main/module/README.md`;
+            m.changelog = `https://github.com/${repo}/blob/main/module/CHANGELOG.md`;
+            m.bugs = `https://github.com/${repo}/issues`;
+            if (Array.isArray(m.authors) && m.authors[0]) {
+              m.authors[0].url = `https://github.com/${repo.split("/")[0]}`;
+            }
+            fs.writeFileSync(caminho, JSON.stringify(m, null, 2) + "\n");
+          '
+
+      - name: Empacotar module.zip (module.json na raiz do zip)
+        run: cd module && zip -r ../module.zip . -x '.*'
+
+      - name: Conferir o zip antes de publicar
+        run: |
+          unzip -l module.zip | head -20
+          unzip -p module.zip module.json > /dev/null || {
+            echo "module.json não está na raiz do zip"; exit 1; }
+
+      # Só a seção desta versão vai para o corpo da release. O CHANGELOG
+      # inteiro tem dez versões; quem abre a página quer saber o que mudou
+      # AGORA, e a história fica a um clique de distância no arquivo.
+      - name: Recortar as notas desta versão
+        env:
+          VER: ${{ steps.v.outputs.version }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const txt = fs.readFileSync("module/CHANGELOG.md", "utf8");
+            const ver = process.env.VER;
+            const linhas = txt.split("\n");
+            const inicio = linhas.findIndex((l) => l.startsWith(`## [${ver}]`));
+            if (inicio < 0) {
+              fs.writeFileSync("NOTAS.md", `Versão ${ver}.`);
+              console.log(`aviso: o CHANGELOG não tem seção para ${ver}`);
+            } else {
+              let fim = linhas.findIndex((l, i) => i > inicio && l.startsWith("## ["));
+              if (fim < 0) fim = linhas.length;
+              fs.writeFileSync("NOTAS.md", linhas.slice(inicio + 1, fim).join("\n").trim() + "\n");
+            }
+          '
+          cat NOTAS.md
+
+      - name: Publicar release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: v${{ steps.v.outputs.version }}
+          body_path: NOTAS.md
+          files: |
+            module/module.json
+            module.zip
+          fail_on_unmatched_files: true

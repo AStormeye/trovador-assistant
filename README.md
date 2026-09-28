@@ -7,6 +7,20 @@ exploração que só concluem quando o relógio avança.
 
 Marca: **O Trovador**. Irmão do [Trovador Shapeshift](../Trovador%20-%20Shapeshift%20Mod).
 
+## Instalar
+
+No Foundry, **Add-on Modules → Install Module**, e cole:
+
+```
+https://github.com/AStormeye/trovador-assistant/releases/latest/download/module.json
+```
+
+A URL é permanente e sempre aponta para a última versão, então serve para
+instalar e para atualizar. Requer **Foundry v14** e o sistema **Pathfinder 2e**;
+o `socketlib` é recomendado, porque é ele que deixa um jogador aplicar efeito na
+ficha de um aliado que não é dele. Para publicar uma versão nova, ver
+`PUBLICAR.md`.
+
 ## Por onde começar
 
 | Arquivo | O que é |
