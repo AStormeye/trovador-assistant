@@ -145,6 +145,7 @@
         "NoLineOfEffect": "no line of effect — a solid barrier is in the way",
         "Unwilling": "not a willing target",
         "Immune": "currently immune to this effect",
+        "ImmuneTrait": "immune to {traco} — this action does nothing to them",
         "NotApplicable": "this effect would do nothing here",
         "AlreadyAffected": "already under this effect",
         "Harmful": "this action would harm this target",

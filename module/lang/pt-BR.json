@@ -145,6 +145,7 @@
         "NoLineOfEffect": "sem linha de efeito — há uma barreira sólida no caminho",
         "Unwilling": "não é um alvo disposto",
         "Immune": "imune a este efeito agora",
+        "ImmuneTrait": "imune a {traco} — esta ação não o afeta",
         "NotApplicable": "este efeito não faria nada aqui",
         "AlreadyAffected": "já está sob este efeito",
         "Harmful": "esta ação feriria este alvo",

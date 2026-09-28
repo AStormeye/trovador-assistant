@@ -10,7 +10,7 @@ import { log, t, setting, SETTINGS } from "../../core/constants.js";
 import { medir, temLinhaDeEfeito } from "./distance.js";
 import { membros, tokensDe, universo, ehAliado, ehDisposto, reachDesarmado, alcanceDeManobra,
          partyDe, tokenDaParty, membrosDaPartyDe } from "./party.js";
-import { procurarCooldown, aplicarCooldown, limparCooldown, temFeat, imuneA,
+import { procurarCooldown, aplicarCooldown, limparCooldown, temFeat, imuneA, imuneAosTracos,
          detalharGrupo, efeitoAgrupado, aplicarUuid } from "./effects.js";
 import { registrarVigias, dispararShieldBlock, temCantripShieldAtivo, escudoAtivo } from "./reactions.js";
 import { possuiAcao, temMagia, temItemFisico, temQualquerItem } from "./actions.js";
@@ -326,6 +326,16 @@ export class PF2eAdapter extends SystemAdapter {
     // Imunidade nativa do sistema (IWR), se a ação declarar um efeito.
     if (spec?.effectUuid && this.isImmuneTo(alvoAtor, spec.effectUuid)) {
       return { status: "immune", detalhe: null, endsAt: null };
+    }
+    // Imunidade pelos TRAÇOS da ação: é o que faz Desmoralizar não pegar num
+    // esqueleto. Ver o comentário longo em `imuneAosTracos`.
+    const porTraco = imuneAosTracos(alvoAtor, spec?.traits ?? []);
+    if (porTraco.length) {
+      return {
+        status: "immune",
+        detalhe: t("Target.Reason.ImmuneTrait", { traco: porTraco.join(", ") }),
+        endsAt: null,
+      };
     }
     return null;
   }

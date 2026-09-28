@@ -628,6 +628,40 @@ export function temFeat(ator, slug) {
 }
 
 /** Imunidade nativa do sistema (IWR), consultada antes de tentar aplicar. */
+/**
+ * Imunidade aos TRAÇOS de uma ação — e por que `isImmuneTo` não serve aqui.
+ *
+ * Um esqueleto é imune a `mental`. Desmoralizar tem os traços mental, emotion
+ * e fear. Pela regra impressa, Desmoralizar não faz nada nele. O sistema, no
+ * entanto, respondia que ele NÃO era imune, e o painel oferecia a ação — foi o
+ * que a mesa viu em 28/09, com o Skeleton Guard listado como alvo elegível.
+ *
+ * O motivo está na forma da imunidade do PF2e. Ela é um predicado:
+ *
+ *     or: [ "damage:type:mental",
+ *           { and: ["item:type:effect", "item:trait:mental"] } ]
+ *
+ * Ou seja: o sistema bloqueia DANO mental e EFEITOS com o traço mental. Uma
+ * condição solta — Frightened — não carrega traço nenhum (conferido na mesa:
+ * `traits: []`), então `isImmuneTo(condição)` responde `false` e está, do ponto
+ * de vista dele, certo: o traço mora na AÇÃO, e a ação não é um item que o
+ * sistema veja chegando. É lacuna real do PF2e, não engano nosso.
+ *
+ * O que fazemos é perguntar o que a ação perguntaria se fosse um efeito:
+ * montamos as opções de rolagem que ela teria (`item:type:effect` mais um
+ * `item:trait:` por traço) e deixamos o predicado do próprio sistema decidir.
+ * Quem responde continua sendo o PF2e — nós só entregamos a pergunta na forma
+ * que ele entende.
+ */
+export function imuneAosTracos(ator, tracos = []) {
+  if (!ator || !tracos?.length) return [];
+  const opcoes = ["item:type:effect", ...tracos.map((x) => `item:trait:${x}`)];
+  const imunidades = ator.attributes?.immunities ?? ator.system?.attributes?.immunities ?? [];
+  try {
+    return imunidades.filter((i) => i?.test?.(opcoes)).map((i) => i.label ?? i.type);
+  } catch { return []; }
+}
+
 export function imuneA(ator, efeitoOuSlug) {
   try { return ator?.isImmuneTo?.(efeitoOuSlug) ?? false; }
   catch { return false; }

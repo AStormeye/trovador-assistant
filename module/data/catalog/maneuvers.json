@@ -5,6 +5,14 @@
   "demoralize": {
     "label": "TROVADOR-ASSISTANT.Action.Demoralize",
     "enabled": true,
+    "traits": [
+      "auditory",
+      "concentrate",
+      "emotion",
+      "fear",
+      "mental",
+      "visual"
+    ],
     "match": {
       "system": "pf2e",
       "slugs": [
@@ -68,6 +76,13 @@
   "bon-mot": {
     "label": "TROVADOR-ASSISTANT.Action.BonMot",
     "enabled": true,
+    "traits": [
+      "auditory",
+      "concentrate",
+      "emotion",
+      "linguistic",
+      "mental"
+    ],
     "match": {
       "system": "pf2e",
       "slugs": [
@@ -150,6 +165,10 @@
   "grapple": {
     "label": "TROVADOR-ASSISTANT.Action.Grapple",
     "enabled": true,
+    "traits": [
+      "attack",
+      "manipulate"
+    ],
     "match": {
       "system": "pf2e",
       "slugs": [
@@ -221,6 +240,10 @@
   "shove": {
     "label": "TROVADOR-ASSISTANT.Action.Shove",
     "enabled": true,
+    "traits": [
+      "attack",
+      "manipulate"
+    ],
     "match": {
       "system": "pf2e",
       "slugs": [
@@ -278,6 +301,10 @@
   "reposition": {
     "label": "TROVADOR-ASSISTANT.Action.Reposition",
     "enabled": true,
+    "traits": [
+      "attack",
+      "manipulate"
+    ],
     "match": {
       "system": "pf2e",
       "slugs": [
@@ -328,6 +355,10 @@
   "trip": {
     "label": "TROVADOR-ASSISTANT.Action.Trip",
     "enabled": true,
+    "traits": [
+      "attack",
+      "manipulate"
+    ],
     "match": {
       "system": "pf2e",
       "slugs": [
@@ -397,6 +428,10 @@
   "disarm": {
     "label": "TROVADOR-ASSISTANT.Action.Disarm",
     "enabled": true,
+    "traits": [
+      "attack",
+      "manipulate"
+    ],
     "match": {
       "system": "pf2e",
       "slugs": [
@@ -465,6 +500,9 @@
   "escape": {
     "label": "TROVADOR-ASSISTANT.Action.Escape",
     "enabled": true,
+    "traits": [
+      "attack"
+    ],
     "match": {
       "system": "pf2e",
       "slugs": [

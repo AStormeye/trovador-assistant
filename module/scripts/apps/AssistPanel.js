@@ -431,6 +431,7 @@ export class AssistPanel extends ApplicationV2 {
         `<i class="ta-marca fa-solid ${marcado ? "fa-square-check" : "fa-square"}"></i>`,
         `<img src="${esc(c.img)}" alt="">`,
         `<div class="ta-candidato-texto"><span class="ta-candidato-nome">${esc(c.name)}</span>${motivo}</div>`,
+        cd,
         `<span class="ta-distancia">${distancia}</span>`,
         `<button type="button" class="ta-botao-leve" data-action="focar" data-token-id="${esc(c.tokenId)}"`,
         ` data-tooltip="${t("Assist.Focus")}"><i class="fa-solid fa-crosshairs"></i></button>`,

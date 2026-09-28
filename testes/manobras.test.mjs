@@ -262,5 +262,19 @@ for (const [id, a] of acoes) {
   ok(`${id}: tem o texto da regra`, typeof a.regra === "string" && a.regra.length > 80);
 }
 
+// --- os traços que decidem imunidade ---------------------------------------
+// A mesa de 28/09 ofereceu Desmoralizar contra um Skeleton Guard, que é imune a
+// `mental`. A imunidade do PF2e é um predicado sobre `item:trait:...`, e o traço
+// mora na AÇÃO — se a ação não declarar os traços dela, nenhuma imunidade por
+// traço pode ser detectada, e o painel volta a oferecer o impossível em silêncio.
+for (const [id, a] of acoes) {
+  ok(`${id}: declara os traços da ação`, Array.isArray(a.traits) && a.traits.length > 0);
+}
+for (const id of ["demoralize", "bon-mot"]) {
+  const tr = acoes.find(([k]) => k === id)?.[1]?.traits ?? [];
+  ok(`${id}: tem o traço mental (é o que a imunidade do esqueleto testa)`, tr.includes("mental"));
+  ok(`${id}: tem o traço emotion`, tr.includes("emotion"));
+}
+
 console.log(falhas ? `\n${falhas} FALHA(S)` : "\ntudo certo");
 process.exit(falhas ? 1 : 0);

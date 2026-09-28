@@ -2,6 +2,32 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.4.3] — 2026-09-28
+Rodada de teste com dois clientes abertos ao mesmo tempo — jogador e Mestre,
+em combate, com inimigos na cena. Achou duas coisas que nenhum teste anterior
+podia achar.
+
+### Corrigido
+- **A CD nunca era desenhada. Para ninguém.** O `<span class="ta-cd">` era
+  montado na linha do alvo e **descartado**: a variável ficava pronta e não
+  entrava no HTML. O estilo existia, a tradução existia, a decisão
+  Mestre-vê-número/jogador-vê-"?" existia — e a linha nunca chegou à tela, nem
+  do Mestre. Ficou invisível desde a 1.2.0 porque só se percebe com um inimigo
+  na cena, e todo teste até aqui foi feito sem inimigos.
+- **Desmoralizar era oferecido contra um esqueleto.** O Skeleton Guard é imune
+  a `mental`; Desmoralizar tem os traços mental, emotion e fear. O painel
+  listava o esqueleto como alvo **elegível**, sem uma palavra. A causa é a
+  forma da imunidade no PF2e: ela é um predicado
+  `or: [damage:type:mental, and: [item:type:effect, item:trait:mental]]` —
+  bloqueia DANO mental e EFEITOS com o traço mental. Uma condição solta
+  (Frightened) não carrega traço nenhum, então `isImmuneTo(condição)` responde
+  "não é imune" e, pelo modelo dele, está certo: o traço mora na AÇÃO, e a ação
+  não é um item que o sistema veja chegando. É lacuna real do sistema.
+  Agora as ações declaram os traços impressos e `imuneAosTracos` monta a
+  pergunta na forma que o predicado do PF2e entende — quem responde continua
+  sendo o sistema. Conferido na mesa: esqueleto imune, manticora não, e nenhum
+  falso positivo com traços inócuos (`attack`, `manipulate`).
+
 ## [1.4.2] — 2026-09-28
 Dois ajustes de mesa na montaria, pedidos depois do primeiro teste de jogo com
 o par montado.
