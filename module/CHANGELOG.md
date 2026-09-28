@@ -2,6 +2,60 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.4.0] — 2026-09-28
+Montaria: duas fichas, uma token. E o Will já tinha visto o desenho certo —
+*"só precisamos comunicar essas duas ferramentas"*.
+
+### A divisão de trabalho
+O **Shapeshift** cuida da aparência (arte e tamanho, disparados por um slug). O
+**Assistant** cuida do estado (esconde a token, mantém as posições juntas,
+decide quem leva o quê). **Eles não se chamam** — conversam por um slug
+configurável, que é o acoplamento mais fino possível entre dois módulos.
+
+### Adicionado
+- **Vínculos com papel**: familiar, companheiro animal, montaria, lacaio. Pedido
+  separado do Will, e virou a base de tudo: é o vínculo de montaria que faz o
+  botão Montar aparecer. Nem o Foundry nem o Pathfinder guardam essa relação —
+  o campo `master` existe só no ator do tipo `familiar`, e companheiro animal
+  não é um. Quem já tinha um companheiro marcado na 1.3.1 não perde nada.
+- **Montar e desmontar.** A token do bicho é **escondida, nunca apagada**:
+  apagar perderia efeitos, posição e configuração, e desmontar teria de recriá-la
+  do protótipo. Ela **anda junto** com a token montada — sem isso, desmontar
+  devolveria o cavalo ao ponto de partida e o grupo cruzaria o mapa com um
+  cavalo invisível parado lá atrás.
+- **O pop-up de "quem leva isso?"**, um só para os três casos: dano,
+  salvaguarda e efeito.
+
+### A decisão técnica que mais importa
+**O dano é interceptado ANTES do cálculo de resistências.** Se a interceptação
+esperasse a escrita dos pontos de vida, o número que chega **já teria passado
+pelo IWR de quem estava na token** — mandá-lo para o outro aplicaria as
+resistências do cavalo no cavaleiro, e um cavalo resistente a fogo protegeria o
+cavaleiro sem ninguém perceber. Interceptando em `applyDamage`, quem você
+escolhe recebe a rolagem inteira e o sistema calcula o IWR **dele**.
+
+As **salvaguardas**, ao contrário, são interceptadas **depois**, e isso também é
+consciente: a rolagem nasce de meia dúzia de caminhos diferentes e não há um
+ponto único para embrulhar sem entrar fundo no sistema. Perguntar depois é menos
+elegante e muito mais confiável.
+
+### De brinde
+- **−2 de circunstância em Reflexos** enquanto montado — regra impressa que
+  ninguém aplicava, agora dentro do próprio efeito.
+- **Desmonta sozinho quando a montaria cai.** A regra não diz isso com essas
+  palavras, mas deixar o par montado num cadáver é pior que a aproximação.
+
+### O que NÃO entrou, e por quê
+Mexer na barra de iniciativa (montar no meio de um encontro tem regra própria, e
+iniciativa alheia é coisa que o Mestre quer na mão), bloquear o arrasto da token
+do cavaleiro (brigar com o Mestre no momento errado) e sobrescrever o
+deslocamento. Os três estão registrados em `research/10_montaria.md`.
+
+### Novo teste
+`node testes/vinculos.test.mjs` — 26 asserções, com ênfase em **um ator, um
+papel** (remarcar troca, nunca duplica), na migração da flag da 1.3.1, e em
+ficha apagada virar vínculo órfão VISÍVEL em vez de sumir calada.
+
 ## [1.3.1] — 2026-09-25
 O Apoiar, do jeito que o Will desenhou — e uma correção no próprio teste do
 jogador, antes que ele saísse daqui.

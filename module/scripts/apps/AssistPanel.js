@@ -74,6 +74,9 @@ export class AssistPanel extends ApplicationV2 {
       soltarAgarre: AssistPanel.#soltarAgarre,
       marcarCompanheiro: AssistPanel.#marcarCompanheiro,
       apoiar: AssistPanel.#apoiar,
+      montar: AssistPanel.#montar,
+      desmontar: AssistPanel.#desmontar,
+      salvaguardaMontada: AssistPanel.#salvaguardaMontada,
       resolver: AssistPanel.#resolver,
       gerirImunidade: AssistPanel.#gerirImunidade,
       alternarIndisponiveis: AssistPanel.#alternarIndisponiveis,
@@ -187,6 +190,8 @@ export class AssistPanel extends ApplicationV2 {
       agarrando: adaptador?.heldGrapples?.(ator) ?? [],
       companheiro: adaptador?.companionOverview?.(ator) ?? { marcado: false },
       temCompanheiros: (adaptador?.visibleCompanions?.() ?? []).length > 0,
+      vinculos: adaptador?.bonds?.(ator) ?? [],
+      montaria: adaptador?.mountedOverview?.(ator) ?? { montado: false },
       exploracao: this.naParty,
       nomeDaParty: this.naParty ? (this.#token?.name ?? adaptador?.partyOf?.(ator)?.name ?? "?") : null,
       temVolta: typeof this.#voltar === "function",
@@ -263,8 +268,10 @@ export class AssistPanel extends ApplicationV2 {
     const c = ctx.companheiro;
     if (!ctx.temCompanheiros && !c.marcado) return "";
 
+    const montaria = this.#faixaMontaria(ctx);
+
     if (!c.marcado) {
-      return `<div class="ta-companheiro" data-marcado="false">` +
+      return montaria + `<div class="ta-companheiro" data-marcado="false">` +
         `<button type="button" class="ta-botao-leve" data-action="marcarCompanheiro">` +
         `<i class="fa-solid fa-paw"></i> ${t("Companion.Mark")}</button></div>`;
     }
@@ -279,6 +286,7 @@ export class AssistPanel extends ApplicationV2 {
         `${t("Companion.NoMount")}</span>`;
 
     return [
+      montaria,
       `<div class="ta-companheiro" data-marcado="true">`,
       `<img src="${esc(c.img ?? "")}" alt="">`,
       `<span class="ta-companheiro-nome">${esc(c.nome)}</span>`,
@@ -289,6 +297,48 @@ export class AssistPanel extends ApplicationV2 {
       `<i class="fa-solid fa-hands-holding"></i> ${t("Companion.Support")}</button>`,
       `<button type="button" class="ta-botao-leve" data-action="marcarCompanheiro"`,
       ` data-tooltip="${esc(t("Companion.Change"))}"><i class="fa-solid fa-repeat"></i></button>`,
+      `</div>`,
+    ].join("");
+  }
+
+  /**
+   * A faixa da MONTARIA.
+   *
+   * Duas fichas, uma token. Enquanto o par existe, esta linha é o lugar onde se
+   * lembra disso — e onde se desfaz. Ela aparece montada (com o botão de
+   * desmontar e o de salvaguarda dos dois) ou pronta para montar, quando há um
+   * vínculo de montaria marcado.
+   *
+   * Nunca aparece para quem não tem vínculo de montaria: o painel de um mago a
+   * pé não cresce por causa de uma mecânica que ele não usa.
+   */
+  #faixaMontaria(ctx) {
+    const m = ctx.montaria;
+
+    if (m.montado) {
+      const outro = m.souCavaleiro ? m.par.montaria : m.par.cavaleiro;
+      return [
+        `<div class="ta-montaria" data-montado="true">`,
+        `<i class="fa-solid fa-horse"></i>`,
+        `<span class="ta-companheiro-nome">${esc(t("Mounted.RidingOn", { nome: outro.name }))}</span>`,
+        `<button type="button" class="ta-botao-leve" data-action="salvaguardaMontada"`,
+        ` data-tooltip="${esc(t("Mounted.SaveBothHint"))}">`,
+        `<i class="fa-solid fa-shield-halved"></i></button>`,
+        `<button type="button" class="ta-botao-leve" data-action="desmontar"`,
+        ` data-tooltip="${esc(t("Mounted.DismountHint"))}">`,
+        `<i class="fa-solid fa-person-walking"></i> ${t("Mounted.Dismount")}</button>`,
+        `</div>`,
+      ].join("");
+    }
+
+    if (!m.sugestao) return "";
+    return [
+      `<div class="ta-montaria" data-montado="false">`,
+      `<i class="fa-solid fa-horse"></i>`,
+      `<span class="ta-companheiro-nome">${esc(m.sugestao.name)}</span>`,
+      `<button type="button" class="ta-botao-leve" data-action="montar"`,
+      ` data-tooltip="${esc(t("Mounted.MountHint", { nome: m.sugestao.name }))}">`,
+      `${t("Mounted.Mount")}</button>`,
       `</div>`,
     ].join("");
   }
@@ -634,34 +684,59 @@ export class AssistPanel extends ApplicationV2 {
     await this.render();
   }
 
-  /** Escolhe (ou troca) o companheiro deste personagem. */
+  /**
+   * Vínculos: quem é familiar, companheiro ou montaria deste personagem.
+   *
+   * Pedido do Will: *"que seja possível definir qual ficha de qual personagem é
+   * um familiar, animal companion e etc de outro"*. O PAPEL importa e não é
+   * enfeite: é ele que diz de quem o botão Apoiar fala e em quem o botão Montar
+   * vai subir. Por isso a pergunta é uma só, com os dois campos — marcar sem
+   * dizer o papel deixaria o módulo adivinhando depois.
+   */
   static async #marcarCompanheiro() {
     const ad = this.#adaptador;
-    const lista = ad?.visibleCompanions?.() ?? [];
-    const atual = ad?.companionOf?.(this.actor) ?? null;
+    const candidatos = ad?.bondCandidates?.(this.actor) ?? [];
+    if (!candidatos.length) return void ui.notifications?.warn(t("Companion.NoneVisible"));
 
-    if (!lista.length) return void ui.notifications?.warn(t("Companion.NoneVisible"));
+    const atuais = ad?.bonds?.(this.actor) ?? [];
+    const jaTem = new Map(atuais.map((v) => [v.uuid, v.papel]));
 
-    const opcoes = lista.map((a) =>
-      `<option value="${esc(a.uuid)}"${a === atual ? " selected" : ""}>${esc(a.name)}</option>`).join("");
-    const corpo = `<p>${t("Companion.PickHint")}</p>` +
-      `<select name="quem" style="width:100%">` +
-      `<option value="">— ${t("Companion.None")} —</option>${opcoes}</select>`;
+    const linhas = candidatos.map((a) => {
+      const papel = jaTem.get(a.uuid) ?? "";
+      const opcoes = ["", ...(ad?.bondRoles?.() ?? [])].map((p) =>
+        `<option value="${esc(p)}"${p === papel ? " selected" : ""}>` +
+        `${p ? esc(t(`Bond.Role.${p}`)) : `— ${t("Companion.None")} —`}</option>`).join("");
+      return `<div class="ta-vinculo-linha">` +
+        `<img src="${esc(a.img ?? "")}" alt="">` +
+        `<span class="ta-vinculo-nome">${esc(a.name)}</span>` +
+        `<select name="${esc(a.uuid)}">${opcoes}</select></div>`;
+    }).join("");
 
-    const escolhido = await foundry.applications.api.DialogV2.prompt({
-      window: { title: t("Companion.PickTitle"), icon: "fa-solid fa-paw" },
-      classes: ["trovador-assistant"],
-      content: corpo,
-      ok: { label: t("Companion.Confirm"), callback: (_e, botao) => botao.form.elements.quem.value },
+    const escolhas = await foundry.applications.api.DialogV2.prompt({
+      window: { title: t("Bond.Title"), icon: "fa-solid fa-link" },
+      classes: ["trovador-assistant", "ta-vinculos"],
+      content: `<p class="ta-motivo">${t("Bond.Hint")}</p><div class="ta-vinculo-lista">${linhas}</div>`,
+      ok: {
+        label: t("Bond.Confirm"),
+        callback: (_e, botao) => Object.fromEntries(
+          [...botao.form.elements].filter((el) => el.name).map((el) => [el.name, el.value])),
+      },
       rejectClose: false,
+      position: { width: 420 },
     }).catch(() => null);
-    if (escolhido === null) return;              // cancelou: nada muda
+    if (!escolhas) return;
 
-    const alvo = escolhido ? await fromUuid(escolhido) : null;
-    await ad?.markCompanion?.(this.actor, alvo);
-    ui.notifications?.info(alvo
-      ? t("Companion.Marked", { nome: alvo.name })
-      : t("Companion.Unmarked"));
+    let mudou = 0;
+    for (const [uuid, papel] of Object.entries(escolhas)) {
+      const antes = jaTem.get(uuid) ?? "";
+      if (papel === antes) continue;
+      const outro = await fromUuid(uuid).catch(() => null);
+      if (!outro) continue;
+      if (papel) await ad.bind(this.actor, outro, papel);
+      else await ad.unbind(this.actor, outro);
+      mudou++;
+    }
+    ui.notifications?.info(mudou ? t("Bond.Saved", { n: mudou }) : t("Bond.NoChange"));
     await this.render();
   }
 
@@ -684,6 +759,58 @@ export class AssistPanel extends ApplicationV2 {
     // apoiar no mesmo turno.
     if (!r.mount) ui.notifications?.warn(t("Companion.MountWarning", { nome: r.nome }));
     await this.render();
+  }
+
+  /** Monta na montaria vinculada. O resto (arte, tamanho) é do Shapeshift. */
+  static async #montar() {
+    const ad = this.#adaptador;
+    const m = ad?.mountedOverview?.(this.actor);
+    if (!m?.sugestao) return void ui.notifications?.warn(t("Mounted.NoBond"));
+    const r = await ad?.mountUp?.(this.actor, m.sugestao);
+    ui.notifications?.[r?.ok ? "info" : "warn"](
+      r?.ok ? t("Mounted.Mounted", { nome: m.sugestao.name }) : (r?.motivo ?? t("Mounted.Failed")));
+    await this.render();
+  }
+
+  static async #desmontar() {
+    const r = await this.#adaptador?.dismount?.(this.actor);
+    ui.notifications?.[r?.ok ? "info" : "warn"](
+      r?.ok ? t("Mounted.Dismounted") : (r?.motivo ?? t("Mounted.Failed")));
+    await this.render();
+  }
+
+  /**
+   * Salvaguarda do par, escolhendo quem rola.
+   *
+   * Existe ao lado da oferta automática porque nem toda salvaguarda nasce de um
+   * card com botão — às vezes o Mestre só diz "todo mundo faz Reflexos", e aí
+   * este botão resolve os dois de uma vez.
+   */
+  static async #salvaguardaMontada() {
+    const ad = this.#adaptador;
+    const par = ad?.mountedPair?.(this.actor);
+    if (!par) return void ui.notifications?.warn(t("Mounted.NotMounted"));
+
+    const tipo = await foundry.applications.api.DialogV2.wait({
+      window: { title: t("Mounted.SaveTitle"), icon: "fa-solid fa-shield-halved" },
+      classes: ["trovador-assistant"],
+      content: `<p class="ta-motivo">${t("Mounted.SavePick")}</p>`,
+      buttons: [
+        { action: "fortitude", label: t("Mounted.Save.fortitude") },
+        { action: "reflex", label: t("Mounted.Save.reflex"), default: true },
+        { action: "will", label: t("Mounted.Save.will") },
+      ],
+      rejectClose: false,
+    }).catch(() => null);
+    if (!tipo) return;
+
+    const quem = await ad.askWho(par, {
+      titulo: t("Mounted.SaveTitle"),
+      texto: t("Mounted.SaveWho", { tipo: t(`Mounted.Save.${tipo}`) }),
+      permitirAmbos: true,
+    });
+    if (!quem) return;
+    for (const a of quem) await ad.rollSave(a, tipo);
   }
 
   static async #shieldBlock() {

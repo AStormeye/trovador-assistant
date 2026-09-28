@@ -16,6 +16,10 @@ const WORLD_SETTINGS = [
   { key: SETTINGS.AUTO_APPLY_OUTCOMES, default: true },
   { key: SETTINGS.AUTO_GRAPPLE_UPKEEP, default: true },
   { key: SETTINGS.AUTO_COVER_UPKEEP, default: true },
+  { key: SETTINGS.MOUNTED_PROMPT_DAMAGE, default: true },
+  { key: SETTINGS.MOUNTED_PROMPT_SAVES, default: true },
+  { key: SETTINGS.MOUNTED_PROMPT_EFFECTS, default: true },
+  { key: SETTINGS.AUTO_DISMOUNT, default: true },
 ];
 
 const CLIENT_SETTINGS = [
@@ -55,6 +59,23 @@ export function registerSettings() {
       default: def,
     });
   }
+
+  /**
+   * O SLUG que liga este módulo ao Trovador Shapeshift.
+   *
+   * É texto e não interruptor porque é o ÚNICO ponto de contato entre os dois
+   * módulos: este aplica um efeito com este slug, o Shapeshift troca arte e
+   * tamanho quando o vê. Nenhum dos dois chama o outro. Mudar aqui exige mudar
+   * o gatilho lá — e é por isso que o texto de ajuda diz onde.
+   */
+  game.settings.register(MODULE_ID, SETTINGS.MOUNTED_SLUG, {
+    name: t(`Settings.${SETTINGS.MOUNTED_SLUG}.Name`),
+    hint: t(`Settings.${SETTINGS.MOUNTED_SLUG}.Hint`),
+    scope: "world",
+    config: true,
+    type: String,
+    default: "trovador-montado",
+  });
 
   // --- estado interno (não aparece na UI) -----------------------------------
   // FASE 6: a fila de atividades pendentes vive aqui, com timestamps ABSOLUTOS.

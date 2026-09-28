@@ -1,0 +1,495 @@
+/**
+ * MONTARIA — duas fichas, uma token.
+ *
+ * Pedido do Will, depois de a mesa começar a sofrer com isso:
+ *
+ *   > *"AO montar o personagem, as duas tokens desaparecem e fica apenas uma,
+ *   > montada. Quando essa token sofrer dano, abrir um pop-up para definir qual
+ *   > personagem da token vai tomar o dano. Quando for necessário um teste de
+ *   > resistência, o mesmo pop-up... e o mesmo ocorreria no efeito."*
+ *
+ * E a observação que orienta tudo: *"Nós já temos a ferramenta para mudar a
+ * token (o Shapeshifter...) e já temos a ferramenta para realizar a mudança
+ * através do assistant. Só precisamos comunicar essas duas ferramentas."*
+ *
+ * ────────────────────────────────────────────────────────────────────────────
+ * A DIVISÃO DE TRABALHO, que é o ponto inteiro deste arquivo.
+ *
+ *   O SHAPESHIFT cuida da APARÊNCIA: arte e tamanho da token, disparados pelo
+ *   slug de um efeito. Ele já faz isso bem e não precisa saber de montaria.
+ *
+ *   ESTE MÓDULO cuida do ESTADO: aplica o efeito que o Shapeshift escuta,
+ *   esconde a token do bicho, mantém as duas posições juntas, e depois decide
+ *   quem leva dano, quem rola salvaguarda e em quem cai cada efeito.
+ *
+ * Eles não se chamam. Conversam pelo SLUG do efeito, que é configurável — o
+ * acoplamento mais fino possível entre dois módulos. Se um dia o Shapeshift
+ * sumir, a parte de estado continua funcionando; a token é que fica com a arte
+ * antiga.
+ *
+ * ────────────────────────────────────────────────────────────────────────────
+ * DECISÃO: QUEM SOBREVIVE É A TOKEN DO CAVALEIRO. Escolha do Will, e é a certa
+ * pelos motivos que ele não precisou dizer: a token continua sendo do jogador,
+ * então a VISÃO e a PROPRIEDADE dela continuam certas. Se sobrevivesse a do
+ * bicho, um jogador passaria o combate enxergando pelos olhos do cavalo e sem
+ * controlar a própria token.
+ *
+ * A token do bicho é ESCONDIDA, nunca apagada. Apagar perderia efeitos, posição
+ * e configuração daquela token, e desmontar teria de recriá-la do protótipo —
+ * que não é a mesma coisa.
+ */
+
+import { FLAG_SCOPE, log, t, setting, SETTINGS, rotulo } from "../../core/constants.js";
+import { souOGmEleito, SocketBridge } from "../../core/SocketBridge.js";
+import { vinculoComPapel, donoDe } from "./bonds.js";
+
+/** Slug do efeito que marca "montado". É por ele que o Shapeshift escuta. */
+export const SLUG_MONTADO = "trovador-montado";
+
+/** Reentrância: enquanto isto é verdade, o módulo não intercepta a si mesmo. */
+let roteando = false;
+
+// ══ estado ════════════════════════════════════════════════════════════════
+
+/** Este ator está montado? Devolve o registro, ou null. */
+export function montariaDe(ator) {
+  const reg = ator?.flags?.[FLAG_SCOPE]?.montado ?? null;
+  if (!reg?.montariaUuid) return null;
+  let montaria = null;
+  try { montaria = fromUuidSync(reg.montariaUuid); } catch { montaria = null; }
+  if (!montaria) return null;
+  return { ...reg, montaria };
+}
+
+/** Este ator É a montaria de alguém agora? Devolve o cavaleiro, ou null. */
+export function cavaleiroDe(ator) {
+  const uuid = ator?.flags?.[FLAG_SCOPE]?.carregando ?? null;
+  if (!uuid) return null;
+  try { return fromUuidSync(uuid) ?? null; } catch { return null; }
+}
+
+/**
+ * O PAR deste ator: quem mais responde pela token montada.
+ *
+ * É a função que todo interceptador chama primeiro. Devolve null quando o ator
+ * não está em par — e aí nada é interceptado, que é o caso da esmagadora
+ * maioria das fichas da mesa.
+ */
+export function parDe(ator) {
+  const montado = montariaDe(ator);
+  if (montado) return { cavaleiro: ator, montaria: montado.montaria };
+  const cav = cavaleiroDe(ator);
+  if (cav) return { cavaleiro: cav, montaria: ator };
+  return null;
+}
+
+// ══ montar e desmontar ════════════════════════════════════════════════════
+
+const tokenDe = (ator) => ator?.getActiveTokens?.(true, false)?.[0] ?? null;
+
+/**
+ * O efeito "montado".
+ *
+ * Construído aqui porque o Pathfinder não publica nenhum — e ele carrega uma
+ * regra de verdade, não só o slug: *"You take a –2 circumstance penalty to
+ * Reflex saves while mounted"* (Player Core pg. 437). Era penalidade que
+ * ninguém aplicava, e agora aplica sozinha.
+ */
+function efeitoMontado(montaria) {
+  const slug = setting(SETTINGS.MOUNTED_SLUG, SLUG_MONTADO) || SLUG_MONTADO;
+  return {
+    name: t("Mounted.EffectName", { nome: montaria?.name ?? "?" }),
+    type: "effect",
+    img: montaria?.img ?? "icons/svg/mystery-man.svg",
+    system: {
+      description: { value: `<p>${t("Mounted.EffectText", { nome: montaria?.name ?? "?" })}</p>` },
+      duration: { value: -1, unit: "unlimited", expiry: null, sustained: false },
+      start: { value: game.time.worldTime, initiative: game.combat?.combatant?.initiative ?? null },
+      tokenIcon: { show: true },
+      unidentified: false,
+      traits: { value: [], rarity: "common" },
+      level: { value: 1 },
+      slug,
+      rules: [
+        { key: "FlatModifier", selector: "reflex", type: "circumstance", value: -2,
+          label: "TROVADOR-ASSISTANT.Mounted.ReflexPenalty" },
+      ],
+    },
+  };
+}
+
+/**
+ * MONTAR. Executado pelo GM eleito — esconder token e mexer em duas fichas não
+ * é coisa que um jogador possa fazer sozinho.
+ */
+export async function montar(cavaleiro, montaria) {
+  if (!cavaleiro || !montaria) return { ok: false, motivo: t("Mounted.Missing") };
+  if (cavaleiro === montaria) return { ok: false, motivo: t("Mounted.Same") };
+  if (montariaDe(cavaleiro)) return { ok: false, motivo: t("Mounted.Already") };
+
+  const tkCav = tokenDe(cavaleiro);
+  const tkMon = tokenDe(montaria);
+  if (!tkCav) return { ok: false, motivo: t("Mounted.NoRiderToken", { nome: cavaleiro.name }) };
+  if (!tkMon) return { ok: false, motivo: t("Mounted.NoMountToken", { nome: montaria.name }) };
+
+  // A token que fica vai para onde o bicho estava: é de lá que o par enxerga e
+  // ataca, e é lá que o bicho reaparece ao desmontar.
+  const posBicho = { x: tkMon.document.x, y: tkMon.document.y };
+  const posCavaleiro = { x: tkCav.document.x, y: tkCav.document.y };
+
+  await tkCav.document.update({ ...posBicho }, { [FLAG_SCOPE]: { bypass: true } });
+  await tkMon.document.update({ hidden: true }, { [FLAG_SCOPE]: { bypass: true } });
+
+  await cavaleiro.createEmbeddedDocuments("Item", [efeitoMontado(montaria)],
+    { [FLAG_SCOPE]: { bypass: true } });
+
+  await cavaleiro.update({
+    [`flags.${FLAG_SCOPE}.montado`]: {
+      montariaUuid: montaria.uuid,
+      tokenMontariaId: tkMon.id,
+      cenaId: canvas?.scene?.id ?? null,
+      posAnterior: posCavaleiro,
+      quando: game.time.worldTime,
+    },
+  });
+  await montaria.update({ [`flags.${FLAG_SCOPE}.carregando`]: cavaleiro.uuid });
+
+  log.info(`${cavaleiro.name} montou ${montaria.name}; token do bicho escondida`);
+  return { ok: true, cavaleiro, montaria };
+}
+
+/**
+ * DESMONTAR.
+ *
+ * O bicho reaparece ONDE A TOKEN MONTADA está, não onde ele foi escondido: o
+ * par andou pelo mapa, e devolver o cavalo ao ponto de partida seria
+ * teletransporte. O cavaleiro é que dá um passo para o lado.
+ */
+export async function desmontar(ator) {
+  const par = parDe(ator);
+  if (!par) return { ok: false, motivo: t("Mounted.NotMounted") };
+  const { cavaleiro, montaria } = par;
+
+  const tkCav = tokenDe(cavaleiro);
+  const tkMon = canvas?.tokens?.get(montariaDe(cavaleiro)?.tokenMontariaId)
+             ?? montaria.getActiveTokens?.(false, false)?.[0] ?? null;
+
+  if (tkMon && tkCav) {
+    const passo = canvas?.grid?.size ?? 100;
+    await tkMon.document.update({
+      hidden: false, x: tkCav.document.x, y: tkCav.document.y,
+    }, { [FLAG_SCOPE]: { bypass: true } });
+    // O cavaleiro sai para um quadrado ao lado, como manda a ação Montar
+    // ("moving off the mount into a space adjacent to it").
+    await tkCav.document.update({ x: tkCav.document.x + passo },
+      { [FLAG_SCOPE]: { bypass: true } });
+  } else if (tkMon) {
+    await tkMon.document.update({ hidden: false }, { [FLAG_SCOPE]: { bypass: true } });
+  }
+
+  const slug = setting(SETTINGS.MOUNTED_SLUG, SLUG_MONTADO) || SLUG_MONTADO;
+  const efeitos = (cavaleiro.itemTypes?.effect ?? []).filter((e) => (e.slug ?? e.system?.slug) === slug);
+  if (efeitos.length) {
+    await cavaleiro.deleteEmbeddedDocuments("Item", efeitos.map((e) => e.id),
+      { [FLAG_SCOPE]: { bypass: true } });
+  }
+
+  await cavaleiro.update({ [`flags.${FLAG_SCOPE}.-=montado`]: null });
+  await montaria.update({ [`flags.${FLAG_SCOPE}.-=carregando`]: null });
+
+  log.info(`${cavaleiro.name} desmontou de ${montaria.name}`);
+  return { ok: true, cavaleiro, montaria };
+}
+
+// ══ o pop-up ══════════════════════════════════════════════════════════════
+
+/**
+ * "Quem leva isto?" — o pop-up que o Will pediu, um só para os três casos.
+ *
+ * `permitirAmbos` existe porque salvaguarda e efeito podem cair nos dois (a
+ * bola de fogo pega cavalo e cavaleiro), mas dano não: um golpe acerta um.
+ *
+ * @returns {Promise<Actor[]|null>} os escolhidos, ou null se cancelou.
+ */
+export async function perguntarQuem(par, { titulo, texto, permitirAmbos = false, padrao = null } = {}) {
+  const { cavaleiro, montaria } = par;
+  const botoes = [
+    { action: "cavaleiro", label: cavaleiro.name, icon: "fa-solid fa-user",
+      default: padrao !== montaria },
+    { action: "montaria", label: montaria.name, icon: "fa-solid fa-horse",
+      default: padrao === montaria },
+  ];
+  if (permitirAmbos) {
+    botoes.push({ action: "ambos", label: t("Mounted.Both"), icon: "fa-solid fa-users" });
+  }
+
+  const escolha = await foundry.applications.api.DialogV2.wait({
+    window: { title: titulo ?? t("Mounted.WhoTitle"), icon: "fa-solid fa-horse" },
+    classes: ["trovador-assistant"],
+    content: `<p class="ta-motivo">${texto ?? ""}</p>`,
+    buttons: botoes,
+    rejectClose: false,
+  }).catch(() => null);
+
+  if (!escolha) return null;
+  if (escolha === "ambos") return [cavaleiro, montaria];
+  return [escolha === "montaria" ? montaria : cavaleiro];
+}
+
+// ══ interceptação 1: DANO ═════════════════════════════════════════════════
+
+/**
+ * O dano é interceptado em `applyDamage`, e não na escrita dos PV, e a
+ * diferença importa muito.
+ *
+ * Se eu esperasse a escrita dos pontos de vida, o número que chega JÁ PASSOU
+ * pelo IWR de quem estava na token — então mandá-lo para o outro aplicaria as
+ * resistências do cavalo no cavaleiro. Interceptando antes, quem escolhe recebe
+ * a rolagem inteira e o sistema calcula o IWR DELE. É a diferença entre um
+ * atalho e a regra.
+ *
+ * Embrulhar um método do sistema é invasivo, então: libWrapper quando existir,
+ * e um remendo guardado quando não. O remendo chama sempre o original.
+ */
+function envolverDano() {
+  const classe = CONFIG.Actor?.documentClass;
+  const proto = classe?.prototype;
+  if (typeof proto?.applyDamage !== "function") {
+    log.warn("applyDamage não encontrado — o desvio de dano montado não vai funcionar");
+    return;
+  }
+
+  const desviar = async function (original, params) {
+    if (roteando || !setting(SETTINGS.MOUNTED_PROMPT_DAMAGE, true)) return original(params);
+    const par = parDe(this);
+    if (!par) return original(params);
+    // Cura não se divide: quem foi curado foi curado.
+    const bruto = params?.damage;
+    const negativo = typeof bruto === "number" ? bruto < 0 : (bruto?.total ?? 0) < 0;
+    if (negativo) return original(params);
+
+    const quanto = typeof bruto === "number" ? bruto : (bruto?.total ?? "?");
+    const escolhidos = await perguntarQuem(par, {
+      titulo: t("Mounted.DamageTitle"),
+      texto: t("Mounted.DamageText", { n: quanto, nome: this.name }),
+      permitirAmbos: false,
+      padrao: this,
+    });
+    if (!escolhidos) {
+      log.info("dano montado cancelado — nada foi aplicado");
+      return this;
+    }
+
+    const alvo = escolhidos[0];
+    if (alvo === this) return original(params);
+
+    roteando = true;
+    try {
+      const tk = alvo.getActiveTokens?.(true, true)?.[0] ?? params?.token ?? null;
+      log.info(`dano desviado de ${this.name} para ${alvo.name}`);
+      return await alvo.applyDamage({ ...params, token: tk });
+    } finally { roteando = false; }
+  };
+
+  if (globalThis.libWrapper?.register) {
+    libWrapper.register("trovador-assistant",
+      `${classe.name}.prototype.applyDamage`,
+      function (wrapped, params) { return desviar.call(this, wrapped.bind(this), params); },
+      "MIXED");
+    log.debug("desvio de dano montado registrado via libWrapper");
+    return;
+  }
+
+  const original = proto.applyDamage;
+  proto.applyDamage = function (params) {
+    return desviar.call(this, (p) => original.call(this, p), params);
+  };
+  log.debug("desvio de dano montado registrado (remendo direto — libWrapper ausente)");
+}
+
+// ══ interceptação 2: EFEITOS E CONDIÇÕES ══════════════════════════════════
+
+/**
+ * Efeito ou condição caindo na token montada.
+ *
+ * Interceptado em `preCreateItem`, que é cancelável. O `bypass` é obrigatório:
+ * sem ele, o próprio efeito de "montado" que a função `montar` cria dispararia
+ * o pop-up perguntando em quem ele deve cair.
+ */
+function registrarEfeitos() {
+  Hooks.on("preCreateItem", (item, _dados, opcoes) => {
+    if (roteando) return true;
+    if (opcoes?.[FLAG_SCOPE]?.bypass) return true;
+    if (!setting(SETTINGS.MOUNTED_PROMPT_EFFECTS, true)) return true;
+    if (!["effect", "condition"].includes(item?.type)) return true;
+
+    const ator = item.parent;
+    const par = ator ? parDe(ator) : null;
+    if (!par) return true;
+
+    // O efeito que marca "montado" nunca pergunta nada sobre si mesmo.
+    const slug = setting(SETTINGS.MOUNTED_SLUG, SLUG_MONTADO) || SLUG_MONTADO;
+    if ((item.slug ?? item.system?.slug) === slug) return true;
+
+    // Cancelar aqui e recriar depois é o único caminho: o gancho é síncrono e
+    // a pergunta não é.
+    (async () => {
+      const escolhidos = await perguntarQuem(par, {
+        titulo: t("Mounted.EffectTitle"),
+        texto: t("Mounted.EffectText2", { efeito: item.name, nome: ator.name }),
+        permitirAmbos: true,
+        padrao: ator,
+      });
+      if (!escolhidos) { log.info(`"${item.name}" cancelado no par montado`); return; }
+      roteando = true;
+      try {
+        const fonte = item.toObject();
+        fonte._id = null;
+        for (const destino of escolhidos) {
+          await destino.createEmbeddedDocuments("Item", [fonte],
+            { [FLAG_SCOPE]: { bypass: true } });
+        }
+        log.info(`"${item.name}" aplicado em ${escolhidos.map((a) => a.name).join(", ")}`);
+      } catch (err) {
+        log.error(`aplicar "${item.name}" no par montado:`, err?.message ?? err);
+      } finally { roteando = false; }
+    })();
+
+    return false;   // o original não entra; o que vale é a escolha
+  });
+}
+
+// ══ interceptação 3: SALVAGUARDAS ═════════════════════════════════════════
+
+/**
+ * Salvaguarda de um dos dois → oferece rolar para o outro.
+ *
+ * Aqui a interceptação é DEPOIS, não antes, e é decisão consciente. A rolagem
+ * de salvaguarda sai de meia dúzia de caminhos diferentes (botão do card, ficha,
+ * macro, outro módulo) e não há um ponto único para embrulhar sem entrar fundo
+ * no sistema. Perguntar depois é menos elegante e muito mais confiável — e o
+ * resultado prático é o mesmo: os dois rolam.
+ *
+ * Também há o botão no painel, para quando a pessoa quiser os dois de saída.
+ */
+function registrarSalvaguardas() {
+  Hooks.on("createChatMessage", async (msg) => {
+    try {
+      if (!setting(SETTINGS.MOUNTED_PROMPT_SAVES, true)) return;
+      const ctx = msg?.flags?.pf2e?.context ?? {};
+      if (ctx.type !== "saving-throw") return;
+
+      const ator = msg.actor ?? ChatMessage.getSpeakerActor?.(msg.speaker ?? {});
+      const par = ator ? parDe(ator) : null;
+      if (!par) return;
+      // Só quem controla a ficha decide; senão quatro clientes perguntam juntos.
+      if (!ator.isOwner) return;
+
+      const outro = ator === par.cavaleiro ? par.montaria : par.cavaleiro;
+      const tipo = (ctx.domains ?? []).find((d) => ["fortitude", "reflex", "will"].includes(d))
+                ?? ctx.statistic ?? null;
+      if (!tipo) return;
+
+      const querer = await foundry.applications.api.DialogV2.confirm({
+        window: { title: t("Mounted.SaveTitle"), icon: "fa-solid fa-horse" },
+        classes: ["trovador-assistant"],
+        content: `<p>${t("Mounted.SaveText", {
+          quem: ator.name, outro: outro.name, tipo: rotulo(`PF2E.Saves${tipo[0].toUpperCase()}${tipo.slice(1)}`, tipo),
+        })}</p>`,
+        rejectClose: false,
+      }).catch(() => false);
+      if (!querer) return;
+
+      await rolarSalvaguarda(outro, tipo, { dc: ctx.dc ?? null });
+    } catch (err) {
+      log.debug("oferta de salvaguarda do par falhou:", err?.message ?? err);
+    }
+  });
+}
+
+/** Rola uma salvaguarda nominal deste ator. Usado pela oferta e pelo painel. */
+export async function rolarSalvaguarda(ator, tipo, { dc = null } = {}) {
+  try {
+    const stat = ator?.saves?.[tipo] ?? ator?.getStatistic?.(tipo) ?? null;
+    if (!stat?.roll) { log.warn(`${ator?.name} não tem a salvaguarda "${tipo}"`); return null; }
+    return await stat.roll(dc ? { dc } : {});
+  } catch (err) {
+    log.error(`salvaguarda ${tipo} de ${ator?.name}:`, err?.message ?? err);
+    return null;
+  }
+}
+
+// ══ manutenção ════════════════════════════════════════════════════════════
+
+function registrarManutencao() {
+  /**
+   * A token escondida anda junto.
+   *
+   * Sem isto, desmontar devolveria o cavalo ao ponto onde o par montou, e o
+   * grupo atravessaria o mapa com um cavalo invisível parado lá atrás. É o tipo
+   * de coisa que ninguém nota até desmontar do outro lado do vale.
+   */
+  Hooks.on("updateToken", async (tokenDoc, mudanca, opcoes) => {
+    if (!souOGmEleito() || opcoes?.[FLAG_SCOPE]?.bypass) return;
+    if (mudanca?.x === undefined && mudanca?.y === undefined) return;
+    const reg = montariaDe(tokenDoc?.actor);
+    if (!reg) return;
+    const tkMon = canvas?.tokens?.get(reg.tokenMontariaId);
+    if (!tkMon) return;
+    await tkMon.document.update(
+      { x: tokenDoc.x, y: tokenDoc.y },
+      { [FLAG_SCOPE]: { bypass: true } });
+  });
+
+  /**
+   * Montaria caída desmonta sozinha. A regra não diz isso com essas palavras,
+   * mas um cavalo inconsciente não está carregando ninguém, e deixar o par
+   * montado num cadáver seria pior que qualquer aproximação.
+   */
+  Hooks.on("updateActor", async (ator, mudanca) => {
+    if (!souOGmEleito() || !setting(SETTINGS.AUTO_DISMOUNT, true)) return;
+    const pv = mudanca?.system?.attributes?.hp?.value;
+    if (pv === undefined || pv > 0) return;
+    if (!cavaleiroDe(ator)) return;
+    log.info(`${ator.name} caiu carregando alguém — desmontando`);
+    await desmontar(ator);
+    ui.notifications?.warn(t("Mounted.AutoDismount", { nome: ator.name }));
+  });
+}
+
+// ══ socket e arranque ═════════════════════════════════════════════════════
+
+export function registrarMontaria() {
+  envolverDano();
+  registrarEfeitos();
+  registrarSalvaguardas();
+  registrarManutencao();
+
+  SocketBridge.register("montaria.montar", async (p) => {
+    const cav = await fromUuid(p.cavaleiroUuid);
+    const mon = await fromUuid(p.montariaUuid);
+    return montar(cav, mon);
+  });
+  SocketBridge.register("montaria.desmontar", async (p) => {
+    const ator = await fromUuid(p.atorUuid);
+    return desmontar(ator);
+  });
+
+  log.debug("montaria armada (dano, efeitos, salvaguardas, manutenção)");
+}
+
+/** Retrato para o painel desenhar sem repetir lógica. */
+export function panoramaMontaria(ator) {
+  const par = parDe(ator);
+  const sugestao = vinculoComPapel(ator, "mount", "companion");
+  const dono = donoDe(ator);
+  return {
+    montado: !!par,
+    par,
+    /** Sou eu quem cavalga, ou sou eu quem é cavalgado? */
+    souCavaleiro: par ? par.cavaleiro === ator : false,
+    /** A montaria mais provável, vinda dos vínculos — para o botão já vir pronto. */
+    sugestao: sugestao?.ator ?? null,
+    donoDisto: dono,
+  };
+}

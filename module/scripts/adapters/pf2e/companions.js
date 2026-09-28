@@ -41,6 +41,7 @@
  */
 
 import { FLAG_SCOPE, log, t } from "../../core/constants.js";
+import { vinculoComPapel, vincular } from "./bonds.js";
 
 const ID_MODULO = "pf2e-animal-companions";
 
@@ -74,28 +75,16 @@ export function companheirosVisiveis() {
 
 /** O companheiro marcado por este personagem, ou null. */
 export function companheiroDe(ator) {
-  const uuid = ator?.flags?.[FLAG_SCOPE]?.companheiro ?? null;
-  if (!uuid) return null;
-  try {
-    const achado = fromUuidSync(uuid);
-    if (!achado) {
-      log.debug(`companheiro marcado (${uuid}) não existe mais`);
-      return null;
-    }
-    return achado;
-  } catch { return null; }
+  // Desde a 1.4.0 o vínculo mora na lista de `bonds.js`, com PAPEL — a mesma
+  // lista que guarda familiar e montaria. O `companion` e o `mount` servem os
+  // dois para o Apoiar: uma montaria É um companheiro que se cavalga.
+  return vinculoComPapel(ator, "companion", "mount")?.ator ?? null;
 }
 
 /** Marca (ou desmarca, com null) o companheiro deste personagem. */
-export async function marcarCompanheiro(ator, companheiro) {
-  if (!ator) return null;
-  if (!companheiro) {
-    await ator.update({ [`flags.${FLAG_SCOPE}.-=companheiro`]: null });
-    log.info(`${ator.name} não tem mais companheiro marcado`);
-    return null;
-  }
-  await ator.update({ [`flags.${FLAG_SCOPE}.companheiro`]: companheiro.uuid });
-  log.info(`${ator.name} marcou ${companheiro.name} como companheiro`);
+export async function marcarCompanheiro(ator, companheiro, papel = "companion") {
+  if (!ator || !companheiro) return null;
+  await vincular(ator, companheiro, papel);
   return companheiro;
 }
 

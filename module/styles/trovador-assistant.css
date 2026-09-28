@@ -630,3 +630,52 @@
 /* A etiqueta de "sem mount" é informativa, não um alerta: quem decide se o
    personagem está montado é a mesa, e o módulo não bloqueia nada por isso. */
 .trovador-assistant .ta-tag-fraca { opacity: 0.6; font-weight: 400; }
+
+/* --- 1.4.0: montaria e vínculos ------------------------------------------ */
+
+/* A faixa da montaria fica acima da do companheiro: montar muda o estado da
+   token, que é a coisa mais consequente que este painel faz. */
+.trovador-assistant .ta-montaria {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.35rem;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--ta-roxo);
+  border-left: 3px solid var(--ta-vinho);
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+
+/* Montado é um estado em curso, não uma ação disponível — o degradê diz isso
+   sem precisar de texto. */
+.trovador-assistant .ta-montaria[data-montado="true"] {
+  background: var(--ta-grad);
+  border-color: var(--ta-laranja);
+  color: #fff;
+}
+.trovador-assistant .ta-montaria[data-montado="true"] .ta-botao-leve {
+  color: #fff; border-color: rgba(255, 255, 255, 0.4);
+}
+.trovador-assistant .ta-montaria[data-montado="true"] .ta-botao-leve:hover {
+  border-color: #fff; box-shadow: 0 0 6px var(--ta-laranja);
+}
+
+/* --- o diálogo de vínculos ----------------------------------------------- */
+
+.ta-vinculos .ta-vinculo-lista {
+  display: flex; flex-direction: column; gap: 0.3rem;
+  max-height: 50vh; overflow-y: auto; margin-top: 0.5rem;
+}
+
+.ta-vinculos .ta-vinculo-linha {
+  display: flex; align-items: center; gap: 0.45rem;
+  padding: 0.2rem 0.3rem; border-radius: 3px;
+}
+.ta-vinculos .ta-vinculo-linha:hover { background: rgba(106, 16, 96, 0.12); }
+.ta-vinculos .ta-vinculo-linha img {
+  width: 28px; height: 28px; flex: 0 0 auto;
+  border: 1px solid var(--ta-roxo); border-radius: 3px; object-fit: cover;
+}
+.ta-vinculos .ta-vinculo-nome { flex: 1 1 auto; }
+.ta-vinculos .ta-vinculo-linha select { flex: 0 0 auto; width: auto; min-width: 11rem; }

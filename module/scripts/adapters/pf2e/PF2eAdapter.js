@@ -22,6 +22,9 @@ import { registrarAgarre, agarresNaCena } from "./grapple.js";
 import { registrarCobertura, coberturaDisponivel, removerCobertura, coberturaAtual } from "./cover.js";
 import { ehCompanheiro, companheirosVisiveis, companheiroDe, marcarCompanheiro,
          panoramaDoCompanheiro, acionarApoiar } from "./companions.js";
+import { vinculosDe, vincular, desvincular, candidatosAVinculo, PAPEIS, vinculoComPapel } from "./bonds.js";
+import { registrarMontaria, montar, desmontar, panoramaMontaria, parDe,
+         perguntarQuem, rolarSalvaguarda } from "./mounted.js";
 import { SocketBridge } from "../../core/SocketBridge.js";
 import { CooldownRegistry } from "../../core/CooldownRegistry.js";
 
@@ -36,6 +39,7 @@ export class PF2eAdapter extends SystemAdapter {
     registrarAplicacaoPorGrau();
     registrarAgarre();
     registrarCobertura();
+    registrarMontaria();
     registrarBloqueios(this);
   }
 
@@ -212,6 +216,28 @@ export class PF2eAdapter extends SystemAdapter {
   async triggerSupport(ator) { return acionarApoiar(ator, { adaptador: this }); }
   /** Ponte genérica para o motor de efeitos, usada pelo Apoiar. */
   async applyUuid(uuid, alvos, opcoes) { return aplicarUuid(uuid, alvos, opcoes); }
+
+  // --- vínculos (familiar, companheiro, montaria) ---------------------------
+  bonds(ator) { return vinculosDe(ator); }
+  bondRoles() { return PAPEIS; }
+  bondCandidates(ator) { return candidatosAVinculo(ator); }
+  async bind(ator, outro, papel) { return vincular(ator, outro, papel); }
+  async unbind(ator, outro) { return desvincular(ator, outro); }
+  bondWithRole(ator, ...papeis) { return vinculoComPapel(ator, ...papeis); }
+
+  // --- montaria -------------------------------------------------------------
+  mountedOverview(ator) { return panoramaMontaria(ator); }
+  mountedPair(ator) { return parDe(ator); }
+  async mountUp(cavaleiro, montaria) {
+    return SocketBridge.executeAsGM("montaria.montar", {
+      cavaleiroUuid: cavaleiro?.uuid, montariaUuid: montaria?.uuid,
+    });
+  }
+  async dismount(ator) {
+    return SocketBridge.executeAsGM("montaria.desmontar", { atorUuid: ator?.uuid });
+  }
+  async askWho(par, opcoes) { return perguntarQuem(par, opcoes); }
+  async rollSave(ator, tipo, opcoes) { return rolarSalvaguarda(ator, tipo, opcoes); }
 
   /**
    * Esta criatura é CURADA por esta energia?

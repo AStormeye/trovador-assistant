@@ -55,6 +55,26 @@
       "autoCoverUpkeep": {
         "Name": "Encerrar a cobertura na hora certa",
         "Hint": "A regra diz que Tomar Cobertura acaba quando você sai do quadrado, usa uma ação de ataque ou fica inconsciente — e o efeito do Pathfinder tem duração ILIMITADA, ou seja, o sistema nunca a encerra. Com isto ligado, o módulo encerra. Desligue e a cobertura fica até alguém remover à mão."
+      },
+      "mountedPromptDamage": {
+        "Name": "Perguntar quem leva o dano",
+        "Hint": "Com o par montado numa token só, todo dano que chega abre um pop-up para escolher entre cavaleiro e montaria. A pergunta vem ANTES do cálculo de resistências, então quem você escolher tem o IWR dele aplicado — não o do outro."
+      },
+      "mountedPromptSaves": {
+        "Name": "Oferecer a salvaguarda do outro",
+        "Hint": "Quando um dos dois rola resistência, o módulo pergunta se o outro também deve rolar. Há também um botão no painel para disparar os dois de saída."
+      },
+      "mountedPromptEffects": {
+        "Name": "Perguntar em quem o efeito entra",
+        "Hint": "Todo efeito ou condição que cai no par montado abre um pop-up: cavaleiro, montaria ou os dois. É o mais útil e o mais interruptivo dos três — desligue se a mesa achar que atrapalha mais do que ajuda."
+      },
+      "autoDismount": {
+        "Name": "Desmontar sozinho quando a montaria cai",
+        "Hint": "Montaria com os pontos de vida zerados desmonta quem estava nela. A regra não diz isso com essas palavras, mas deixar o par montado num cadáver é pior que a aproximação."
+      },
+      "mountedSlug": {
+        "Name": "Slug do efeito \"montado\"",
+        "Hint": "O ÚNICO ponto de contato entre este módulo e o Trovador Shapeshift. Este módulo aplica um efeito com este slug ao montar; configure no Shapeshift uma forma disparada por ele, com a arte e o tamanho da montaria. Nenhum dos dois chama o outro — se mudar aqui, mude o gatilho lá."
       }
     },
     "Conflict": {
@@ -395,6 +415,57 @@
       "NoMount": "sem \"mount\"",
       "NoMountHint": "Não tem a habilidade especial \"mount\". Carregando cavaleiro, usa só o Deslocamento terrestre e não pode mover e Apoiar no mesmo turno.",
       "MountWarning": "{nome} não tem a habilidade \"mount\": se estiver carregando cavaleiro, não pode ter se movido neste turno para Apoiar."
+    },
+    "Bond": {
+      "Title": "Vínculos deste personagem",
+      "Hint": "Quem é familiar, companheiro ou montaria dele? O papel decide o que o painel oferece: companheiro e montaria destravam o Apoiar; montaria destrava o Montar.",
+      "Confirm": "Salvar vínculos",
+      "Saved": "{n} vínculo(s) alterado(s).",
+      "NoChange": "Nada mudou.",
+      "Role": {
+        "mount": "montaria",
+        "companion": "companheiro animal",
+        "familiar": "familiar",
+        "minion": "lacaio",
+        "other": "outro"
+      }
+    },
+    "Mounted": {
+      "EffectName": "Montado em {nome}",
+      "EffectText": "Montado em {nome}. −2 de circunstância em Reflexos; a única ação de movimento disponível é Montar, para desmontar; você ocupa todos os quadrados da montaria para efeito de ataques.",
+      "ReflexPenalty": "Montado",
+      "Mount": "Montar",
+      "MountHint": "Montar em {nome}: a token dele some e a sua passa a valer pelos dois.",
+      "Mounted": "Montado em {nome}.",
+      "Dismount": "Desmontar",
+      "DismountHint": "Desmontar: a token da montaria volta, e você dá um passo para o lado.",
+      "Dismounted": "Desmontado.",
+      "RidingOn": "montado em {nome}",
+      "Failed": "Não deu para montar.",
+      "Missing": "Falta o cavaleiro ou a montaria.",
+      "Same": "Ninguém monta em si mesmo.",
+      "Already": "Já está montado. Desmonte antes.",
+      "NotMounted": "Não está montado.",
+      "NoBond": "Nenhuma montaria vinculada. Marque o papel \"montaria\" em Vínculos.",
+      "NoRiderToken": "{nome} não tem token nesta cena.",
+      "NoMountToken": "{nome} não tem token nesta cena.",
+      "AutoDismount": "{nome} caiu — quem estava montado desmontou.",
+      "WhoTitle": "Quem leva isso?",
+      "Both": "Os dois",
+      "DamageTitle": "Dano no par montado",
+      "DamageText": "{n} de dano chegando em {nome}. Quem leva? As resistências de quem você escolher é que valem.",
+      "EffectTitle": "Efeito no par montado",
+      "EffectText2": "\"{efeito}\" chegando em {nome}. Em quem entra?",
+      "SaveTitle": "Salvaguarda do par",
+      "SaveText": "{quem} rolou {tipo}. Rolar também para {outro}?",
+      "SavePick": "Qual salvaguarda?",
+      "SaveWho": "Quem rola {tipo}?",
+      "SaveBothHint": "Rolar salvaguarda para o cavaleiro, para a montaria, ou para os dois.",
+      "Save": {
+        "fortitude": "Fortitude",
+        "reflex": "Reflexos",
+        "will": "Vontade"
+      }
     }
   }
 }

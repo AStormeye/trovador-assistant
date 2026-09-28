@@ -20,6 +20,33 @@ próximo agente lê.
 
 ## Achados / pendências
 
+- **1.4.0 (2026-09-28) — montaria: duas fichas, uma token.** O Will já tinha
+  visto o desenho: *"só precisamos comunicar essas duas ferramentas"*. Shapeshift
+  cuida da aparência, Assistant cuida do estado, e **eles não se chamam** —
+  conversam por um slug configurável. É o acoplamento mais fino possível, e se
+  um dia o Shapeshift sumir a parte de estado continua de pé.
+
+- **A decisão técnica que mais importa: o dano é interceptado ANTES do IWR.**
+  Esperar a escrita dos PV mandaria para o cavaleiro um número que já passou
+  pelas resistências do CAVALO. Um cavalo resistente a fogo protegeria o
+  cavaleiro sem ninguém perceber. Interceptar em `applyDamage` custa embrulhar
+  um método do sistema (libWrapper quando existe, remendo guardado quando não) e
+  vale cada linha.
+
+- **Salvaguarda é interceptada DEPOIS, de propósito.** Nasce de meia dúzia de
+  caminhos e não há ponto único para embrulhar. Perguntar depois é menos elegante
+  e muito mais confiável. **Lição geral: escolher o ponto de interceptação pelo
+  que é confiável, não pelo que é bonito.**
+
+- **Token escondida, nunca apagada** — e ela anda junto com a montada. Sem isso,
+  desmontar do outro lado do vale devolveria o cavalo ao ponto de partida.
+
+- **Em aberto:** dois cavaleiros na mesma montaria (o modelo é um par, não uma
+  lista), troca de cena com o par montado (não exercitada), e sobrescrever o
+  deslocamento da montaria (reversível, mas com risco de sujeira se o estado
+  terminar mal).
+
+
 - **1.3.1 (2026-09-25) — Apoiar pelo companheiro marcado.** O desenho é do Will
   e evitou trabalho errado: *"o apoiar é basicamente ativar a habilidade de
   apoiar da criatura que o personagem marcou"*. Eu ia catalogar os 99 benefícios

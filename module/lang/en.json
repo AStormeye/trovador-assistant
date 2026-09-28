@@ -55,6 +55,26 @@
       "autoCoverUpkeep": {
         "Name": "End cover at the right moment",
         "Hint": "The rule says Take Cover ends when you move from your space, use an attack action or fall unconscious — and the PF2e effect has UNLIMITED duration, so the system never ends it. With this on, the module does. Turn it off and cover stays until someone removes it by hand."
+      },
+      "mountedPromptDamage": {
+        "Name": "Ask who takes the damage",
+        "Hint": "With the pair mounted on one token, every incoming damage opens a prompt to pick between rider and mount. The question comes BEFORE resistances are computed, so whoever you pick has their own IWR applied — not the other one's."
+      },
+      "mountedPromptSaves": {
+        "Name": "Offer the other one's save",
+        "Hint": "When one of the two rolls a save, the module asks whether the other should roll too. There is also a panel button to fire both up front."
+      },
+      "mountedPromptEffects": {
+        "Name": "Ask who the effect lands on",
+        "Hint": "Every effect or condition landing on the mounted pair opens a prompt: rider, mount, or both. The most useful and the most interruptive of the three — turn it off if the table finds it gets in the way."
+      },
+      "autoDismount": {
+        "Name": "Dismount automatically when the mount goes down",
+        "Hint": "A mount at zero hit points dismounts whoever was riding. The rule does not say so in those words, but leaving the pair mounted on a corpse is worse than the approximation."
+      },
+      "mountedSlug": {
+        "Name": "Slug of the \"mounted\" effect",
+        "Hint": "The ONLY point of contact between this module and Trovador Shapeshift. This module applies an effect with this slug when you mount; configure a Shapeshift form triggered by it, with the mount’s art and size. Neither module calls the other — change it here and change the trigger there."
       }
     },
     "Conflict": {
@@ -395,6 +415,57 @@
       "NoMount": "no \"mount\"",
       "NoMountHint": "Lacks the \"mount\" special ability. While carrying a rider it uses only its land Speed and cannot move and Support on the same turn.",
       "MountWarning": "{nome} lacks the \"mount\" ability: if carrying a rider, it cannot have moved this turn and still Support."
+    },
+    "Bond": {
+      "Title": "This character's bonds",
+      "Hint": "Who is their familiar, companion or mount? The role decides what the panel offers: companion and mount unlock Support; mount unlocks Mount.",
+      "Confirm": "Save bonds",
+      "Saved": "{n} bond(s) changed.",
+      "NoChange": "Nothing changed.",
+      "Role": {
+        "mount": "mount",
+        "companion": "animal companion",
+        "familiar": "familiar",
+        "minion": "minion",
+        "other": "other"
+      }
+    },
+    "Mounted": {
+      "EffectName": "Mounted on {nome}",
+      "EffectText": "Mounted on {nome}. −2 circumstance to Reflex saves; the only move action available is Mount, to dismount; you occupy every square of the mount for attacks.",
+      "ReflexPenalty": "Mounted",
+      "Mount": "Mount",
+      "MountHint": "Mount {nome}: their token disappears and yours stands for both.",
+      "Mounted": "Mounted on {nome}.",
+      "Dismount": "Dismount",
+      "DismountHint": "Dismount: the mount's token comes back and you step aside.",
+      "Dismounted": "Dismounted.",
+      "RidingOn": "mounted on {nome}",
+      "Failed": "Couldn't mount.",
+      "Missing": "Rider or mount missing.",
+      "Same": "Nobody mounts themselves.",
+      "Already": "Already mounted. Dismount first.",
+      "NotMounted": "Not mounted.",
+      "NoBond": "No mount bonded. Set the \"mount\" role in Bonds.",
+      "NoRiderToken": "{nome} has no token on this scene.",
+      "NoMountToken": "{nome} has no token on this scene.",
+      "AutoDismount": "{nome} went down — the rider dismounted.",
+      "WhoTitle": "Who takes this?",
+      "Both": "Both",
+      "DamageTitle": "Damage on the mounted pair",
+      "DamageText": "{n} damage incoming on {nome}. Who takes it? Whoever you pick has THEIR resistances applied — not the other one’s.",
+      "EffectTitle": "Effect on the mounted pair",
+      "EffectText2": "\"{efeito}\" incoming on {nome}. Who gets it?",
+      "SaveTitle": "Mounted pair save",
+      "SaveText": "{quem} rolled {tipo}. Roll for {outro} too?",
+      "SavePick": "Which save?",
+      "SaveWho": "Who rolls {tipo}?",
+      "SaveBothHint": "Roll a save for the rider, the mount, or both.",
+      "Save": {
+        "fortitude": "Fortitude",
+        "reflex": "Reflex",
+        "will": "Will"
+      }
     }
   }
 }
