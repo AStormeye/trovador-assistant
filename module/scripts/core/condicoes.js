@@ -96,6 +96,25 @@ export function avaliar(when, contexto = {}) {
   }
 
   /**
+   * `maneuver-weapon:trip` — a exceção que o Will levantou, e que é impressa.
+   *
+   * Os traços Disarm, Shove, Trip, Grapple e Ranged Trip dizem, cada um, a
+   * mesma coisa: *"You can use this weapon to <Manobra> with the Athletics
+   * skill EVEN IF YOU DON'T HAVE A FREE HAND"*. A arma faz o papel da mão. Sem
+   * isto, quem empunha um chicote ficaria proibido de Desarmar — que é
+   * exatamente a coisa para a qual aquela arma existe.
+   *
+   * O alcance dessa exceção já valia desde a 1.2.0 (`alcanceDeManobra` lê o
+   * mesmo traço, e trata `ranged-trip` como incremento de alcance, não reach);
+   * o que faltava era a metade da mão.
+   *
+   * Deliberadamente NÃO é `weapon-trait:` — ver `hasManeuverWeapon`.
+   */
+  if (when.startsWith("maneuver-weapon:")) {
+    return adaptador?.hasManeuverWeapon?.(origem, when.slice("maneuver-weapon:".length)) ?? false;
+  }
+
+  /**
    * `holding-grapple` — a alternativa impressa do Reposicionar.
    *
    * *"You either have at least one hand free, OR you're grabbing or restraining

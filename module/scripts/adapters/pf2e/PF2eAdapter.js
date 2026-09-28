@@ -221,6 +221,26 @@ export class PF2eAdapter extends SystemAdapter {
    * o texto do trait exige — nisto o módulo é mais rigoroso, porque a lista de
    * ações do painel existe justamente para mostrar só o que a personagem pode.
    */
+  /**
+   * Empunha uma arma com o traço de manobra — e por que NÃO é
+   * `hasEquippedWeaponWithTrait`.
+   *
+   * Os dois parecem a mesma pergunta e têm uma diferença que importa. O traço
+   * Parry diz *"if your proficiency with it is trained or better"*, e por isso
+   * aquele método recusa arma com que o personagem não é proficiente. Os traços
+   * de manobra não dizem nada disso: *"You can use this weapon to Disarm with
+   * the Athletics skill even if you don't have a free hand"*, ponto. Reusar o
+   * método do Aparar aqui acrescentaria à regra um requisito que ela não tem, e
+   * negaria uma manobra legal — o erro oposto ao que esta versão foi consertar.
+   */
+  hasManeuverWeapon(ator, trait) {
+    if (!ator || !trait) return false;
+    try {
+      return (ator.itemTypes?.weapon ?? []).some(
+        (w) => w.isEquipped && (w.system?.traits?.value ?? []).includes(trait));
+    } catch { return false; }
+  }
+
   hasEquippedWeaponWithTrait(ator, trait) {
     try {
       return (ator?.itemTypes?.weapon ?? []).some((w) => {

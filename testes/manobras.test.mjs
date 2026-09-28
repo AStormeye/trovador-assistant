@@ -236,10 +236,29 @@ for (const id of ["shove", "trip", "grapple", "reposition", "demoralize"]) {
   ok(`${id}: não exige proficiência nem feat (é ação básica, destreinada)`,
     !(catalogo[id].requirements ?? []).some(PERMISSAO));
 }
-for (const id of ["shove", "trip", "grapple", "disarm"]) {
-  ok(`${id}: exige mão livre`,
-    (catalogo[id].requirements ?? []).some((r) => r.when === "free-hand"));
+// Mão livre OU a arma de manobra. A exceção é impressa nos traços Disarm,
+// Shove, Trip, Grapple e Ranged Trip — "even if you don't have a free hand" — e
+// exigir a mão nas quatro proibiria o chicote de desarmar, que é a coisa para a
+// qual aquela arma existe.
+const TRACO_DA_MANOBRA = {
+  shove: ["maneuver-weapon:shove"],
+  grapple: ["maneuver-weapon:grapple"],
+  disarm: ["maneuver-weapon:disarm"],
+  trip: ["maneuver-weapon:trip", "maneuver-weapon:ranged-trip"],
+};
+for (const [id, tracos] of Object.entries(TRACO_DA_MANOBRA)) {
+  const alt = (catalogo[id].requirements ?? []).find((r) => (r.anyOf ?? []).includes("free-hand"));
+  ok(`${id}: exige mão livre OU arma de manobra`, !!alt);
+  for (const traco of tracos) {
+    ok(`${id}: aceita a arma com o traço ${traco.split(":")[1]}`, (alt?.anyOf ?? []).includes(traco));
+  }
 }
+// Reposicionar é a exceção da exceção: o sistema NÃO tem traço de arma
+// `reposition` (conferido em CONFIG.PF2E.weaponTraits na mesa), então a
+// alternativa dele continua sendo já estar segurando o alvo.
+ok("reposition: não inventa um traço de arma que não existe",
+  !(catalogo.reposition.requirements ?? []).some(
+    (r) => [...(r.anyOf ?? []), r.when].some((w) => String(w).includes("maneuver-weapon"))));
 ok("reposition: mão livre OU já segurando o alvo",
   (catalogo.reposition.requirements ?? []).some(
     (r) => (r.anyOf ?? []).includes("free-hand") && (r.anyOf ?? []).includes("holding-grapple")));

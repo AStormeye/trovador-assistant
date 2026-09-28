@@ -141,7 +141,8 @@
     },
     "Requirement": {
       "FreeHand": "needs at least one hand free",
-      "FreeHandOrGrabbing": "needs a free hand, or to already be holding the target"
+      "FreeHandOrGrabbing": "needs a free hand, or to already be holding the target",
+      "FreeHandOrWeapon": "needs a free hand, or a weapon with the maneuver's trait"
     },
     "Target": {
       "Reason": {

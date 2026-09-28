@@ -237,8 +237,11 @@
     "regra": "Atletismo contra a CD de Fortitude. A ÚNICA das sete com entrada de FALHA impressa, e a única cuja falha é DESTRUTIVA: 'If you already had the target grabbed or restrained using a Grapple, those conditions on the target end.' Repare no 'using a Grapple' — um agarre vindo de outra fonte NÃO cai, e é por isso que o módulo marca a condição com quem agarrou. Crítico aplica PRESO, que já suprime AGARRADO pelo próprio sistema (`overrides`), então não se aplica os dois. AGARRADO e PRESO já concedem DESPREVENIDO e IMOBILIZADO sozinhos, em memória — aplicar qualquer um dos dois à mão contaria o −2 de CA duas vezes. Nenhuma das duas tem valor numérico. Enxames são IMUNES a agarrado, derrubado e preso, e o próprio sistema recusa. A falha crítica solta o alvo E dá a ELE a escolha entre agarrar ou derrubar quem tentou — escolha de jogador, vai como aviso. DURAÇÃO: 'until the end of your next turn unless you move or your target Escapes', e o sistema não implementa nenhuma das três terminações. Ver adapters/pf2e/grapple.js.",
     "requirements": [
       {
-        "when": "free-hand",
-        "label": "TROVADOR-ASSISTANT.Requirement.FreeHand"
+        "anyOf": [
+          "free-hand",
+          "maneuver-weapon:grapple"
+        ],
+        "label": "TROVADOR-ASSISTANT.Requirement.FreeHandOrWeapon"
       }
     ]
   },
@@ -304,8 +307,11 @@
     "regra": "Atletismo contra a CD de Fortitude. Sem imunidade. O texto do Remaster NÃO traz cláusula de alcance — alcance corpo a corpo é convenção de mesa, e o sistema não aplica; aqui está como `touch`, que no módulo significa o alcance desarmado de quem age (5 pés para a maioria, mais para criatura grande). O empurrão é MOVIMENTO FORÇADO e vai como aviso: arrastar o token por linha reta ignoraria obstáculos. Na FALHA CRÍTICA quem cai é QUEM EMPURROU. Requisito de mão livre e de tamanho (o alvo não pode ser mais de uma categoria maior) fica com a pessoa.",
     "requirements": [
       {
-        "when": "free-hand",
-        "label": "TROVADOR-ASSISTANT.Requirement.FreeHand"
+        "anyOf": [
+          "free-hand",
+          "maneuver-weapon:shove"
+        ],
+        "label": "TROVADOR-ASSISTANT.Requirement.FreeHandOrWeapon"
       }
     ]
   },
@@ -446,8 +452,12 @@
     "regra": "Atletismo contra a CD de REFLEXOS (não Fortitude — Derrubar e Desarmar vão contra Reflexos, Empurrar, Reposicionar e Agarrar contra Fortitude). Sem imunidade. DERRUBADO já carrega DESPREVENIDO no próprio texto da condição: aplicar desprevenido à parte contaria o −2 de CA duas vezes. O 1d6 contundente do crítico NÃO é aplicado pelo módulo — é dano, passa por rolagem e por IWR, e inventar o número seria o erro que a regra R5 existe para impedir; vai como aviso. Na FALHA CRÍTICA quem cai é QUEM TENTOU. Arma com o trait ranged-trip permite derrubar à distância, com −2 — o sistema já modela isso sozinho.",
     "requirements": [
       {
-        "when": "free-hand",
-        "label": "TROVADOR-ASSISTANT.Requirement.FreeHand"
+        "anyOf": [
+          "free-hand",
+          "maneuver-weapon:trip",
+          "maneuver-weapon:ranged-trip"
+        ],
+        "label": "TROVADOR-ASSISTANT.Requirement.FreeHandOrWeapon"
       }
     ]
   },
@@ -500,8 +510,11 @@
         "label": "TROVADOR-ASSISTANT.Req.AthleticsTrained"
       },
       {
-        "when": "free-hand",
-        "label": "TROVADOR-ASSISTANT.Requirement.FreeHand"
+        "anyOf": [
+          "free-hand",
+          "maneuver-weapon:disarm"
+        ],
+        "label": "TROVADOR-ASSISTANT.Requirement.FreeHandOrWeapon"
       }
     ],
     "outcomes": {

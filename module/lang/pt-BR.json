@@ -141,7 +141,8 @@
     },
     "Requirement": {
       "FreeHand": "precisa de ao menos uma mão livre",
-      "FreeHandOrGrabbing": "precisa de uma mão livre, ou já estar segurando o alvo"
+      "FreeHandOrGrabbing": "precisa de uma mão livre, ou já estar segurando o alvo",
+      "FreeHandOrWeapon": "precisa de uma mão livre, ou de uma arma com o traço da manobra"
     },
     "Target": {
       "Reason": {

@@ -37,6 +37,21 @@ podia achar.
   impresso nas cinco — e a Rih'la estava com ZERO na hora do teste. Virou a
   condição `free-hand`; o Reposicionar aceita a alternativa impressa
   (`holding-grapple`), porque quem já segura a criatura é o caso comum da ação.
+- **…e a arma de manobra dispensa a mão, que é o outro lado da mesma regra.**
+  Levantado pelo Will assim que a exigência entrou, e ele está certo: os traços
+  Disarm, Shove, Trip, Grapple e Ranged Trip dizem, cada um, *"você pode usar
+  esta arma para <manobra> MESMO SEM UMA MÃO LIVRE"*. Exigir a mão sem a
+  exceção proibiria o chicote de desarmar — a coisa para a qual aquela arma
+  existe. O ALCANCE dessa exceção já valia desde a 1.2.0 (`alcanceDeManobra` lê
+  o mesmo traço e trata `ranged-trip` como incremento de alcance, não reach);
+  faltava a metade da mão. Conferido na mesa: o Demétrius, com Mambele e zero
+  mãos livres, passa a poder Desarmar e continua bloqueado nas outras três.
+  A condição é `maneuver-weapon:`, deliberadamente separada de `weapon-trait:`:
+  aquela recusa arma sem proficiência, porque o traço Aparar exige treinamento,
+  e os de manobra não exigem nada — reusá-la acrescentaria à regra um requisito
+  que ela não tem. E o Reposicionar não ganhou exceção de arma porque **não
+  existe traço `reposition`** (conferido em `CONFIG.PF2E.weaponTraits`, não de
+  memória — foi memória que me fez escrever `visual` no Desmoralizar).
 - **Os traços agora são os do sistema, não os da minha memória.** Eu havia
   escrito `visual` no Desmoralizar e `manipulate` nas manobras físicas. O
   compêndio diz outra coisa, e traço a mais é falso positivo de imunidade à
