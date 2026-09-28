@@ -1,0 +1,127 @@
+/**
+ * SANIDADE — conferências estáticas sobre o próprio código-fonte.
+ *
+ * Este arquivo nasceu de um defeito que custou uma sessão de jogo inteira, e
+ * ele existe para que essa CLASSE de defeito não volte.
+ *
+ * O que aconteceu: eu registrei um embrulho no libWrapper passando
+ * `${classe.name}.prototype.applyDamage`. O libWrapper resolve o caminho a
+ * partir do escopo GLOBAL, e `ActorPF2e` não é global — pior, o pacote do
+ * Pathfinder é minificado, então `classe.name` nem era "ActorPF2e", era uma
+ * letra. O registro levantou erro, o erro subiu pelo `activate()` inteiro, e
+ * TUDO que vinha depois dele não aconteceu — inclusive o bloqueio de
+ * imunidades. A mesa jogou uma sessão com as imunidades sem bloquear nada, e o
+ * único sinal foi uma linha de erro perdida em duzentas de log.
+ *
+ * Nenhum teste de comportamento pegaria isso: o código estava sintaticamente
+ * perfeito e os testes de unidade passavam. O que pega é olhar o TEXTO do
+ * fonte procurando padrões que só dão errado em runtime.
+ *
+ * Rodar:  node testes/sanidade.test.mjs
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// `fileURLToPath` e não `.pathname`: o caminho deste projeto tem espaços e
+// acentos, e o `.pathname` de uma URL os devolve percent-encoded.
+const RAIZ = fileURLToPath(new URL("../module/scripts/", import.meta.url));
+
+const arquivos = [];
+(function varrer(dir) {
+  for (const nome of fs.readdirSync(dir)) {
+    const completo = path.join(dir, nome);
+    if (fs.statSync(completo).isDirectory()) varrer(completo);
+    else if (nome.endsWith(".js")) arquivos.push(completo);
+  }
+})(RAIZ);
+
+const fontes = Object.fromEntries(arquivos.map((f) => [path.relative(RAIZ, f), fs.readFileSync(f, "utf8")]));
+const tudo = Object.values(fontes).join("\n");
+
+let falhas = 0;
+const ok = (descricao, condicao, detalhe = null) => {
+  if (!condicao) falhas++;
+  console.log(`${condicao ? "ok  " : "FALHA"} ${descricao}${condicao || !detalhe ? "" : ` → ${detalhe}`}`);
+};
+
+console.log(`(${arquivos.length} arquivos de código)\n`);
+
+// --- 1. o caminho do libWrapper tem de ser GLOBAL --------------------------
+// Foi o defeito exato. O libWrapper resolve a partir do escopo global; um nome
+// de classe importada, ou pior, um `.name` de classe minificada, não resolve.
+const RAIZES_GLOBAIS = ["CONFIG.", "game.", "foundry.", "ui.", "canvas."];
+const registros = [];
+for (const [arquivo, texto] of Object.entries(fontes)) {
+  for (const m of texto.matchAll(/libWrapper\.register\s*\(\s*[^,]+,\s*([^,]+),/g)) {
+    registros.push({ arquivo, alvo: m[1].trim() });
+  }
+}
+for (const r of registros) {
+  const literal = /^["'`]/.test(r.alvo);
+  const global = RAIZES_GLOBAIS.some((raiz) => r.alvo.includes(raiz));
+  ok(`libWrapper em ${r.arquivo}: caminho global e literal`, literal && global, r.alvo);
+  ok(`…e sem interpolação de nome de classe (minificação quebra isso)`,
+    !r.alvo.includes("${") || global, r.alvo);
+}
+if (!registros.length) console.log("nota  nenhum registro de libWrapper no fonte");
+
+// --- 2. sintaxe de apagamento de flag --------------------------------------
+// `"-=chave": null` funcionou por anos, cospe aviso de depreciação a cada
+// escrita no Foundry 14 e some na 15. O console do Will encheu deles.
+for (const [arquivo, texto] of Object.entries(fontes)) {
+  const semComentario = texto.replace(/^\s*(\/\/|\*).*$/gm, "");
+  ok(`${arquivo}: sem "-=" legado para apagar flag`,
+    !/\[[^\]]*\.-=|["']-=/.test(semComentario));
+}
+
+// --- 3. todo handler de socket usado é registrado --------------------------
+// O "handler X não registrado" que apareceu no log era CONSEQUÊNCIA do defeito
+// acima, mas o descasamento entre quem chama e quem registra é um erro por
+// direito próprio — e é invisível até alguém apertar o botão.
+// O próprio SocketBridge fica de fora: lá dentro `executeAsGM("dispatch", ...)`
+// é a chamada do SOCKETLIB, o transporte, e não um handler nosso. Incluí-lo
+// faria o teste acusar um handler que nunca deveria existir.
+const chamadores = Object.entries(fontes)
+  .filter(([arquivo]) => arquivo !== "core/SocketBridge.js")
+  .map(([, texto]) => texto).join("\n");
+const usados = new Set([...chamadores.matchAll(/executeAsGM\(\s*["']([^"']+)["']/g)].map((m) => m[1]));
+const registrados = new Set([...tudo.matchAll(/SocketBridge\.register\(\s*["']([^"']+)["']/g)].map((m) => m[1]));
+for (const nome of [...usados].sort()) {
+  ok(`socket "${nome}" é registrado em algum lugar`, registrados.has(nome));
+}
+// E o contrário: handler registrado que ninguém chama é peso morto, não defeito.
+const orfaos = [...registrados].filter((n) => !usados.has(n));
+if (orfaos.length) console.log(`nota  handlers registrados e nunca chamados: ${orfaos.join(", ")}`);
+
+// --- 4. o arranque tem de isolar as etapas ---------------------------------
+// A lição estrutural: um módulo com oito subsistemas independentes não pode
+// deixar um deles derrubar os outros sete.
+const adaptador = fontes["adapters/pf2e/PF2eAdapter.js"] ?? "";
+const arranque = /activate\(\)\s*\{[\s\S]*?\n  \}/.exec(adaptador)?.[0] ?? "";
+ok("activate() existe", !!arranque);
+ok("activate() isola cada etapa num try", /try\s*\{/.test(arranque),
+  "sem try, uma peça que caia leva as outras junto — foi o que aconteceu");
+ok("…e AVISA quando alguma cai", /log\.error/.test(arranque),
+  "falhar em silêncio é como a sessão inteira passou sem bloqueio de imunidade");
+
+// --- 5. chaves de i18n usadas existem nos dois idiomas ---------------------
+// (O i18n.test.mjs já cobre as do catálogo; aqui vão as de código novo.)
+const ler = (p) => JSON.parse(fs.readFileSync(fileURLToPath(new URL(p, import.meta.url)), "utf8"))["TROVADOR-ASSISTANT"];
+const ptBR = ler("../module/lang/pt-BR.json");
+const en = ler("../module/lang/en.json");
+const existe = (raiz, chave) => {
+  let no = raiz;
+  for (const p of chave.split(".")) {
+    if (no == null || typeof no !== "object" || !(p in no)) return false;
+    no = no[p];
+  }
+  return typeof no === "string";
+};
+const chaves = new Set([...tudo.matchAll(/\bt\(\s*["']([A-Z][\w.]+)["']/g)].map((m) => m[1]));
+const faltando = [...chaves].filter((c) => !existe(ptBR, c) || !existe(en, c));
+ok(`as ${chaves.size} chaves de i18n do código existem nos dois idiomas`,
+  faltando.length === 0, faltando.join(", "));
+
+console.log(falhas ? `\n${falhas} FALHA(S)` : "\ntudo certo");
+process.exit(falhas ? 1 : 0);

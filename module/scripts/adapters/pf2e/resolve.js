@@ -19,6 +19,7 @@ import { aplicarEfeitoDaAcao } from "./effects.js";
 import { aguardarCura, cancelarCura } from "./healing.js";
 import { aplicarPorGrau } from "./outcomes.js";
 import { coberturaDisponivel, aplicarCobertura } from "./cover.js";
+import { montar } from "./mounted.js";
 
 /**
  * A ação registrada no sistema, aceitando as duas formas que o PF2e já usou:
@@ -356,6 +357,16 @@ export async function resolverAcao(ator, spec, alvos = []) {
         // `options: { effect: false }`. O grau aqui já foi DETECTADO olhando as
         // paredes; perguntar seria pedir ao jogador que repetisse o que o
         // módulo acabou de descobrir.
+        // MONTAR de verdade. No teste do Will a ação do catálogo resolveu pela
+        // via do sistema — que manda um card e mais nada — e a token do bicho
+        // continuou lá. Resolver "Montar" com um alvo escolhido é o pedido
+        // explícito de montar naquele alvo; o card sozinho não é resposta.
+        if (spec.mountAction && alvos?.[0]?.actor) {
+          const r = await montar(ator, alvos[0].actor);
+          if (r?.ok) ui.notifications?.info(t("Mounted.Mounted", { nome: alvos[0].actor.name }));
+          else if (r?.motivo) ui.notifications?.warn(r.motivo);
+        }
+
         if (spec.coverAction) {
           const tk = ator.getActiveTokens?.(true, false)?.[0] ?? null;
           const achado = coberturaDisponivel(tk);

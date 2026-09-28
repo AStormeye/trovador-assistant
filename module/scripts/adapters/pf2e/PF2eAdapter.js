@@ -6,7 +6,7 @@
  */
 
 import { SystemAdapter } from "../../core/SystemAdapter.js";
-import { log, setting, SETTINGS } from "../../core/constants.js";
+import { log, t, setting, SETTINGS } from "../../core/constants.js";
 import { medir, temLinhaDeEfeito } from "./distance.js";
 import { membros, tokensDe, universo, ehAliado, ehDisposto, reachDesarmado, alcanceDeManobra,
          partyDe, tokenDaParty, membrosDaPartyDe } from "./party.js";
@@ -31,16 +31,54 @@ import { CooldownRegistry } from "../../core/CooldownRegistry.js";
 export class PF2eAdapter extends SystemAdapter {
   static get systemId() { return "pf2e"; }
 
+  /**
+   * Arranque do adaptador — com CADA ETAPA ISOLADA.
+   *
+   * Isto não era assim, e a diferença custou uma sessão inteira do Will.
+   *
+   * Uma linha errada no registro do desvio de dano montado levantou erro; o
+   * erro subiu por `activate()` inteiro; e tudo que vinha DEPOIS simplesmente
+   * não aconteceu — inclusive o `registrarBloqueios`, que é quem faz a
+   * imunidade impedir alguma coisa. A mesa jogou uma sessão com as imunidades
+   * calculadas e nenhuma delas bloqueando nada, e o único sinal disso foi um
+   * `Error thrown in hooked function '' for hook 'setup'` perdido no meio de
+   * duzentas linhas de log.
+   *
+   * Agora cada peça é armada dentro do seu próprio try. Uma que caia avisa alto
+   * e as outras seguem — que é o comportamento certo para um módulo com oito
+   * subsistemas independentes. O aviso é `error`, não `debug`: peça faltando é
+   * coisa que o Mestre precisa ver.
+   */
   activate() {
     log.info(`PF2e ${game.system.version} sobre Foundry ${game.version}`);
-    this.#avisarSettingsDoSistema();
-    this.registerReactionWatchers();
-    registrarCuraAutomatica();
-    registrarAplicacaoPorGrau();
-    registrarAgarre();
-    registrarCobertura();
-    registrarMontaria();
-    registrarBloqueios(this);
+
+    const etapas = [
+      ["avisos do sistema", () => this.#avisarSettingsDoSistema()],
+      ["reações (Shield Block)", () => this.registerReactionWatchers()],
+      ["cura automática", () => registrarCuraAutomatica()],
+      ["graus de sucesso", () => registrarAplicacaoPorGrau()],
+      ["agarre", () => registrarAgarre()],
+      ["cobertura", () => registrarCobertura()],
+      ["montaria", () => registrarMontaria()],
+      ["bloqueio de imunidades", () => registrarBloqueios(this)],
+    ];
+
+    const caidas = [];
+    for (const [nome, arma] of etapas) {
+      try { arma(); }
+      catch (err) {
+        caidas.push(nome);
+        log.error(`peça "${nome}" NÃO subiu:`, err?.message ?? err, err);
+      }
+    }
+
+    if (caidas.length) {
+      log.error(`${caidas.length} de ${etapas.length} peças não subiram: ${caidas.join(", ")}. ` +
+                `O resto do módulo continua funcionando.`);
+      ui.notifications?.error(t("Module.PartsFailed", { n: caidas.length, quais: caidas.join(", ") }));
+    } else {
+      log.debug(`${etapas.length} peças armadas`);
+    }
   }
 
   /**

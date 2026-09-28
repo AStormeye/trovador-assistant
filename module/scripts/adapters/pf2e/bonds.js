@@ -28,6 +28,18 @@
 
 import { FLAG_SCOPE, log, rotulo } from "../../core/constants.js";
 
+/**
+ * APAGAR uma chave de flag, na sintaxe que a versão do Foundry aceita.
+ *
+ * O `"-=chave": null` funcionou por anos e no Foundry 14 passou a cuspir um
+ * aviso de depreciação por escrita — o console do Will encheu deles. Na 15 ele
+ * some de vez. A forma nova é um operador; este atalho usa o que existir.
+ */
+export function apagar() {
+  const Op = foundry?.data?.operators?.ForcedDeletion;
+  return Op ? new Op() : null;
+}
+
 /** Os papéis que um vínculo pode ter. A ordem é a que aparece no seletor. */
 export const PAPEIS = ["mount", "companion", "familiar", "minion", "other"];
 
@@ -75,9 +87,11 @@ export async function gravarVinculos(ator, lista) {
     .filter((v) => v?.uuid && PAPEIS.includes(v.papel))
     .map((v) => ({ uuid: v.uuid, papel: v.papel, nome: v.nome ?? null }));
   await ator.update({
-    [`flags.${FLAG_SCOPE}.vinculos`]: limpa,
-    // A flag antiga morre na primeira gravação, já migrada.
-    [`flags.${FLAG_SCOPE}.-=companheiro`]: null,
+    [`flags.${FLAG_SCOPE}`]: {
+      vinculos: limpa,
+      // A flag antiga morre na primeira gravação, já migrada.
+      ...(ator.flags?.[FLAG_SCOPE]?.companheiro !== undefined ? { companheiro: apagar() } : {}),
+    },
   });
   log.info(`${ator.name}: ${limpa.length} vínculo(s) gravado(s)`);
   return limpa;
@@ -126,11 +140,29 @@ export function donoDe(ator) {
 }
 
 /** Candidatos a vínculo: atores que este usuário enxerga e que não são ele. */
+/**
+ * Candidatos a vínculo.
+ *
+ * O filtro apertou depois do teste do Will: com `OBSERVER` a lista trazia o
+ * BESTIÁRIO INTEIRO — warsworn, sombras, zumbis, e uma chuva de retratos 404 no
+ * console. Ninguém vincula um zumbi de outra campanha como familiar.
+ *
+ * O recorte agora é o que faz sentido para a pergunta: bichos que a pessoa
+ * CONTROLA (familiar, companheiro, montaria são fichas dela ou do grupo), mais
+ * os companheiros e familiares que ela ao menos enxerga — porque o cavalo do
+ * NPC aliado pode ser vinculado pelo Mestre.
+ */
 export function candidatosAVinculo(ator) {
   try {
-    return game.actors.filter((a) =>
-      a !== ator
-      && ["character", "npc", "familiar"].includes(a.type)
-      && a.testUserPermission(game.user, "OBSERVER"));
+    const ehBicho = (a) =>
+      a.type === "familiar"
+      || (a.type === "character" && ["animal-companion", "construct-companion", "eidolon"]
+            .includes(a.class?.slug ?? ""));
+    return game.actors.filter((a) => {
+      if (a === ator) return false;
+      if (!["character", "npc", "familiar"].includes(a.type)) return false;
+      if (a.testUserPermission(game.user, "OWNER")) return true;
+      return ehBicho(a) && a.testUserPermission(game.user, "OBSERVER");
+    });
   } catch { return []; }
 }

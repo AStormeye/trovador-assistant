@@ -20,6 +20,31 @@ próximo agente lê.
 
 ## Achados / pendências
 
+- **1.4.1 (2026-09-28) — o defeito mais caro do projeto, e a lição estrutural.**
+  Uma linha errada no registro do libWrapper (`${classe.name}` em vez de um
+  caminho global — e o pacote do PF2e é MINIFICADO, então aquilo era uma letra)
+  levantou erro dentro de `activate()`. O erro subiu e **tudo que vinha depois
+  não aconteceu**, inclusive o `registrarBloqueios`. **A mesa jogou uma sessão
+  inteira com as imunidades sem bloquear nada**, e o único sinal foi uma linha
+  de erro perdida em duzentas de log.
+
+  * **Lição 1: caminho de libWrapper resolve a partir do GLOBAL.** Use
+    `CONFIG.Actor.documentClass.prototype.X`, nunca um nome de classe importada.
+  * **Lição 2, e é a que vale para sempre: um módulo com oito subsistemas
+    independentes não pode deixar um deles derrubar os outros sete.** O
+    `activate()` agora isola cada peça no seu `try` e avisa alto quando alguma
+    cai. Falhar em silêncio foi o que transformou um erro de uma linha numa
+    sessão inteira de regra errada.
+  * **Lição 3: existe uma classe de defeito que teste de comportamento não
+    pega.** O código estava sintaticamente perfeito e todos os testes passavam.
+    Daí `testes/sanidade.test.mjs`, que lê o TEXTO do fonte procurando padrões
+    que só quebram em runtime.
+
+- **Pendente do log de 28/09, e não é nosso:** o `trovador-shapeshift` não
+  registra no socketlib — falta `"socket": true` no manifesto dele. Aparece como
+  erro no arranque de toda sessão.
+
+
 - **1.4.0 (2026-09-28) — montaria: duas fichas, uma token.** O Will já tinha
   visto o desenho: *"só precisamos comunicar essas duas ferramentas"*. Shapeshift
   cuida da aparência, Assistant cuida do estado, e **eles não se chamam** —

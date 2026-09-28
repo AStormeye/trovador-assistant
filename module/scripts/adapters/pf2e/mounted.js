@@ -41,7 +41,7 @@
 
 import { FLAG_SCOPE, log, t, setting, SETTINGS, rotulo } from "../../core/constants.js";
 import { souOGmEleito, SocketBridge } from "../../core/SocketBridge.js";
-import { vinculoComPapel, donoDe } from "./bonds.js";
+import { vinculoComPapel, donoDe, apagar } from "./bonds.js";
 
 /** Slug do efeito que marca "montado". É por ele que o Shapeshift escuta. */
 export const SLUG_MONTADO = "trovador-montado";
@@ -194,8 +194,8 @@ export async function desmontar(ator) {
       { [FLAG_SCOPE]: { bypass: true } });
   }
 
-  await cavaleiro.update({ [`flags.${FLAG_SCOPE}.-=montado`]: null });
-  await montaria.update({ [`flags.${FLAG_SCOPE}.-=carregando`]: null });
+  await cavaleiro.update({ [`flags.${FLAG_SCOPE}`]: { montado: apagar() } });
+  await montaria.update({ [`flags.${FLAG_SCOPE}`]: { carregando: apagar() } });
 
   log.info(`${cavaleiro.name} desmontou de ${montaria.name}`);
   return { ok: true, cavaleiro, montaria };
@@ -291,20 +291,38 @@ function envolverDano() {
     } finally { roteando = false; }
   };
 
+  // O CAMINHO DO libWrapper TEM DE SER GLOBAL, e esta linha me custou uma
+  // versão inteira na mesa do Will.
+  //
+  // Eu passava `${classe.name}.prototype.applyDamage`. Parece razoável e é
+  // errado por dois motivos: o libWrapper resolve o caminho a partir do escopo
+  // GLOBAL, e `ActorPF2e` não é global; e o pacote do Pathfinder é MINIFICADO,
+  // então `classe.name` nem sequer é "ActorPF2e" — é uma letra. O registro
+  // levantava erro, o erro subia pelo `activate()` inteiro, e tudo que vinha
+  // DEPOIS dele simplesmente não acontecia: os handlers de socket da montaria e
+  // — pior — o `registrarBloqueios`, que é quem faz a imunidade impedir alguma
+  // coisa. Uma sessão inteira rodou sem bloqueio de imunidade por causa disto.
+  //
+  // `CONFIG.Actor.documentClass` é global, estável, e é o que o próprio
+  // libWrapper documenta para documentos.
   if (globalThis.libWrapper?.register) {
-    libWrapper.register("trovador-assistant",
-      `${classe.name}.prototype.applyDamage`,
-      function (wrapped, params) { return desviar.call(this, wrapped.bind(this), params); },
-      "MIXED");
-    log.debug("desvio de dano montado registrado via libWrapper");
-    return;
+    try {
+      libWrapper.register("trovador-assistant",
+        "CONFIG.Actor.documentClass.prototype.applyDamage",
+        function (wrapped, params) { return desviar.call(this, wrapped.bind(this), params); },
+        "MIXED");
+      log.debug("desvio de dano montado registrado via libWrapper");
+      return;
+    } catch (err) {
+      log.warn("libWrapper recusou o registro; caindo no remendo direto:", err?.message ?? err);
+    }
   }
 
   const original = proto.applyDamage;
   proto.applyDamage = function (params) {
     return desviar.call(this, (p) => original.call(this, p), params);
   };
-  log.debug("desvio de dano montado registrado (remendo direto — libWrapper ausente)");
+  log.debug("desvio de dano montado registrado (remendo direto)");
 }
 
 // ══ interceptação 2: EFEITOS E CONDIÇÕES ══════════════════════════════════

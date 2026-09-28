@@ -30,6 +30,7 @@
  */
 
 import { FLAG_SCOPE, log, rotulo } from "../../core/constants.js";
+import { apagar } from "./bonds.js";
 
 const UNIDADES = { rounds: 6, minutes: 60, hours: 3600, days: 86400 };
 
@@ -608,7 +609,11 @@ export async function limparCooldown(portador, definicao, origemAtor, { origens 
   if (achado.tipo === "effect") {
     await portador.deleteEmbeddedDocuments("Item", [achado.id], NOSSO);
   } else if (achado.tipo === "flag") {
-    await portador.update({ [`flags.${FLAG_SCOPE}.cooldowns.-=${chaveFlag(definicao, origemAtor)}`]: null });
+    // Sintaxe moderna de apagamento: o `-=chave` legado cospe aviso de
+    // depreciação a cada escrita no Foundry 14 e some na 15.
+    await portador.update({
+      [`flags.${FLAG_SCOPE}.cooldowns`]: { [chaveFlag(definicao, origemAtor)]: apagar() },
+    });
   }
   log.info(`cooldown ${definicao.id} removido de ${portador.name}`);
   return achado;

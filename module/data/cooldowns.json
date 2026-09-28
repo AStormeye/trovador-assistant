@@ -74,7 +74,6 @@
     "group": false,
     "effectUuid": null,
     "regra": "'The target is then temporarily immune to the temporary Hit Points from rousing splash for 10 minutes.' Sem possessivo → global (Temporary Immunity, Player Core pg. 408). O sistema não publica efeito de imunidade para esta magia, então o módulo cria o dele, com o ícone do Spell Effect da própria magia.",
-    "img": "icons/magic/water/water-hand-bubbles.webp",
     "imgFrom": "Compendium.pf2e.spell-effects.Item.IYvzqymG4xOhqFir"
   },
   "oceans-balm-immunity": {

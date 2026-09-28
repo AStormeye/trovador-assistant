@@ -1,7 +1,8 @@
 {
   "TROVADOR-ASSISTANT": {
     "Module": {
-      "Title": "Trovador Assistant"
+      "Title": "Trovador Assistant",
+      "PartsFailed": "{n} peça(s) do Trovador Assistant não subiram: {quais}. O resto funciona; mande o console ao desenvolvedor."
     },
     "Settings": {
       "enforceRange": {

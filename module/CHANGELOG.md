@@ -2,6 +2,48 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.4.1] — 2026-09-28
+Uma linha errada na 1.4.0 derrubou metade do módulo em silêncio. Esta versão
+conserta a linha e, mais importante, faz o módulo parar de ser capaz disso.
+
+### Corrigido
+- **O caminho do libWrapper precisa ser GLOBAL — e isso custou uma sessão.**
+  Eu registrava o desvio de dano montado passando
+  `` `${classe.name}.prototype.applyDamage` ``. Errado por dois motivos: o
+  libWrapper resolve o caminho a partir do escopo **global**, e `ActorPF2e` não
+  é global; e o pacote do Pathfinder é **minificado**, então `classe.name` nem
+  era "ActorPF2e", era uma letra. O registro levantou erro, o erro subiu pelo
+  `activate()` inteiro, e **tudo que vinha depois dele não aconteceu** —
+  inclusive o `registrarBloqueios`, que é quem faz a imunidade impedir alguma
+  coisa. **A mesa jogou uma sessão inteira com as imunidades calculadas e
+  nenhuma delas bloqueando nada**, e o único sinal foi um `Error thrown in
+  hooked function '' for hook 'setup'` perdido no meio de duzentas linhas.
+- **O arranque agora isola cada peça.** Este é o conserto que importa: um módulo
+  com oito subsistemas independentes não pode deixar um deles derrubar os outros
+  sete. Cada peça é armada no seu próprio `try`; uma que caia avisa alto — no
+  console e numa notificação — e as demais seguem.
+- **Montar pelo catálogo MONTA.** Resolver a ação Montar com um alvo escolhido
+  mandava só o card do sistema, e a token do bicho continuava lá. O card sozinho
+  não é resposta a quem clicou em Montar com um alvo na mira.
+- **Sintaxe de apagamento de flag.** O `"-=chave": null` legado cospe aviso de
+  depreciação a cada escrita no Foundry 14 e some na 15 — o console estava cheio
+  deles. Trocado pelo operador novo, com recuo para o legado onde ele não
+  existir.
+- **A lista de vínculos trazia o bestiário inteiro** — warsworn, sombras,
+  zumbis, e uma chuva de retratos 404. Ninguém vincula um zumbi de outra
+  campanha como familiar. Agora são as fichas que a pessoa controla, mais os
+  companheiros e familiares que ela ao menos enxerga.
+- **O último ícone 404** saiu do JSON; o `imgFrom` já cobria aquela entrada.
+
+### Novo teste
+`node testes/sanidade.test.mjs` — conferências **estáticas sobre o próprio
+fonte**, e ele nasceu desta sessão. Nenhum teste de comportamento pegaria o
+defeito acima: o código estava sintaticamente perfeito e todos os testes
+passavam. O que pega é ler o TEXTO procurando padrões que só dão errado em
+runtime — caminho de libWrapper que não é global, sintaxe de apagamento
+depreciada, handler de socket chamado e nunca registrado, e o arranque sem
+isolamento.
+
 ## [1.4.0] — 2026-09-28
 Montaria: duas fichas, uma token. E o Will já tinha visto o desenho certo —
 *"só precisamos comunicar essas duas ferramentas"*.
