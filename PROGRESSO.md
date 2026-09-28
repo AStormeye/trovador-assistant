@@ -27,6 +27,36 @@ não sabemos, porque tudo que foi testado até aqui foi testado como mestre.
 
 ## Achados / pendências
 
+- **1.4.3 (2026-09-28) — a rodada de DOIS CLIENTES.** Jogador e Mestre abertos
+  ao mesmo tempo, em combate, com três inimigos na cena. Essa configuração —
+  que nunca tínhamos tido — derrubou duas coisas de uma vez.
+  **(a) A CD nunca foi desenhada, para ninguém.** O `<span class="ta-cd">` era
+  montado na linha do alvo e descartado antes de entrar no HTML. Estilo,
+  tradução e a decisão "Mestre vê o número, jogador vê ?" estavam todos
+  prontos; faltava a variável entrar na lista. Invisível desde a 1.2.0, porque
+  só se percebe com um inimigo na cena e todo teste anterior foi sem inimigos.
+  **(b) Desmoralizar era oferecido contra um esqueleto imune a `mental`.** A
+  imunidade do PF2e é um predicado `or: [damage:type:mental, and:
+  [item:type:effect, item:trait:mental]]`: bloqueia dano mental e EFEITOS com o
+  traço. Frightened, solta, não tem traço nenhum — então `isImmuneTo(condição)`
+  responde "não é imune" e, pelo modelo do sistema, acerta: o traço mora na
+  AÇÃO, e a ação não é um item que ele veja chegando. Lacuna real do PF2e.
+  Corrigido declarando os traços impressos no catálogo e montando a pergunta na
+  forma que o predicado entende — quem responde continua sendo o sistema.
+  **A lição:** a bateria do jogador passou com zero falhas na cena SEM inimigos
+  e não viu nenhuma das duas. Teste que não tem adversário não testa ação
+  ofensiva.
+- **Confirmado em mesa na mesma rodada:** fora de alcance agora informa em vez
+  de dar erro (`Trip`, `Grapple`, `Shove`, `Disarm`: "out of range — 10 ft,
+  range 5 ft", bloqueados, 0 de 3 elegíveis), e a régua de 30 pés do
+  Desmoralizar listou os três inimigos com as distâncias certas.
+- **Nota de segurança que vale registrar:** o cliente do jogador CONSEGUE ler a
+  CD e a CA de um inimigo que ele não pode observar (`targetDC` devolveu 14,
+  `ac.value` 18, com `testUserPermission(OBSERVER) === false`). O Foundry
+  entrega os dados do ator a todos os clientes; esconder é cortesia de
+  interface, não barreira. Por isso a 1.4.2 parou de CALCULAR a CD para quem
+  não pode vê-la — não adianta esconder no desenho o que já está no contexto.
+
 - **A BATERIA DE JOGADOR FOI RODADA (2026-09-28), e passou.** Primeira vez em
   todo o projeto que o módulo foi testado de dentro de um cliente que não é o
   do Mestre — conta do Biel, personagem Rih'la, cena "Mar de Areia - Regional",
