@@ -15,7 +15,8 @@
         "regra": "CORRIGIDO na 0.8.0 pela pesquisa no AON: o texto é 'When you Treat Wounds, your patient becomes immune for only 10 minutes instead of 1 hour'. Ele encurta a duração e MAIS NADA — não torna a imunidade específica de quem tratou. Eu tinha implementado como per-origin, e estava errado."
       }
     ],
-    "group": true
+    "group": true,
+    "img": "modules/trovador-assistant/assets/imunidade.webp"
   },
   "battle-medicine-immunity": {
     "label": "TROVADOR-ASSISTANT.Cooldown.BattleMedicine",
@@ -33,7 +34,8 @@
       }
     ],
     "group": true,
-    "regraGrupo": "Agrupado: um efeito só no paciente, com a lista de curandeiros numa flag. Sem isso, cada curandeiro deixa um ícone igual ao outro no painel de efeitos e nenhum diz de quem veio."
+    "regraGrupo": "Agrupado: um efeito só no paciente, com a lista de curandeiros numa flag. Sem isso, cada curandeiro deixa um ícone igual ao outro no painel de efeitos e nenhum diz de quem veio.",
+    "img": "modules/trovador-assistant/assets/imunidade.webp"
   },
   "shield-cooldown": {
     "label": "TROVADOR-ASSISTANT.Cooldown.Shield",
@@ -47,7 +49,8 @@
       "reaction:shield-block"
     ],
     "regra": "'After you use Shield Block, the spell ends and you can't cast it again for 10 minutes.' CONDICIONAL: cantrip que apenas expira NÃO gera recarga nenhuma.",
-    "group": false
+    "group": false,
+    "img": "modules/trovador-assistant/assets/recarga.webp"
   },
   "glass-shield-cooldown": {
     "label": "TROVADOR-ASSISTANT.Cooldown.GlassShield",
@@ -62,7 +65,7 @@
       "reaction:shield-block"
     ],
     "regra": "O sistema NÃO publica um efeito de recarga próprio do Glass Shield — só existe 'Effect: Shield Immunity', cuja descrição fala do cantrip Escudo. Reaproveitá-lo faria as duas recargas colidirem, e pelas regras são magias diferentes com imunidades independentes. Desde a 1.0.0 esta recarga ganha um efeito PRÓPRIO, criado pelo módulo, com o ícone do Spell Effect do Glass Shield (`imgFrom`) — aparece no painel de efeitos e é expirada pelo EffectTracker como qualquer outra. Se o Will criar um efeito próprio no mundo dele, basta pôr o UUID em `effectUuid` — é dado.",
-    "img": "icons/magic/defensive/shield-barrier-blue.webp",
+    "img": "modules/trovador-assistant/assets/recarga.webp",
     "imgFrom": "Compendium.pf2e.spell-effects.Item.oDDS6D2KTjpbA491"
   },
   "rousing-splash-immunity": {
@@ -74,7 +77,8 @@
     "group": false,
     "effectUuid": null,
     "regra": "'The target is then temporarily immune to the temporary Hit Points from rousing splash for 10 minutes.' Sem possessivo → global (Temporary Immunity, Player Core pg. 408). O sistema não publica efeito de imunidade para esta magia, então o módulo cria o dele, com o ícone do Spell Effect da própria magia.",
-    "imgFrom": "Compendium.pf2e.spell-effects.Item.IYvzqymG4xOhqFir"
+    "imgFrom": "Compendium.pf2e.spell-effects.Item.IYvzqymG4xOhqFir",
+    "img": "modules/trovador-assistant/assets/imunidade.webp"
   },
   "oceans-balm-immunity": {
     "label": "TROVADOR-ASSISTANT.Cooldown.OceansBalm",
@@ -84,7 +88,8 @@
     "anchor": "resolution",
     "group": false,
     "effectUuid": null,
-    "regra": "'The target is temporarily immune to healing from Ocean's Balm for 10 minutes.' Sem possessivo → global pela regra de Temporary Immunity (Player Core pg. 408). O sistema não publica efeito para esta imunidade, então ela vive em flags."
+    "regra": "'The target is temporarily immune to healing from Ocean's Balm for 10 minutes.' Sem possessivo → global pela regra de Temporary Immunity (Player Core pg. 408). O sistema não publica efeito para esta imunidade, então ela vive em flags.",
+    "img": "modules/trovador-assistant/assets/imunidade.webp"
   },
   "dash-of-herbs-immunity": {
     "label": "TROVADOR-ASSISTANT.Cooldown.DashOfHerbs",
@@ -94,7 +99,8 @@
     "anchor": "resolution",
     "group": false,
     "effectUuid": null,
-    "regra": "'The creature becomes temporarily immune to Dash of Herbs for 10 minutes.' Global. Sem efeito publicado."
+    "regra": "'The creature becomes temporarily immune to Dash of Herbs for 10 minutes.' Global. Sem efeito publicado.",
+    "img": "modules/trovador-assistant/assets/imunidade.webp"
   },
   "torrent-in-the-blood-immunity": {
     "label": "TROVADOR-ASSISTANT.Cooldown.TorrentInTheBlood",
@@ -104,7 +110,8 @@
     "anchor": "resolution",
     "group": false,
     "effectUuid": null,
-    "regra": "'Each creature that benefited from this impulse becomes temporarily immune to Torrent in the Blood for 10 minutes.' Repare no 'that benefited': quem não foi curado NÃO fica imune. O módulo aplica só a quem foi escolhido como alvo, que é a melhor aproximação disponível sem ler o resultado criatura a criatura."
+    "regra": "'Each creature that benefited from this impulse becomes temporarily immune to Torrent in the Blood for 10 minutes.' Repare no 'that benefited': quem não foi curado NÃO fica imune. O módulo aplica só a quem foi escolhido como alvo, que é a melhor aproximação disponível sem ler o resultado criatura a criatura.",
+    "img": "modules/trovador-assistant/assets/imunidade.webp"
   },
   "fresh-produce-satiety": {
     "label": "TROVADOR-ASSISTANT.Cooldown.FreshProduce",
@@ -114,7 +121,8 @@
     "anchor": "resolution",
     "group": false,
     "effectUuid": null,
-    "regra": "'The creature feels full for 10 minutes, during which it ... can't eat another piece of produce.' Não é uma imunidade nomeada, é saciedade — mas a consequência mecânica é idêntica, e modelar como cooldown evita um segundo mecanismo para a mesma coisa."
+    "regra": "'The creature feels full for 10 minutes, during which it ... can't eat another piece of produce.' Não é uma imunidade nomeada, é saciedade — mas a consequência mecânica é idêntica, e modelar como cooldown evita um segundo mecanismo para a mesma coisa.",
+    "img": "modules/trovador-assistant/assets/saciedade.webp"
   },
   "spike-skin-immunity": {
     "label": "TROVADOR-ASSISTANT.Cooldown.SpikeSkin",
@@ -124,7 +132,8 @@
     "anchor": "resolution",
     "group": false,
     "effectUuid": null,
-    "regra": "'The target is temporarily immune to this impulse for 1 hour.' Global, 1 hora."
+    "regra": "'The target is temporarily immune to this impulse for 1 hour.' Global, 1 hora.",
+    "img": "modules/trovador-assistant/assets/imunidade.webp"
   },
   "rebirth-in-living-stone-recharge": {
     "label": "TROVADOR-ASSISTANT.Cooldown.RebirthInLivingStone",
@@ -135,7 +144,8 @@
     "group": false,
     "effectUuid": null,
     "regra": "'After you gain temporary Hit Points from this impulse, you can't do so again for 10 minutes.' Auto-recarga: mora em quem age. Como no Rousing Splash, a trava é sobre os PV temporários e não sobre a impulse inteira.",
-    "appliesTo": "origin"
+    "appliesTo": "origin",
+    "img": "modules/trovador-assistant/assets/recarga.webp"
   },
   "demoralize-immunity": {
     "label": "TROVADOR-ASSISTANT.Cooldown.Demoralize",
@@ -146,7 +156,8 @@
     "group": true,
     "effectUuid": null,
     "imgFrom": "Compendium.pf2e.actionspf2e.Item.2u915NdUyQan6uKF",
-    "regra": "'Regardless of your result, the target is temporarily immune to YOUR attempts to Demoralize it for 10 minutes.' O POSSESSIVO é a exceção prevista pela regra de Temporary Immunity (Player Core pg. 408): sem ele o escopo seria global, com ele é POR ORIGEM — outro personagem ainda pode desmoralizar o mesmo alvo no mesmo minuto. Mesma forma da Medicina de Batalha, e por isso `group: true`: vários intimidadores sobre o mesmo inimigo viram UM ícone com uma entrada por intimidador, em vez de encher a ficha. Nasce em QUALQUER resultado, inclusive na falha — e é por isso que ela mora aqui, em `cooldowns`, e não em `outcomes`, que olha o grau. O sistema PF2e não rastreia nada disto: não há efeito, nem regra, nem flag. Lacuna real, conferida no código 8.5.1."
+    "regra": "'Regardless of your result, the target is temporarily immune to YOUR attempts to Demoralize it for 10 minutes.' O POSSESSIVO é a exceção prevista pela regra de Temporary Immunity (Player Core pg. 408): sem ele o escopo seria global, com ele é POR ORIGEM — outro personagem ainda pode desmoralizar o mesmo alvo no mesmo minuto. Mesma forma da Medicina de Batalha, e por isso `group: true`: vários intimidadores sobre o mesmo inimigo viram UM ícone com uma entrada por intimidador, em vez de encher a ficha. Nasce em QUALQUER resultado, inclusive na falha — e é por isso que ela mora aqui, em `cooldowns`, e não em `outcomes`, que olha o grau. O sistema PF2e não rastreia nada disto: não há efeito, nem regra, nem flag. Lacuna real, conferida no código 8.5.1.",
+    "img": "modules/trovador-assistant/assets/imunidade.webp"
   },
   "_icones": "Repare que quase nenhuma entrada declara `img`. É deliberado, e é uma lição: eu escrevia caminhos de ícone do núcleo do Foundry DE CABEÇA, e o log do Will vinha cheio de 404. Não tenho como conferir a árvore de ícones da instalação dele daqui. O ícone agora vem, em ordem: de `imgFrom` (um documento do compêndio do próprio sistema, que sempre existe), do ITEM que a personagem realmente usou (idem, e é o ícone que o jogador já reconhece), e por fim de `icons/svg/aura.svg`, do núcleo desde sempre. Só declare `img` se tiver CONFERIDO que o arquivo existe."
 }

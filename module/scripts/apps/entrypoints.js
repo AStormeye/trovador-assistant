@@ -23,7 +23,19 @@ import { abrirPainel, abrirPara, registrarAtualizacoesDoPainel } from "./AssistP
 import { abrirPainelGM, registrarAtualizacoesGM } from "./GMTokenPanel.js";
 import { abrirPorEfeito } from "./ImmunityDialog.js";
 
-const ICONE = "fa-solid fa-hand-holding-medical";
+/**
+ * A marca do módulo, e por que ela é uma CLASSE e não uma tag `<img>`.
+ *
+ * O botão da ficha e a ferramenta do menu à esquerda esperam uma classe de
+ * ícone — é assim que o Foundry monta `<i class="...">`. E a barra de controles
+ * TINGE esse ícone conforme o estado. Uma `<img>` não se deixa tingir; um
+ * glifo do Font Awesome sim, e é por isso que estávamos usando um.
+ *
+ * `.ta-marca` resolve os dois: o SVG entra como MÁSCARA e a cor vem de
+ * `currentColor`, então a marca é tingida exatamente como o glifo era. Ver o
+ * bloco correspondente na folha de estilo.
+ */
+const ICONE = "ta-marca";
 const MARCA = "trovador-assistant-open";
 
 /**

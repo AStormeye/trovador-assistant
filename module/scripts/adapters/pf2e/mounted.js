@@ -49,6 +49,10 @@ export const SLUG_MONTADO = "trovador-montado";
 /** Slug do efeito que marca "fundido no eidolon" (Summoner). */
 export const SLUG_FUNDIDO = "trovador-fundido";
 
+/** Arte própria dos dois efeitos de par. Ver `iconeDe` em effects.js. */
+const ARTE_MONTADO = "modules/trovador-assistant/assets/montado.webp";
+const ARTE_FUNDIDO = "modules/trovador-assistant/assets/fundido.webp";
+
 /**
  * Os dois modos do par.
  *
@@ -224,7 +228,12 @@ function efeitoMontado(montaria, modo = MODO_MONTARIA) {
     name: t(eidolon ? "Mounted.MeldEffectName" : "Mounted.EffectName",
       { nome: montaria?.name ?? "?" }),
     type: "effect",
-    img: montaria?.img ?? "icons/svg/mystery-man.svg",
+    // A arte própria vem primeiro. O retrato da montaria é bonito e diz a
+    // coisa errada: no HUD ele fica idêntico ao token do bicho, e o que a
+    // linha precisa dizer é "vocês dois estão numa token só", não "existe um
+    // cavalo". Sem a arte instalada, o retrato ainda é melhor que o genérico.
+    img: (eidolon ? ARTE_FUNDIDO : ARTE_MONTADO)
+      ?? montaria?.img ?? "icons/svg/mystery-man.svg",
     system: {
       description: { value: `<p>${t(eidolon ? "Mounted.MeldEffectText" : "Mounted.EffectText",
         { nome: montaria?.name ?? "?" })}</p>` },

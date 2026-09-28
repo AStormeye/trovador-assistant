@@ -29,6 +29,9 @@ DESTINOS = {
     "recarga":   (256, 256),
     "saciedade": (256, 256),
     "montado":   (256, 256),
+    "fundido":   (256, 256),   # Fundir-se no Eidolon, entrou na 1.4.4
+    "merged":    (256, 256),   # nome que o gerador deu ao fundido
+
     "icone":     (512, 512),
     "capa":      (1170, 330),
 }

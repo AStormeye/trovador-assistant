@@ -2,6 +2,50 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.4.5] — 2026-09-28
+As artes entraram. O módulo deixa de pedir emprestado o ícone de quem causou a
+coisa e passa a ter os seus.
+
+### Adicionado
+- **Oito artes próprias**, geradas pelo Will e convertidas para as dimensões
+  medidas na instalação (256×256 para efeitos, que é o padrão do núcleo do
+  Foundry): `imunidade` cobrindo as oito imunidades de alvo, `recarga` para
+  Escudo, Escudo de Vidro e Renascer em Pedra Viva, `saciedade` para a Colheita
+  Fresca, `montado`, `fundido`, o `icone` e a `capa` do manifesto.
+- **`fundido.webp` veio de graça.** O Will gerou uma arte a mais, de duas
+  silhuetas humanas fundindo numa só. Ela não é uma variante da montaria — é
+  exatamente o Fundir-se no Eidolon, que entrou na 1.4.4 e ainda não tinha
+  desenho. Entrou como está.
+- **`marca.svg`**, o alaúde do ícone em vetor monocromático, agora no botão da
+  ficha e na ferramenta do Mestre. Ela entra como MÁSCARA no CSS, não como
+  `<img>`: a barra de controles tinge o ícone conforme o estado, imagem não se
+  deixa tingir, e `currentColor` faz a marca herdar a cor exatamente como o
+  glifo do Font Awesome herdava.
+
+### Corrigido
+- **A ordem de escolha do ícone estava invertida, e isso anulava as artes.**
+  O `img` declarado era o TERCEIRO da fila, atrás do item que foi usado — ou
+  seja, a imunidade ao Escudo sempre ficaria com o ícone do Escudo, e as artes
+  novas nunca apareceriam. Era o defeito que elas vieram consertar. Declarar um
+  `img` é escolha deliberada de quem escreveu a definição; herdar do item é o
+  que se faz na falta dela, então o `img` passou para primeiro.
+
+### Notas de desenho
+- **A marca perdeu o buraco de ressonância de propósito.** Com ele, a 16 px,
+  a silhueta lia como o algarismo 6 — comparei as três variantes ampliadas lado
+  a lado e a diferença não é sutil. O furo é a primeira coisa que a redução
+  transforma em ruído. O que sustenta o desenho é a proporção: caixa em pera,
+  braço com quase metade da altura, e o cravelhame dobrado para trás, que é o
+  traço que nenhum outro instrumento tem.
+- **Os cinco marcadores foram conferidos a 28 px** antes de entrar, que é o
+  tamanho em que vivem no painel. O risco que eu tinha apontado — imunidade e
+  recarga se confundirem — não se confirmou: a cúpula clara e fria contra o
+  anel âmbar e angular se separam bem na miniatura.
+- **Um teste novo confere que toda arte declarada existe no pacote.** O modo de
+  falhar aqui é traiçoeiro: caminho errado não quebra nada, só troca o ícone
+  pelo genérico — ou, no caso da marca, deixa o botão INVISÍVEL, porque máscara
+  que não carrega não pinta nada.
+
 ## [1.4.4] — 2026-09-28
 Rodada com a 1.4.3 instalada, dois clientes e combate. Cinco itens do Will,
 três deles de regra.

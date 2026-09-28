@@ -76,7 +76,7 @@ export class AssistPanel extends ApplicationV2 {
     tag: "div",
     window: {
       title: "TROVADOR-ASSISTANT.Assist.Button",
-      icon: "fa-solid fa-hand-holding-medical",
+      icon: "ta-marca",
       resizable: true,
       contentClasses: ["ta-assist-conteudo"],
     },

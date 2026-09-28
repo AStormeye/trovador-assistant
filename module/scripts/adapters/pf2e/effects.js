@@ -454,19 +454,28 @@ export function slugSintetizado(definicao) {
  * conferir o que a instalação do Will realmente tem. Três camadas agora, em
  * ordem de confiança:
  *
- *   1. `imgFrom` — o ícone vem de um documento do compêndio do próprio sistema.
- *   2. o ÍTEM QUE FOI USADO. Se a recarga nasceu da Explosão Revigorante da
- *      Alisha, o ícone certo é o da magia na ficha dela. Este caminho não pode
- *      dar errado: o item existe, está carregado, e o ícone dele é o que o
- *      jogador já associa àquela magia.
- *   3. `img` — o caminho declarado no JSON, mas só se a auditoria do `ready`
- *      confirmou que ele existe nesta instalação.
+ *   1. `img` — arte NOSSA, declarada no JSON, e só se a auditoria do `ready`
+ *      confirmou que ela existe nesta instalação.
+ *   2. `imgFrom` — o ícone vem de um documento do compêndio do próprio sistema.
+ *   3. o ÍTEM QUE FOI USADO. Se a recarga nasceu da Explosão Revigorante da
+ *      Alisha, o ícone é o da magia na ficha dela. Não pode dar errado: o item
+ *      existe, está carregado, e é o desenho que o jogador já associa àquilo.
  *   4. `icons/svg/aura.svg` — do núcleo do Foundry desde sempre.
+ *
+ * A ORDEM MUDOU NA 1.4.5, e a inversão é o ponto. O `img` era o terceiro, o
+ * que significava que o item usado sempre ganhava dele — e aí a imunidade ao
+ * Escudo ficava com o ícone do Escudo. No HUD da token, "a magia está ativa" e
+ * "a magia está em recarga" apareciam com o MESMO desenho, e quem olhava não
+ * tinha como saber se tinha ganhado ou perdido alguma coisa. Era o defeito que
+ * as artes próprias vieram consertar, e mantê-lo em terceiro lugar as deixaria
+ * no disco sem nunca aparecer. Declarar um `img` é uma escolha deliberada de
+ * quem escreveu a definição; herdar do item é o que se faz na falta dela.
  */
 const ICONE_RESERVA = "icons/svg/aura.svg";
 const iconesRuins = new Set();
 
 async function iconeDe(definicao, item) {
+  if (definicao.img && !iconesRuins.has(definicao.img)) return definicao.img;
   if (definicao.imgFrom) {
     try {
       const doc = await fromUuid(definicao.imgFrom);
@@ -477,7 +486,6 @@ async function iconeDe(definicao, item) {
     }
   }
   if (item?.img) return item.img;
-  if (definicao.img && !iconesRuins.has(definicao.img)) return definicao.img;
   return ICONE_RESERVA;
 }
 

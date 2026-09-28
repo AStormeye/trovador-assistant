@@ -27,6 +27,29 @@ não sabemos, porque tudo que foi testado até aqui foi testado como mestre.
 
 ## Achados / pendências
 
+- **1.4.5 (2026-09-28) — as artes entraram, e a ordem de escolha do ícone
+  estava contra elas.** O `img` declarado era o TERCEIRO da fila, atrás do item
+  que foi usado: a imunidade ao Escudo sempre ficaria com o ícone do Escudo, e
+  as artes novas nunca apareceriam. Ou seja, o defeito que elas vieram
+  consertar era o mesmo que as manteria invisíveis. Declarar um `img` é escolha
+  deliberada de quem escreveu a definição; herdar do item é o que se faz na
+  falta dela — o `img` passou para primeiro.
+- **O Will gerou uma arte a mais e ela caiu exatamente numa lacuna.** Duas
+  silhuetas humanas fundindo numa só: não é variante da montaria, é o
+  Fundir-se no Eidolon da 1.4.4, que ainda não tinha desenho.
+- **A marca perdeu o buraco de ressonância de propósito.** Com ele, a 16 px, a
+  silhueta lê como o algarismo 6 — comparei três variantes ampliadas lado a
+  lado. O furo é a primeira coisa que a redução vira ruído. O que sustenta o
+  desenho é a proporção (caixa em pera, braço longo, cravelhame dobrado). E ela
+  entra como MÁSCARA no CSS, não como `<img>`: a barra de controles tinge o
+  ícone, e imagem não se deixa tingir.
+- **Teste novo: toda arte declarada existe no pacote.** O modo de falhar é
+  traiçoeiro — caminho errado não quebra nada, só troca o ícone pelo genérico
+  ou, no caso da marca, deixa o botão invisível, porque máscara que não carrega
+  não pinta nada.
+- **Falta conferir na tela:** a marca no botão da ficha e no menu do Mestre.
+  É o único item da 1.4.5 cujo defeito seria silencioso.
+
 - **1.4.4 (2026-09-28) — a rodada com a 1.4.3 na mesa.** Cinco itens do Will.
   (a) "Nada em vigor" aparecia por cima dos ícones: a seção ganhou duas metades
   na 1.4.3 e a linha de vazio continuou falando só pela primeira.

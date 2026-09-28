@@ -747,3 +747,21 @@
   border: 1px solid var(--ta-laranja);
   border-radius: 7px;
 }
+
+/* ═══ a marca ════════════════════════════════════════════════════════════
+   O alaúde entra como MÁSCARA, não como imagem. A diferença importa: a barra
+   de controles do Foundry tinge o ícone conforme o estado, e uma <img> não se
+   deixa tingir. Com máscara, quem pinta é `currentColor`, e a marca herda a
+   cor do botão exatamente como o glifo do Font Awesome herdava.
+
+   Fora da barra, `currentColor` é a cor do texto do botão, então a marca
+   acompanha o tema sem uma linha a mais. */
+.ta-marca {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  background-color: currentColor;
+  -webkit-mask: url("../assets/marca.svg") no-repeat center / contain;
+  mask: url("../assets/marca.svg") no-repeat center / contain;
+}

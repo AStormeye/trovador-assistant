@@ -123,5 +123,38 @@ const faltando = [...chaves].filter((c) => !existe(ptBR, c) || !existe(en, c));
 ok(`as ${chaves.size} chaves de i18n do código existem nos dois idiomas`,
   faltando.length === 0, faltando.join(", "));
 
+// ── 8. toda arte declarada existe mesmo no pacote ──────────────────────────
+//
+// Esta é a verificação que o `auditarIcones` do `ready` faz em produção, feita
+// aqui antes de sair daqui. O modo de falhar é traiçoeiro: um caminho errado
+// não quebra nada — o efeito só aparece com o ícone genérico, ou, no caso da
+// marca, o botão fica INVISÍVEL, porque uma máscara que não carrega não pinta
+// coisa nenhuma. Ninguém percebe até alguém procurar um botão que sumiu.
+{
+  const raiz = fileURLToPath(new URL("../module/", import.meta.url));
+  const declarados = new Set();
+
+  const recargas = JSON.parse(fs.readFileSync(raiz + "data/cooldowns.json", "utf8"));
+  for (const [id, d] of Object.entries(recargas)) {
+    if (!id.startsWith("_") && typeof d?.img === "string") declarados.add(d.img);
+  }
+  const manifesto = JSON.parse(fs.readFileSync(raiz + "module.json", "utf8"));
+  for (const m of manifesto.media ?? []) declarados.add(m.url);
+  for (const f of ["scripts/adapters/pf2e/mounted.js"]) {
+    const src = fs.readFileSync(raiz + f, "utf8");
+    for (const m of src.matchAll(/"(modules\/trovador-assistant\/[^"]+)"/g)) declarados.add(m[1]);
+  }
+  const css = fs.readFileSync(raiz + "styles/trovador-assistant.css", "utf8");
+  for (const m of css.matchAll(/url\("\.\.\/(assets\/[^"]+)"\)/g)) {
+    declarados.add("modules/trovador-assistant/" + m[1]);
+  }
+
+  ok("há arte declarada para conferir", declarados.size > 0, `${declarados.size} caminho(s)`);
+  for (const caminho of [...declarados].sort()) {
+    const relativo = caminho.replace("modules/trovador-assistant/", "");
+    ok(`existe: ${relativo}`, fs.existsSync(raiz + relativo));
+  }
+}
+
 console.log(falhas ? `\n${falhas} FALHA(S)` : "\ntudo certo");
 process.exit(falhas ? 1 : 0);
