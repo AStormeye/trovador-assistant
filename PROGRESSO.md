@@ -40,6 +40,12 @@ não sabemos, porque tudo que foi testado até aqui foi testado como mestre.
   imunidade ao Tratar Ferimentos ficava com o ícone do saco de dormir, que é o
   da própria ação — a mesma confusão que as artes vieram desfazer, na metade
   do problema que eu não tinha olhado.
+- **1.4.6 CONFERIDA NA MESA, no cliente do jogador.** A Bulette agora diz
+  "grande demais — no máximo 1 tamanho acima do seu, e este está 2 acima" e
+  bloqueia, para o Biel também; a imunidade de teste nasceu com
+  `assets/imunidade.webp` e se desfez sozinha; e nenhuma imunidade de criatura
+  vazou para o painel dele. As duas metades do portão estão cada uma do seu
+  lado.
 - **A régua enxerga elevação, e com a diagonal do PF2e (confirmado em mesa).**
   Manticore a 25 pés de distância e 25 de altura = **35 pés** pelo módulo
   (5,10,5,10,5), contra 37,5 da régua genérica do Foundry. Fora do alcance de
