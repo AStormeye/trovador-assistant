@@ -29,6 +29,22 @@ import { escolherOrigens } from "./ImmunityDialog.js";
 const { ApplicationV2 } = foundry.applications.api;
 const esc = (v) => foundry.utils.escapeHTML(String(v ?? ""));
 
+
+/**
+ * Duração em forma curta, para caber num tooltip de selo.
+ *
+ * Não usa o calendário da campanha de propósito: aqui a pergunta é "quanto
+ * falta", não "que horas são". Rodadas abaixo de um minuto, porque é assim que
+ * a mesa conta em combate.
+ */
+function duracaoCurta(segundos) {
+  if (!Number.isFinite(segundos) || segundos < 0) return "";
+  if (segundos < 60) return t("Assist.Rounds", { n: Math.ceil(segundos / 6) });
+  if (segundos < 3600) return t("Assist.Minutes", { n: Math.round(segundos / 60) });
+  if (segundos < 86400) return t("Assist.Hours", { n: Math.round(segundos / 3600) });
+  return t("Assist.Days", { n: Math.round(segundos / 86400) });
+}
+
 export class AssistPanel extends ApplicationV2 {
   /** @type {Token} */            #token = null;
   /** @type {string|null} */      #acaoId = null;
@@ -196,6 +212,7 @@ export class AssistPanel extends ApplicationV2 {
       temCompanheiros: (adaptador?.visibleCompanions?.() ?? []).length > 0,
       vinculos: adaptador?.bonds?.(ator) ?? [],
       montaria: adaptador?.mountedOverview?.(ator) ?? { montado: false },
+      efeitosDoAtor: adaptador?.activeEffects?.(ator) ?? [],
       exploracao: this.naParty,
       nomeDaParty: this.naParty ? (this.#token?.name ?? adaptador?.partyOf?.(ator)?.name ?? "?") : null,
       temVolta: typeof this.#voltar === "function",
@@ -245,15 +262,47 @@ export class AssistPanel extends ApplicationV2 {
           ` data-tooltip="${t("Assist.ManageImmunity")}">${esc(c.detalhe ?? c.id)}</li>`).join("")
       : `<li class="ta-vazio">${t("Assist.NoCooldowns")}</li>`;
 
+    // TRÊS SEÇÕES IRMÃS, em ordem alfabética: Actions, Companions, In effect
+    // now. A ordem é pedido do Will e tem uma consequência boa: companheiros e
+    // montaria deixam de ser uma faixa solta pendurada no topo da coluna e
+    // passam a ser uma seção com nome, que a pessoa aprende a procurar.
     return [
       `<aside class="ta-coluna ta-coluna-acoes">`,
-      this.#faixaCompanheiro(ctx),
       `<h3>${t("Assist.Actions")}</h3>`,
       `<ul class="ta-lista-acoes">${linhas.length ? linhas.join("") : vazio}${rodape}</ul>`,
+      `<h3>${t("Assist.Companions")}</h3>`,
+      `<div class="ta-lista-companheiros">${this.#secaoCompanheiros(ctx)}</div>`,
       `<h3>${t("Assist.Cooldowns")}</h3>`,
       `<ul class="ta-lista-vigor">${vigor}</ul>`,
+      this.#selosDeEfeito(ctx),
       `</aside>`,
     ].join("");
+  }
+
+  /**
+   * TUDO que está pegando no personagem, em selos, como o HUD da token.
+   *
+   * O Will pediu isto em uma frase — *"acredito que seja apenas copiando os
+   * ícones do hud"* — e ele está certo sobre a forma, mas o motivo é mais forte
+   * do que conveniência: a lista de cima decide o que oferecer olhando o estado
+   * do personagem, e mostrar metade desse estado convida a decidir errado. As
+   * recargas do módulo continuam em texto logo acima, porque nelas se CLICA
+   * para gerir a imunidade; estes selos são de leitura.
+   */
+  #selosDeEfeito(ctx) {
+    const lista = ctx.efeitosDoAtor ?? [];
+    if (!lista.length) return "";
+    const selos = lista.map((e) => {
+      const prazo = e.ilimitado ? t("Assist.NoDuration")
+        : (Number.isFinite(e.segundos) ? t("Assist.Remaining", { tempo: duracaoCurta(e.segundos) }) : "");
+      const dica = [e.nome, e.selo != null ? String(e.selo) : "", prazo].filter(Boolean).join(" · ");
+      return `<li class="ta-selo-efeito" data-tipo="${esc(e.tipo)}"` +
+        ` data-do-modulo="${e.doModulo}" data-tooltip="${esc(dica)}">` +
+        `<img src="${esc(e.img)}" alt="${esc(e.nome)}">` +
+        (e.selo != null ? `<span class="ta-selo-valor">${esc(e.selo)}</span>` : "") +
+        `</li>`;
+    }).join("");
+    return `<ul class="ta-selos">${selos}</ul>`;
   }
 
   /**
@@ -268,11 +317,20 @@ export class AssistPanel extends ApplicationV2 {
    * vê esta faixa; o painel dele não fica mais comprido por causa de uma
    * mecânica que ele não usa.
    */
-  #faixaCompanheiro(ctx) {
+  #secaoCompanheiros(ctx) {
     const c = ctx.companheiro;
-    if (!ctx.temCompanheiros && !c.marcado) return "";
-
     const montaria = this.#faixaMontaria(ctx);
+
+    // A seção existe sempre, como as irmãs dela. Antes ela se escondia de quem
+    // não tinha bicho — o que protegia o painel do mago a pé e, de quebra,
+    // escondia dele que a funcionalidade existia. Uma linha vazia com o botão
+    // de marcar custa duas linhas e ensina o caminho.
+    if (!ctx.temCompanheiros && !c.marcado) {
+      return montaria + `<div class="ta-companheiro" data-marcado="false">` +
+        `<span class="ta-vazio">${t("Companion.None")}</span>` +
+        `<button type="button" class="ta-botao-leve" data-action="marcarCompanheiro">` +
+        `<i class="fa-solid fa-paw"></i> ${t("Companion.Mark")}</button></div>`;
+    }
 
     if (!c.marcado) {
       return montaria + `<div class="ta-companheiro" data-marcado="false">` +

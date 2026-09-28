@@ -139,6 +139,10 @@
         "A17Off": "Com esta opção desligada, adiantar o relógio durante um encontro não encerra imunidades como a de Tratar Ferimentos."
       }
     },
+    "Requirement": {
+      "FreeHand": "precisa de ao menos uma mão livre",
+      "FreeHandOrGrabbing": "precisa de uma mão livre, ou já estar segurando o alvo"
+    },
     "Target": {
       "Reason": {
         "OutOfRange": "fora de alcance — {distancia} {unidade}, alcance {alcance} {unidade}",
@@ -146,6 +150,7 @@
         "Unwilling": "não é um alvo disposto",
         "Immune": "imune a este efeito agora",
         "ImmuneTrait": "imune a {traco} — esta ação não o afeta",
+        "TooLarge": "grande demais — no máximo um tamanho acima do seu, e este está {n} acima",
         "NotApplicable": "este efeito não faria nada aqui",
         "AlreadyAffected": "já está sob este efeito",
         "Harmful": "esta ação feriria este alvo",
@@ -279,7 +284,14 @@
       "AdjacentShort": "adjacente",
       "NoTokenToFocus": "Este personagem não tem token próprio na cena — ele está dentro do token do grupo.",
       "BlockedTargetsWhy": "Não dá para resolver — {detalhe}. Alcance desta ação: {alcance} {unidade}.",
-      "NoEligibleTarget": "Nenhum alvo disponível — {detalhe}. Alcance desta ação: {alcance} {unidade}."
+      "NoEligibleTarget": "Nenhum alvo disponível — {detalhe}. Alcance desta ação: {alcance} {unidade}.",
+      "Companions": "Companheiros",
+      "NoDuration": "sem prazo",
+      "Remaining": "faltam {tempo}",
+      "Rounds": "{n} rodada(s)",
+      "Minutes": "{n} min",
+      "Hours": "{n} h",
+      "Days": "{n} dia(s)"
     },
     "GM": {
       "Title": "Trovador — tokens da cena",
@@ -401,7 +413,7 @@
       "Change": "Trocar de companheiro",
       "PickTitle": "Companheiro animal",
       "PickHint": "Qual criatura este personagem comanda? O painel vai poder acionar o Apoiar dela.",
-      "None": "nenhum",
+      "None": "nenhum companheiro marcado",
       "Confirm": "Marcar",
       "Marked": "{nome} marcado como seu companheiro.",
       "Unmarked": "Companheiro desmarcado.",

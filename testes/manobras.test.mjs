@@ -225,9 +225,34 @@ ok("bon-mot exige o feat",
 ok("disarm exige treinamento em Atletismo",
   (catalogo.disarm.requirements ?? []).some((r) => r.when === "proficiency:athletics:trained"));
 ok("escape exige estar agarrado", (catalogo.escape.requirements ?? []).length === 1);
+// Ação básica e destreinada não pode exigir proficiência nem feat. O que ELA
+// pode exigir é o requisito FÍSICO impresso — "at least one hand free" — que é
+// outra coisa: não é permissão de personagem, é estado do momento. Confundir os
+// dois foi o que deixou a mesa de 28/09 oferecer as cinco manobras a alguém com
+// zero mãos livres.
+const PERMISSAO = (r) => [r.when, ...(r.anyOf ?? []), ...(r.allOf ?? [])]
+  .some((w) => typeof w === "string" && (w.startsWith("proficiency:") || w.startsWith("feat:")));
 for (const id of ["shove", "trip", "grapple", "reposition", "demoralize"]) {
-  ok(`${id}: sem pré-requisito (é ação básica, destreinada)`,
-    (catalogo[id].requirements ?? []).length === 0);
+  ok(`${id}: não exige proficiência nem feat (é ação básica, destreinada)`,
+    !(catalogo[id].requirements ?? []).some(PERMISSAO));
+}
+for (const id of ["shove", "trip", "grapple", "disarm"]) {
+  ok(`${id}: exige mão livre`,
+    (catalogo[id].requirements ?? []).some((r) => r.when === "free-hand"));
+}
+ok("reposition: mão livre OU já segurando o alvo",
+  (catalogo.reposition.requirements ?? []).some(
+    (r) => (r.anyOf ?? []).includes("free-hand") && (r.anyOf ?? []).includes("holding-grapple")));
+
+// --- limite de tamanho ------------------------------------------------------
+// "The target can't be more than one size larger than you", idêntico nas cinco.
+for (const id of ["shove", "trip", "grapple", "reposition", "disarm"]) {
+  ok(`${id}: limita o tamanho do alvo a um degrau acima`,
+    catalogo[id].targeting?.maxTargetSizeDiff === 1);
+}
+for (const id of ["demoralize", "bon-mot"]) {
+  ok(`${id}: NÃO limita tamanho (é ação mental, não física)`,
+    catalogo[id].targeting?.maxTargetSizeDiff === undefined);
 }
 
 // --- tradução ---------------------------------------------------------------

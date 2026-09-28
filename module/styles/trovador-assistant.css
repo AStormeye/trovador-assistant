@@ -679,3 +679,71 @@
 }
 .ta-vinculos .ta-vinculo-nome { flex: 1 1 auto; }
 .ta-vinculos .ta-vinculo-linha select { flex: 0 0 auto; width: auto; min-width: 11rem; }
+
+/* ═══ a seção Companheiros e os selos de efeito ══════════════════════════
+   A seção de companheiros deixou de ser uma faixa solta no topo da coluna e
+   virou irmã de Ações e Em vigor agora, na ordem alfabética que o Will pediu.
+   Por isso ela perde a margem inferior da faixa antiga: quem dá o respiro
+   agora é o <h3> da seção seguinte. */
+.trovador-assistant .ta-lista-companheiros > .ta-companheiro:last-child,
+.trovador-assistant .ta-lista-companheiros > .ta-montaria:last-child {
+  margin-bottom: 0;
+}
+
+.trovador-assistant .ta-lista-companheiros .ta-vazio {
+  flex: 1 1 auto;
+  font-size: 0.85em;
+  opacity: 0.7;
+}
+
+/* Os selos são de LEITURA — as recargas do módulo, logo acima, é que são
+   clicáveis. Daí não haver cursor de ponteiro nem estado de foco aqui. */
+.trovador-assistant .ta-selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trovador-assistant .ta-selo-efeito {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+}
+
+.trovador-assistant .ta-selo-efeito img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  border: 1px solid var(--ta-roxo);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* O que o módulo pôs ali se distingue do que já estava: mesma lista, duas
+   procedências, e vale saber qual é qual sem abrir o tooltip. */
+.trovador-assistant .ta-selo-efeito[data-do-modulo="true"] img {
+  border-color: var(--ta-laranja);
+  box-shadow: 0 0 0 1px rgba(244, 146, 46, 0.35);
+}
+
+.trovador-assistant .ta-selo-efeito[data-tipo="condition"] img {
+  border-style: dashed;
+}
+
+.trovador-assistant .ta-selo-valor {
+  position: absolute;
+  right: -3px; bottom: -3px;
+  min-width: 14px;
+  padding: 0 2px;
+  font-size: 0.65em;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  color: #f2ecf5;
+  background: var(--ta-roxo);
+  border: 1px solid var(--ta-laranja);
+  border-radius: 7px;
+}

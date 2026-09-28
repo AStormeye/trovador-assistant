@@ -327,6 +327,18 @@ export class PF2eAdapter extends SystemAdapter {
     if (spec?.effectUuid && this.isImmuneTo(alvoAtor, spec.effectUuid)) {
       return { status: "immune", detalhe: null, endsAt: null };
     }
+    // Tamanho: as cinco manobras exigem alvo no máximo um degrau maior.
+    const limite = spec?.targeting?.maxTargetSizeDiff;
+    if (Number.isFinite(limite)) {
+      const degraus = this.sizeGap(origemAtor, alvoAtor);
+      if (degraus > limite) {
+        return {
+          status: "not-applicable",
+          detalhe: t("Target.Reason.TooLarge", { n: degraus }),
+          endsAt: null,
+        };
+      }
+    }
     // Imunidade pelos TRAÇOS da ação: é o que faz Desmoralizar não pegar num
     // esqueleto. Ver o comentário longo em `imuneAosTracos`.
     const porTraco = imuneAosTracos(alvoAtor, spec?.traits ?? []);
@@ -338,6 +350,68 @@ export class PF2eAdapter extends SystemAdapter {
       };
     }
     return null;
+  }
+
+  /**
+   * TUDO que está pegando neste personagem agora — não só o que o módulo pôs.
+   *
+   * Pedido do Will: *"In effect Now deveria mostrar, além dos efeitos do
+   * assistant, todos os efeitos sob o personagem"*. E ele tem razão por um
+   * motivo que vai além da conveniência: o painel decide o que oferecer com
+   * base no estado do personagem, e mostrar só metade desse estado convida a
+   * decidir errado. Quem está Frightened 2 e Prone precisa ver as duas coisas
+   * no mesmo lugar em que escolhe a ação.
+   *
+   * Efeitos E condições, porque no Pathfinder são tipos de item diferentes e a
+   * mesa não faz essa distinção: Assustado e Escudo Erguido são, para quem
+   * joga, "coisas que estão pegando em mim".
+   */
+  activeEffects(ator) {
+    if (!ator) return [];
+    const marcar = (item, tipo) => {
+      const restante = item.remainingDuration ?? null;
+      const segundos = restante && Number.isFinite(restante.remaining) ? restante.remaining : null;
+      return {
+        id: item.id,
+        tipo,
+        nome: item.name,
+        img: item.img,
+        // O "selo" é o número que a condição carrega: Assustado 2, Ferimento 3.
+        selo: item.badge?.value ?? item.system?.value?.value ?? null,
+        // `null` aqui quer dizer "sem prazo", que é diferente de "acabou".
+        segundos,
+        ilimitado: item.system?.duration?.unit === "unlimited",
+        expirado: restante?.expired === true,
+        doModulo: !!item.flags?.["trovador-assistant"],
+      };
+    };
+    const efeitos = (ator.itemTypes?.effect ?? []).map((e) => marcar(e, "effect"));
+    const condicoes = (ator.itemTypes?.condition ?? []).map((c) => marcar(c, "condition"));
+    return [...condicoes, ...efeitos]
+      .filter((x) => !x.expirado)
+      .sort((a, b) => a.nome.localeCompare(b.nome));
+  }
+
+  /** Mãos livres agora. O PF2e já mantém a conta; não há por que refazê-la. */
+  freeHands(ator) {
+    const n = ator?.system?.attributes?.handsFree ?? ator?.handsFree;
+    return Number.isFinite(n) ? n : 1;
+  }
+
+  /**
+   * Diferença de tamanho entre alvo e origem, em degraus da escada do sistema.
+   *
+   * Positivo = o alvo é maior. As cinco manobras dizem *"The target can't be
+   * more than one size larger than you"*, e a mesa de 28/09 ofereceu Derrubar
+   * contra uma Bulette `huge` a partir de uma personagem `med` — dois degraus,
+   * ilegal pela regra impressa, elegível no painel.
+   */
+  sizeGap(origemAtor, alvoAtor) {
+    const escada = Object.keys(CONFIG.PF2E?.actorSizes ?? {});
+    const ordem = escada.length ? escada : ["tiny", "sm", "med", "lg", "huge", "grg"];
+    const pos = (a) => ordem.indexOf(a?.size ?? a?.system?.traits?.size?.value ?? "med");
+    const i = pos(origemAtor), j = pos(alvoAtor);
+    return (i < 0 || j < 0) ? 0 : j - i;
   }
 
   /** Shield Block (pedido 4). Ver o comentário longo em reactions.js. */

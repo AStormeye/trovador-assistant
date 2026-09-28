@@ -10,8 +10,7 @@
       "concentrate",
       "emotion",
       "fear",
-      "mental",
-      "visual"
+      "mental"
     ],
     "match": {
       "system": "pf2e",
@@ -166,8 +165,7 @@
     "label": "TROVADOR-ASSISTANT.Action.Grapple",
     "enabled": true,
     "traits": [
-      "attack",
-      "manipulate"
+      "attack"
     ],
     "match": {
       "system": "pf2e",
@@ -193,7 +191,8 @@
       },
       "maneuverTraits": [
         "grapple"
-      ]
+      ],
+      "maxTargetSizeDiff": 1
     },
     "resolution": {
       "via": [
@@ -235,14 +234,19 @@
         "note": "TROVADOR-ASSISTANT.Outcome.GrappleCritFail"
       }
     },
-    "regra": "Atletismo contra a CD de Fortitude. A ÚNICA das sete com entrada de FALHA impressa, e a única cuja falha é DESTRUTIVA: 'If you already had the target grabbed or restrained using a Grapple, those conditions on the target end.' Repare no 'using a Grapple' — um agarre vindo de outra fonte NÃO cai, e é por isso que o módulo marca a condição com quem agarrou. Crítico aplica PRESO, que já suprime AGARRADO pelo próprio sistema (`overrides`), então não se aplica os dois. AGARRADO e PRESO já concedem DESPREVENIDO e IMOBILIZADO sozinhos, em memória — aplicar qualquer um dos dois à mão contaria o −2 de CA duas vezes. Nenhuma das duas tem valor numérico. Enxames são IMUNES a agarrado, derrubado e preso, e o próprio sistema recusa. A falha crítica solta o alvo E dá a ELE a escolha entre agarrar ou derrubar quem tentou — escolha de jogador, vai como aviso. DURAÇÃO: 'until the end of your next turn unless you move or your target Escapes', e o sistema não implementa nenhuma das três terminações. Ver adapters/pf2e/grapple.js."
+    "regra": "Atletismo contra a CD de Fortitude. A ÚNICA das sete com entrada de FALHA impressa, e a única cuja falha é DESTRUTIVA: 'If you already had the target grabbed or restrained using a Grapple, those conditions on the target end.' Repare no 'using a Grapple' — um agarre vindo de outra fonte NÃO cai, e é por isso que o módulo marca a condição com quem agarrou. Crítico aplica PRESO, que já suprime AGARRADO pelo próprio sistema (`overrides`), então não se aplica os dois. AGARRADO e PRESO já concedem DESPREVENIDO e IMOBILIZADO sozinhos, em memória — aplicar qualquer um dos dois à mão contaria o −2 de CA duas vezes. Nenhuma das duas tem valor numérico. Enxames são IMUNES a agarrado, derrubado e preso, e o próprio sistema recusa. A falha crítica solta o alvo E dá a ELE a escolha entre agarrar ou derrubar quem tentou — escolha de jogador, vai como aviso. DURAÇÃO: 'until the end of your next turn unless you move or your target Escapes', e o sistema não implementa nenhuma das três terminações. Ver adapters/pf2e/grapple.js.",
+    "requirements": [
+      {
+        "when": "free-hand",
+        "label": "TROVADOR-ASSISTANT.Requirement.FreeHand"
+      }
+    ]
   },
   "shove": {
     "label": "TROVADOR-ASSISTANT.Action.Shove",
     "enabled": true,
     "traits": [
-      "attack",
-      "manipulate"
+      "attack"
     ],
     "match": {
       "system": "pf2e",
@@ -268,7 +272,8 @@
       },
       "maneuverTraits": [
         "shove"
-      ]
+      ],
+      "maxTargetSizeDiff": 1
     },
     "resolution": {
       "via": [
@@ -296,14 +301,19 @@
         ]
       }
     },
-    "regra": "Atletismo contra a CD de Fortitude. Sem imunidade. O texto do Remaster NÃO traz cláusula de alcance — alcance corpo a corpo é convenção de mesa, e o sistema não aplica; aqui está como `touch`, que no módulo significa o alcance desarmado de quem age (5 pés para a maioria, mais para criatura grande). O empurrão é MOVIMENTO FORÇADO e vai como aviso: arrastar o token por linha reta ignoraria obstáculos. Na FALHA CRÍTICA quem cai é QUEM EMPURROU. Requisito de mão livre e de tamanho (o alvo não pode ser mais de uma categoria maior) fica com a pessoa."
+    "regra": "Atletismo contra a CD de Fortitude. Sem imunidade. O texto do Remaster NÃO traz cláusula de alcance — alcance corpo a corpo é convenção de mesa, e o sistema não aplica; aqui está como `touch`, que no módulo significa o alcance desarmado de quem age (5 pés para a maioria, mais para criatura grande). O empurrão é MOVIMENTO FORÇADO e vai como aviso: arrastar o token por linha reta ignoraria obstáculos. Na FALHA CRÍTICA quem cai é QUEM EMPURROU. Requisito de mão livre e de tamanho (o alvo não pode ser mais de uma categoria maior) fica com a pessoa.",
+    "requirements": [
+      {
+        "when": "free-hand",
+        "label": "TROVADOR-ASSISTANT.Requirement.FreeHand"
+      }
+    ]
   },
   "reposition": {
     "label": "TROVADOR-ASSISTANT.Action.Reposition",
     "enabled": true,
     "traits": [
-      "attack",
-      "manipulate"
+      "attack"
     ],
     "match": {
       "system": "pf2e",
@@ -327,7 +337,8 @@
       "maxTargets": {
         "base": 1
       },
-      "maneuverTraits": []
+      "maneuverTraits": [],
+      "maxTargetSizeDiff": 1
     },
     "resolution": {
       "via": [
@@ -350,14 +361,22 @@
         "note": "TROVADOR-ASSISTANT.Outcome.RepositionCritFail"
       }
     },
-    "regra": "É esta a ação que o Will chamou de 'Pull' — não existe Pull em Pathfinder 2e, e Reposicionar é a manobra de arrastar a criatura. Atletismo contra a CD de Fortitude. Sem imunidade. NÃO APLICA NADA em grau nenhum: é movimento forçado puro, e a única das sete cujo item de compêndio tem `rules: []`. A cláusula de alcance dela governa o MOVIMENTO, não o direito de agir: 'It must remain within your reach during this movement, and you can't move it into or through obstacles' — durante o caminho inteiro, não só no destino. Automatizar isso exigiria pathfinding com obstáculos; vai como aviso. A falha crítica é PERMISSIVA ('The target CAN move you'), ou seja, escolha do outro jogador. Requisito: mão livre OU já estar agarrando o alvo."
+    "regra": "É esta a ação que o Will chamou de 'Pull' — não existe Pull em Pathfinder 2e, e Reposicionar é a manobra de arrastar a criatura. Atletismo contra a CD de Fortitude. Sem imunidade. NÃO APLICA NADA em grau nenhum: é movimento forçado puro, e a única das sete cujo item de compêndio tem `rules: []`. A cláusula de alcance dela governa o MOVIMENTO, não o direito de agir: 'It must remain within your reach during this movement, and you can't move it into or through obstacles' — durante o caminho inteiro, não só no destino. Automatizar isso exigiria pathfinding com obstáculos; vai como aviso. A falha crítica é PERMISSIVA ('The target CAN move you'), ou seja, escolha do outro jogador. Requisito: mão livre OU já estar agarrando o alvo.",
+    "requirements": [
+      {
+        "anyOf": [
+          "free-hand",
+          "holding-grapple"
+        ],
+        "label": "TROVADOR-ASSISTANT.Requirement.FreeHandOrGrabbing"
+      }
+    ]
   },
   "trip": {
     "label": "TROVADOR-ASSISTANT.Action.Trip",
     "enabled": true,
     "traits": [
-      "attack",
-      "manipulate"
+      "attack"
     ],
     "match": {
       "system": "pf2e",
@@ -384,7 +403,8 @@
       "maneuverTraits": [
         "trip",
         "ranged-trip"
-      ]
+      ],
+      "maxTargetSizeDiff": 1
     },
     "resolution": {
       "via": [
@@ -423,14 +443,19 @@
         ]
       }
     },
-    "regra": "Atletismo contra a CD de REFLEXOS (não Fortitude — Derrubar e Desarmar vão contra Reflexos, Empurrar, Reposicionar e Agarrar contra Fortitude). Sem imunidade. DERRUBADO já carrega DESPREVENIDO no próprio texto da condição: aplicar desprevenido à parte contaria o −2 de CA duas vezes. O 1d6 contundente do crítico NÃO é aplicado pelo módulo — é dano, passa por rolagem e por IWR, e inventar o número seria o erro que a regra R5 existe para impedir; vai como aviso. Na FALHA CRÍTICA quem cai é QUEM TENTOU. Arma com o trait ranged-trip permite derrubar à distância, com −2 — o sistema já modela isso sozinho."
+    "regra": "Atletismo contra a CD de REFLEXOS (não Fortitude — Derrubar e Desarmar vão contra Reflexos, Empurrar, Reposicionar e Agarrar contra Fortitude). Sem imunidade. DERRUBADO já carrega DESPREVENIDO no próprio texto da condição: aplicar desprevenido à parte contaria o −2 de CA duas vezes. O 1d6 contundente do crítico NÃO é aplicado pelo módulo — é dano, passa por rolagem e por IWR, e inventar o número seria o erro que a regra R5 existe para impedir; vai como aviso. Na FALHA CRÍTICA quem cai é QUEM TENTOU. Arma com o trait ranged-trip permite derrubar à distância, com −2 — o sistema já modela isso sozinho.",
+    "requirements": [
+      {
+        "when": "free-hand",
+        "label": "TROVADOR-ASSISTANT.Requirement.FreeHand"
+      }
+    ]
   },
   "disarm": {
     "label": "TROVADOR-ASSISTANT.Action.Disarm",
     "enabled": true,
     "traits": [
-      "attack",
-      "manipulate"
+      "attack"
     ],
     "match": {
       "system": "pf2e",
@@ -456,7 +481,8 @@
       },
       "maneuverTraits": [
         "disarm"
-      ]
+      ],
+      "maxTargetSizeDiff": 1
     },
     "resolution": {
       "via": [
@@ -472,6 +498,10 @@
       {
         "when": "proficiency:athletics:trained",
         "label": "TROVADOR-ASSISTANT.Req.AthleticsTrained"
+      },
+      {
+        "when": "free-hand",
+        "label": "TROVADOR-ASSISTANT.Requirement.FreeHand"
       }
     ],
     "outcomes": {

@@ -139,6 +139,10 @@
         "A17Off": "With this off, advancing the clock during an encounter will not end immunities such as Treat Wounds."
       }
     },
+    "Requirement": {
+      "FreeHand": "needs at least one hand free",
+      "FreeHandOrGrabbing": "needs a free hand, or to already be holding the target"
+    },
     "Target": {
       "Reason": {
         "OutOfRange": "out of range — {distancia} {unidade}, range {alcance} {unidade}",
@@ -146,6 +150,7 @@
         "Unwilling": "not a willing target",
         "Immune": "currently immune to this effect",
         "ImmuneTrait": "immune to {traco} — this action does nothing to them",
+        "TooLarge": "too large — at most one size larger than you, and this one is {n} larger",
         "NotApplicable": "this effect would do nothing here",
         "AlreadyAffected": "already under this effect",
         "Harmful": "this action would harm this target",
@@ -279,7 +284,14 @@
       "AdjacentShort": "adjacent",
       "NoTokenToFocus": "This character has no token of their own on the scene — they are inside the party token.",
       "BlockedTargetsWhy": "Can't resolve — {detalhe}. This action's range: {alcance} {unidade}.",
-      "NoEligibleTarget": "No target available — {detalhe}. This action's range: {alcance} {unidade}."
+      "NoEligibleTarget": "No target available — {detalhe}. This action's range: {alcance} {unidade}.",
+      "Companions": "Companions",
+      "NoDuration": "no duration",
+      "Remaining": "{tempo} left",
+      "Rounds": "{n} round(s)",
+      "Minutes": "{n} min",
+      "Hours": "{n} h",
+      "Days": "{n} day(s)"
     },
     "GM": {
       "Title": "Trovador — scene tokens",
@@ -401,7 +413,7 @@
       "Change": "Change companion",
       "PickTitle": "Animal companion",
       "PickHint": "Which creature does this character command? The panel will be able to trigger its Support.",
-      "None": "none",
+      "None": "no companion marked",
       "Confirm": "Mark",
       "Marked": "{nome} marked as your companion.",
       "Unmarked": "Companion unmarked.",

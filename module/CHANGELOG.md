@@ -26,7 +26,33 @@ podia achar.
   Agora as ações declaram os traços impressos e `imuneAosTracos` monta a
   pergunta na forma que o predicado do PF2e entende — quem responde continua
   sendo o sistema. Conferido na mesa: esqueleto imune, manticora não, e nenhum
-  falso positivo com traços inócuos (`attack`, `manipulate`).
+  falso positivo com traços inócuos.
+- **Desmoralizar era oferecido contra uma Bulette.** Ela é `huge`, a Rih'la é
+  `med` — dois degraus. As cinco manobras dizem, todas, *"The target can't be
+  more than one size larger than you"* (conferido no compêndio do próprio
+  sistema, inclusive o Disarm, que eu lembrava sem o limite e tem). O painel
+  não olhava tamanho. Agora `maxTargetSizeDiff` mora no `targeting` e a linha
+  diz quantos degraus acima o alvo está.
+- **As cinco manobras eram oferecidas a quem está sem mãos livres.** Requisito
+  impresso nas cinco — e a Rih'la estava com ZERO na hora do teste. Virou a
+  condição `free-hand`; o Reposicionar aceita a alternativa impressa
+  (`holding-grapple`), porque quem já segura a criatura é o caso comum da ação.
+- **Os traços agora são os do sistema, não os da minha memória.** Eu havia
+  escrito `visual` no Desmoralizar e `manipulate` nas manobras físicas. O
+  compêndio diz outra coisa, e traço a mais é falso positivo de imunidade à
+  espera de acontecer. Lidos do `pf2e.actionspf2e` na mesa e copiados.
+
+### Adicionado
+- **Seção Companheiros no painel.** Pedido do Will: uma div irmã de Ações e Em
+  vigor agora, em ordem alfabética entre as duas. Companheiro e montaria
+  deixam de ser uma faixa solta pendurada no topo da coluna e passam a ser uma
+  seção com nome — que aparece mesmo vazia, porque esconder a funcionalidade de
+  quem ainda não tem bicho é como ela nunca é descoberta.
+- **Em vigor agora mostra TUDO que está pegando no personagem.** Efeitos e
+  condições, em selos com ícone e número, como o HUD da token — Assustado 2 e
+  Escudo Erguido lado a lado, que é como a mesa pensa. Os do módulo vêm com a
+  borda laranja, as condições com borda tracejada. As recargas do módulo
+  continuam em texto logo acima, porque nelas se clica; os selos são leitura.
 
 ## [1.4.2] — 2026-09-28
 Dois ajustes de mesa na montaria, pedidos depois do primeiro teste de jogo com

@@ -84,6 +84,28 @@ export function avaliar(when, contexto = {}) {
     return adaptador?.coverAvailable?.(origem)?.pode === true;
   }
 
+  /**
+   * `free-hand` — o requisito impresso das cinco manobras.
+   *
+   * Grapple, Shove, Trip, Disarm e Reposition dizem, todas, *"You have at least
+   * one hand free"*. O módulo não conferia isso, e a mesa de 28/09 mostrou o
+   * preço: a Rih'la estava com ZERO mãos livres e o painel oferecia as cinco.
+   */
+  if (when === "free-hand") {
+    return (adaptador?.freeHands?.(origem) ?? 1) >= 1;
+  }
+
+  /**
+   * `holding-grapple` — a alternativa impressa do Reposicionar.
+   *
+   * *"You either have at least one hand free, OR you're grabbing or restraining
+   * the target"*. Sem esta metade, quem já segura a criatura seria impedido de
+   * reposicioná-la, que é o caso mais comum da ação.
+   */
+  if (when === "holding-grapple") {
+    return (adaptador?.heldGrapples?.(origem) ?? []).length > 0;
+  }
+
   // Marcadores de evento não são avaliados aqui: quem dispara a reação decide.
   if (when.startsWith("reaction:")) return false;
 

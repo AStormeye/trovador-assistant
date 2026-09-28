@@ -27,6 +27,33 @@ não sabemos, porque tudo que foi testado até aqui foi testado como mestre.
 
 ## Achados / pendências
 
+- **Manobras contra três inimigos, dois clientes (28/09) — três defeitos de
+  regra.** A cena tinha Skeleton Guard (`med`, imune a `mental`), Manticore
+  (`lg`) e Bulette (`huge`), e a Rih'la (`med`) com **zero mãos livres**.
+  (a) Desmoralizar e Bon Mot eram oferecidos contra o esqueleto imune a mental.
+  (b) As cinco manobras físicas eram oferecidas contra a Bulette, que está dois
+  degraus acima — todas dizem *"The target can't be more than one size larger
+  than you"*, inclusive o Disarm, que eu lembrava sem o limite e TEM (conferido
+  no `pf2e.actionspf2e`, não de memória). (c) As cinco eram oferecidas a quem
+  está sem mão livre, que é requisito impresso nas cinco.
+  Corrigidos na 1.4.3 com `maxTargetSizeDiff`, a condição `free-hand` e a
+  alternativa `holding-grapple` do Reposicionar.
+- **Traço declarado de memória é falso positivo à espera.** Eu havia escrito
+  `visual` no Desmoralizar e `manipulate` nas manobras físicas; o compêndio do
+  sistema diz outra coisa. Como o traço é o que dispara a imunidade, um traço a
+  mais inventa uma imunidade que a regra não tem. Agora os traços são os do
+  `pf2e.actionspf2e`, lidos na mesa.
+- **Painel reorganizado (1.4.3):** três seções irmãs em ordem alfabética —
+  Ações, Companheiros, Em vigor agora. Companheiro e montaria deixaram de ser
+  faixa solta no topo e viraram seção com nome, visível mesmo vazia. E o Em
+  vigor agora ganhou os selos de TUDO que está pegando no personagem, efeitos e
+  condições, como o HUD da token.
+- **`research/ICONES.md`** tem a lista de artes que faltam, com formato e
+  dimensão medidos na instalação (núcleo do Foundry: 256×256 WebP; condições do
+  PF2e: 150×150; magias: 64×64 — adotar 256×256). O problema real não é falta
+  de ícone: é que a imunidade herda o ícone da magia que a causou, e no HUD
+  "Escudo ativo" e "Escudo em recarga" ficam idênticos.
+
 - **1.4.3 (2026-09-28) — a rodada de DOIS CLIENTES.** Jogador e Mestre abertos
   ao mesmo tempo, em combate, com três inimigos na cena. Essa configuração —
   que nunca tínhamos tido — derrubou duas coisas de uma vez.
