@@ -142,7 +142,8 @@
     "Requirement": {
       "FreeHand": "precisa de ao menos uma mão livre",
       "FreeHandOrGrabbing": "precisa de uma mão livre, ou já estar segurando o alvo",
-      "FreeHandOrWeapon": "precisa de uma mão livre, ou de uma arma com o traço da manobra"
+      "FreeHandOrWeapon": "precisa de uma mão livre, ou de uma arma com o traço da manobra",
+      "MeldFeat": "precisa do feat Fundir-se no Eidolon"
     },
     "Target": {
       "Reason": {
@@ -151,7 +152,7 @@
         "Unwilling": "não é um alvo disposto",
         "Immune": "imune a este efeito agora",
         "ImmuneTrait": "imune a {traco} — esta ação não o afeta",
-        "TooLarge": "grande demais — no máximo um tamanho acima do seu, e este está {n} acima",
+        "TooLarge": "grande demais — no máximo {limite} tamanho(s) acima do seu, e este está {n} acima",
         "NotApplicable": "este efeito não faria nada aqui",
         "AlreadyAffected": "já está sob este efeito",
         "Harmful": "esta ação feriria este alvo",
@@ -187,7 +188,8 @@
       "Parry": "Aparar",
       "TakeCover": "Tomar Cobertura",
       "CommandAnAnimal": "Comandar um Animal",
-      "Mount": "Montar"
+      "Mount": "Montar",
+      "MeldIntoEidolon": "Fundir-se no Eidolon"
     },
     "Cooldown": {
       "TreatWounds": "Tratar Ferimentos",
@@ -442,7 +444,8 @@
         "companion": "companheiro animal",
         "familiar": "familiar",
         "minion": "lacaio",
-        "other": "outro"
+        "other": "outro",
+        "eidolon": "eidolon"
       }
     },
     "Mounted": {
@@ -480,7 +483,10 @@
         "fortitude": "Fortitude",
         "reflex": "Reflexos",
         "will": "Vontade"
-      }
+      },
+      "MeldEffectName": "Fundido em {nome}",
+      "MeldEffectText": "Você está fundido em {nome}. Você usa os atributos dele, não pode agir a não ser para mandá-lo desmanifestar, e não pode ser alvo separadamente.",
+      "Melded": "Fundido em {nome}."
     }
   }
 }

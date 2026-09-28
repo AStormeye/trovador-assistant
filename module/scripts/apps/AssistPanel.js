@@ -256,11 +256,17 @@ export class AssistPanel extends ApplicationV2 {
         `</li>`
       : "";
 
+    // "Nada em vigor" é sobre a SEÇÃO INTEIRA, não sobre as recargas do módulo.
+    // Na mesa do Will a linha apareceu com o ícone do Kesh logo abaixo — o
+    // painel dizia que nada estava pegando e mostrava, no mesmo fôlego, a prova
+    // do contrário. A seção tem duas metades desde a 1.4.3 e só está vazia
+    // quando as duas estão.
+    const semNada = !ctx.emVigor.length && !(ctx.efeitosDoAtor ?? []).length;
     const vigor = ctx.emVigor.length
       ? ctx.emVigor.map((c) =>
           `<li class="ta-vigor" data-action="gerirImunidade" data-cooldown-id="${esc(c.id)}"` +
           ` data-tooltip="${t("Assist.ManageImmunity")}">${esc(c.detalhe ?? c.id)}</li>`).join("")
-      : `<li class="ta-vazio">${t("Assist.NoCooldowns")}</li>`;
+      : (semNada ? `<li class="ta-vazio">${t("Assist.NoCooldowns")}</li>` : "");
 
     // TRÊS SEÇÕES IRMÃS, em ordem alfabética: Actions, Companions, In effect
     // now. A ordem é pedido do Will e tem uma consequência boa: companheiros e

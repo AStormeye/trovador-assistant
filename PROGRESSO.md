@@ -27,6 +27,36 @@ não sabemos, porque tudo que foi testado até aqui foi testado como mestre.
 
 ## Achados / pendências
 
+- **1.4.4 (2026-09-28) — a rodada com a 1.4.3 na mesa.** Cinco itens do Will.
+  (a) "Nada em vigor" aparecia por cima dos ícones: a seção ganhou duas metades
+  na 1.4.3 e a linha de vazio continuou falando só pela primeira.
+  (b) A token da montaria continuava visível — e a causa NÃO era o `alpha`.
+  Medido no Foundry da mesa: o alpha do documento vai direto para o mesh, zero
+  apaga mesmo; o par da cena é que fora montado ANTES da 1.4.2 e não tinha o
+  registro novo. Daí duas coisas: `esconder` passou a calar também nome e
+  barras da token (filhos separados, apareciam no hover), e existe um reparo no
+  arranque para os pares herdados — pedir à mesa que desmonte e monte de novo é
+  transferir para ela um trabalho do código.
+  (c) A imunidade da criatura saiu do painel do jogador. **É decisão de jogo:**
+  o personagem não sabe que o esqueleto é imune a mental, e perder a ação
+  descobrindo é o jogo acontecendo. Só o Mestre vê, e para ele NÃO bloqueia,
+  porque ele precisa resolver a ação perdida. As recargas do módulo seguem
+  visíveis e bloqueando para todos — aquilo o personagem sabe.
+  (d) Titan Wrestler: o limite de tamanho virou número com exceções declaradas
+  ao lado, avaliadas pelas condições do catálogo. **Esta edição do feat inclui
+  Reposicionar**, que a anterior não incluía — de novo, ler o compêndio salvou.
+  (e) Fundir-se no Eidolon: a mesma máquina da montaria com os papéis trocados.
+- **A inversão do par, para quem mexer nisto depois.** Quem carrega a marca
+  `montado` é sempre **quem fica com a token**, e `montariaUuid` aponta sempre
+  para **quem foi escondido**. Montaria: cavaleiro → bicho. Eidolon: eidolon →
+  invocador. Os nomes dos campos vieram do primeiro caso e ficaram.
+  E a fusão **não pergunta** nada: *"You can't be separately targeted while you
+  are melded into the eidolon"*. A guarda é `parPergunta`.
+- **`research/ICONES.md` reescrito** com briefing de arte por ícone, além de
+  formato e dimensão. Sete peças: quatro marcadores (imunidade, recarga,
+  saciedade, montado), ícone 512×512, capa 1170×330 e a marca em SVG
+  monocromático. O `imunidade.webp` sozinho cobre 7 das 12 recargas.
+
 - **Manobras contra três inimigos, dois clientes (28/09) — três defeitos de
   regra.** A cena tinha Skeleton Guard (`med`, imune a `mental`), Manticore
   (`lg`) e Bulette (`huge`), e a Rih'la (`med`) com **zero mãos livres**.

@@ -2,6 +2,48 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.4.4] — 2026-09-28
+Rodada com a 1.4.3 instalada, dois clientes e combate. Cinco itens do Will,
+três deles de regra.
+
+### Corrigido
+- **"Nada em vigor" aparecia por cima dos ícones.** A seção ganhou duas metades
+  na 1.4.3 e a linha de vazio continuou falando só pela primeira: o painel dizia
+  que nada estava pegando e mostrava, no mesmo fôlego, o ícone do Kesh logo
+  abaixo. Agora ela só aparece quando as duas metades estão vazias.
+- **A token da montaria some de verdade — desta vez conferido no lugar certo.**
+  A 1.4.2 já punha `alpha: 0` e o mestre continuou vendo o bicho. Medindo no
+  Foundry da mesa: o `alpha` do documento vai direto para o mesh, então zero
+  apaga mesmo — o par da cena é que tinha sido montado ANTES da 1.4.2 e não
+  carregava o registro novo. Duas consequências: (a) `esconder` agora cala
+  também o NOME e as BARRAS da token, que são filhos separados e continuavam
+  aparecendo no hover; (b) existe um reparo no arranque que conserta os pares
+  montados por versões anteriores, porque pedir que a mesa desmonte e monte de
+  novo é transferir para ela um trabalho que é do código.
+- **A imunidade da criatura sumiu do painel do jogador.** Pedido do Will, e é
+  decisão de jogo, não de interface: *"os personagens não sabem dessa
+  imunidade"*. O esqueleto não tem placa dizendo que é imune a mental;
+  descobrir custa uma ação, e esse custo é o jogo. Agora só o Mestre vê o
+  motivo — e, para ele, o alvo **não fica bloqueado**, porque ele precisa poder
+  resolver a ação perdida do jogador. As recargas do módulo seguem visíveis e
+  bloqueando para todos: aquilo o personagem sabe, ele lembra que acabou de
+  tratar aquele ferido.
+
+### Adicionado
+- **Exceções ao limite de tamanho.** O Titan Wrestler compra o segundo degrau,
+  e o terceiro com Atletismo lendário. O limite deixou de ser um número no JSON
+  e passou a ser um número com exceções declaradas ao lado, avaliadas pelas
+  mesmas condições do resto do catálogo — o próximo feat que mexer nisto entra
+  como dado, não como código. Fui ler o compêndio antes de escrever, e ainda
+  bem: **esta edição do feat inclui Reposicionar**, que a anterior não incluía.
+- **Fundir-se no Eidolon (Invocador).** A mesma máquina da montaria com os
+  papéis trocados: quem fica com a token é o EIDOLON, quem some é o invocador.
+  A diferença que importa é uma frase da regra — *"You can't be separately
+  targeted while you are melded into the eidolon"* —, e por isso o par **não
+  pergunta** quem leva o dano, a salvaguarda ou o efeito: vai tudo para o
+  eidolon, com os atributos dele. Também não há penalidade de Reflexos, que é
+  do cavaleiro montado, nem limite de tamanho, que é de montaria.
+
 ## [1.4.3] — 2026-09-28
 Rodada de teste com dois clientes abertos ao mesmo tempo — jogador e Mestre,
 em combate, com inimigos na cena. Achou duas coisas que nenhum teste anterior

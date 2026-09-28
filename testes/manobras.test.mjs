@@ -274,6 +274,23 @@ for (const id of ["demoralize", "bon-mot"]) {
     catalogo[id].targeting?.maxTargetSizeDiff === undefined);
 }
 
+// --- as exceções ao limite de tamanho ---------------------------------------
+// O limite impresso é um degrau, e o Titan Wrestler compra mais: "up to two
+// sizes larger, or up to three if you're legendary in Athletics". As cinco
+// entram, INCLUSIVE o Reposicionar — esta edição do feat o cita, e a anterior
+// não citava; foi por isso que fui ler o compêndio em vez de assumir simetria.
+for (const id of ["shove", "trip", "grapple", "reposition", "disarm"]) {
+  const exc = catalogo[id].targeting?.sizeDiffOverrides ?? [];
+  ok(`${id}: o Titan Wrestler compra o segundo degrau`,
+    exc.some((o) => o.when === "feat:titan-wrestler" && o.value === 2));
+  ok(`${id}: e o terceiro com Atletismo lendário`,
+    exc.some((o) => (o.allOf ?? []).includes("feat:titan-wrestler")
+                 && (o.allOf ?? []).includes("proficiency:athletics:legendary")
+                 && o.value === 3));
+  ok(`${id}: nenhuma exceção rebaixa o limite impresso`,
+    exc.every((o) => o.value > (catalogo[id].targeting?.maxTargetSizeDiff ?? 1)));
+}
+
 // --- tradução ---------------------------------------------------------------
 const chaves = [];
 for (const [, a] of acoes) {

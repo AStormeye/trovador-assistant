@@ -192,7 +192,20 @@
       "maneuverTraits": [
         "grapple"
       ],
-      "maxTargetSizeDiff": 1
+      "maxTargetSizeDiff": 1,
+      "sizeDiffOverrides": [
+        {
+          "when": "feat:titan-wrestler",
+          "value": 2
+        },
+        {
+          "allOf": [
+            "feat:titan-wrestler",
+            "proficiency:athletics:legendary"
+          ],
+          "value": 3
+        }
+      ]
     },
     "resolution": {
       "via": [
@@ -276,7 +289,20 @@
       "maneuverTraits": [
         "shove"
       ],
-      "maxTargetSizeDiff": 1
+      "maxTargetSizeDiff": 1,
+      "sizeDiffOverrides": [
+        {
+          "when": "feat:titan-wrestler",
+          "value": 2
+        },
+        {
+          "allOf": [
+            "feat:titan-wrestler",
+            "proficiency:athletics:legendary"
+          ],
+          "value": 3
+        }
+      ]
     },
     "resolution": {
       "via": [
@@ -344,7 +370,20 @@
         "base": 1
       },
       "maneuverTraits": [],
-      "maxTargetSizeDiff": 1
+      "maxTargetSizeDiff": 1,
+      "sizeDiffOverrides": [
+        {
+          "when": "feat:titan-wrestler",
+          "value": 2
+        },
+        {
+          "allOf": [
+            "feat:titan-wrestler",
+            "proficiency:athletics:legendary"
+          ],
+          "value": 3
+        }
+      ]
     },
     "resolution": {
       "via": [
@@ -410,7 +449,20 @@
         "trip",
         "ranged-trip"
       ],
-      "maxTargetSizeDiff": 1
+      "maxTargetSizeDiff": 1,
+      "sizeDiffOverrides": [
+        {
+          "when": "feat:titan-wrestler",
+          "value": 2
+        },
+        {
+          "allOf": [
+            "feat:titan-wrestler",
+            "proficiency:athletics:legendary"
+          ],
+          "value": 3
+        }
+      ]
     },
     "resolution": {
       "via": [
@@ -492,7 +544,20 @@
       "maneuverTraits": [
         "disarm"
       ],
-      "maxTargetSizeDiff": 1
+      "maxTargetSizeDiff": 1,
+      "sizeDiffOverrides": [
+        {
+          "when": "feat:titan-wrestler",
+          "value": 2
+        },
+        {
+          "allOf": [
+            "feat:titan-wrestler",
+            "proficiency:athletics:legendary"
+          ],
+          "value": 3
+        }
+      ]
     },
     "resolution": {
       "via": [

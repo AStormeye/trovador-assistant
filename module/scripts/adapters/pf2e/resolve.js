@@ -19,7 +19,7 @@ import { aplicarEfeitoDaAcao } from "./effects.js";
 import { aguardarCura, cancelarCura } from "./healing.js";
 import { aplicarPorGrau } from "./outcomes.js";
 import { coberturaDisponivel, aplicarCobertura } from "./cover.js";
-import { montar } from "./mounted.js";
+import { montar, fundir } from "./mounted.js";
 
 /**
  * A ação registrada no sistema, aceitando as duas formas que o PF2e já usou:
@@ -364,6 +364,15 @@ export async function resolverAcao(ator, spec, alvos = []) {
         if (spec.mountAction && alvos?.[0]?.actor) {
           const r = await montar(ator, alvos[0].actor);
           if (r?.ok) ui.notifications?.info(t("Mounted.Mounted", { nome: alvos[0].actor.name }));
+          else if (r?.motivo) ui.notifications?.warn(r.motivo);
+        }
+
+        // FUNDIR-SE NO EIDOLON. Mesma ideia do Montar e com os papéis
+        // trocados: o alvo escolhido é o eidolon, e quem é escondido é quem
+        // clicou. Ver o comentário de `fundir`.
+        if (spec.meldAction && alvos?.[0]?.actor) {
+          const r = await fundir(ator, alvos[0].actor);
+          if (r?.ok) ui.notifications?.info(t("Mounted.Melded", { nome: alvos[0].actor.name }));
           else if (r?.motivo) ui.notifications?.warn(r.motivo);
         }
 

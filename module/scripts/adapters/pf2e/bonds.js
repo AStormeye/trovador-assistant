@@ -41,7 +41,7 @@ export function apagar() {
 }
 
 /** Os papéis que um vínculo pode ter. A ordem é a que aparece no seletor. */
-export const PAPEIS = ["mount", "companion", "familiar", "minion", "other"];
+export const PAPEIS = ["mount", "eidolon", "companion", "familiar", "minion", "other"];
 
 /** Rótulo traduzido de um papel. */
 export const rotuloDoPapel = (papel) =>

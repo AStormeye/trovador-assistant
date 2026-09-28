@@ -95,6 +95,11 @@ const SEM_EFEITO_DE_PROPOSITO = [
   "command-an-animal", // o resultado é uma instrução ao animal, não um efeito
   "mount",             // estado de mesa; o sistema não modela montaria
   "support",           // o benefício varia por tipo de companheiro, e o sistema não traz nenhum
+  // O efeito da fusão é SINTETIZADO pelo módulo (slug `trovador-fundido`), como
+  // o da montaria: o sistema não modela "duas fichas, uma token", então não há
+  // UUID de compêndio para apontar. Declarar um aqui seria apontar para algo que
+  // não existe.
+  "meld-into-eidolon",
 ];
 const semEfeito = Object.entries(acoes).filter(([, a]) => !a.effectUuid).map(([id]) => id);
 const inesperadas = semEfeito.filter((id) => !SEM_EFEITO_DE_PROPOSITO.includes(id));

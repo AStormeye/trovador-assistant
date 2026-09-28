@@ -161,5 +161,52 @@
     "regra": "'Requirements: You are adjacent to a creature that is at least one size larger than you and is willing to be your mount.' O módulo confere a adjacência e a disposição; o TAMANHO fica com a mesa — comparar categorias é fácil, mas uma montaria de tamanho igual com permissão do Mestre é caso comum demais para o módulo recusar. Montado: −2 de circunstância em Reflexos, a única ação de movimento que sobra ao cavaleiro é Montar (para desmontar), e ele ocupa TODOS os quadrados da montaria para efeito de ataques — o que importa para o alcance das manobras. Nada disso é automatizado pelo sistema nem por aqui: é estado de mesa. A mesma ação desmonta. RESOLVER esta ação com um alvo escolhido MONTA de verdade — esconde a token do bicho, aplica o efeito que o Shapeshift escuta e junta as posições. No teste de 28/09 ela mandava só o card do sistema e a token continuava lá; o card sozinho não é resposta a quem clicou em Montar com um alvo na mira.",
     "mountAction": true
   },
-  "_apoiar": "O Apoiar NÃO está aqui, e é decisão de desenho. Ele não é uma ação do personagem: quem age é o COMPANHEIRO, e o benefício cai no dono. Desenho do Will: o personagem marca o bicho no assistente e o painel aciona a habilidade DELE. Então o Apoiar virou uma faixa própria na coluna de ações, com o nome do companheiro marcado, em vez de uma linha no catálogo — que prometeria uma ação que o personagem não tem. Ver adapters/pf2e/companions.js."
+  "_apoiar": "O Apoiar NÃO está aqui, e é decisão de desenho. Ele não é uma ação do personagem: quem age é o COMPANHEIRO, e o benefício cai no dono. Desenho do Will: o personagem marca o bicho no assistente e o painel aciona a habilidade DELE. Então o Apoiar virou uma faixa própria na coluna de ações, com o nome do companheiro marcado, em vez de uma linha no catálogo — que prometeria uma ação que o personagem não tem. Ver adapters/pf2e/companions.js.",
+  "meld-into-eidolon": {
+    "label": "TROVADOR-ASSISTANT.Action.MeldIntoEidolon",
+    "enabled": true,
+    "traits": [
+      "summoner"
+    ],
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "meld-into-eidolon"
+      ],
+      "itemTypes": [
+        "feat",
+        "action"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "feat:meld-into-eidolon",
+        "label": "TROVADOR-ASSISTANT.Requirement.MeldFeat"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": false,
+      "enemyOnly": false,
+      "allowSelf": false,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "system-action",
+        "item"
+      ],
+      "action": "meld-into-eidolon"
+    },
+    "cooldowns": [],
+    "meldAction": true,
+    "regra": "Feat de Invocador de nível 1. 'You Manifest your Eidolon, but instead of summoning them into an adjacent open space, YOU BECOME THEM. While Manifested in this way, you use your eidolon's statistics, and you can't act except to direct the eidolon to unmanifest.' Duas fichas, uma token — a mesma máquina da montaria com os papéis TROCADOS: quem fica com a token é o EIDOLON, quem some é o invocador. A diferença que importa está na frase 'You can't be separately targeted while you are melded into the eidolon': o par NÃO pergunta quem leva o dano, a salvaguarda ou o efeito, porque o invocador não é alvo enquanto está lá dentro — vai tudo para o eidolon, com os atributos dele. Também não há penalidade de Reflexos: quem rola já é o eidolon. E não há limite de tamanho nem exigência de disposição, que são coisas de montaria. O módulo cobre o caso em que o eidolon JÁ está manifestado e adjacente, que é o único em que existem duas tokens para juntar; manifestar direto na fusão não tem token para esconder. A 0 PV o eidolon desmanifesta e deixa o corpo Inconsciente — o sistema já compartilha os PV dos dois, então a desfusão automática do par cobre isso."
+  }
 }

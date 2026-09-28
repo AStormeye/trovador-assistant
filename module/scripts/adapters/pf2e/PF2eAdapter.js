@@ -6,6 +6,7 @@
  */
 
 import { SystemAdapter } from "../../core/SystemAdapter.js";
+import { avaliar } from "../../core/condicoes.js";
 import { log, t, setting, SETTINGS } from "../../core/constants.js";
 import { medir, temLinhaDeEfeito } from "./distance.js";
 import { membros, tokensDe, universo, ehAliado, ehDisposto, reachDesarmado, alcanceDeManobra,
@@ -24,7 +25,8 @@ import { ehCompanheiro, companheirosVisiveis, companheiroDe, marcarCompanheiro,
          panoramaDoCompanheiro, acionarApoiar } from "./companions.js";
 import { vinculosDe, vincular, desvincular, candidatosAVinculo, PAPEIS, vinculoComPapel } from "./bonds.js";
 import { registrarMontaria, montar, desmontar, panoramaMontaria, parDe,
-         perguntarQuem, rolarSalvaguarda } from "./mounted.js";
+         perguntarQuem, rolarSalvaguarda, repararOcultacao,
+         MODO_EIDOLON } from "./mounted.js";
 import { SocketBridge } from "../../core/SocketBridge.js";
 import { CooldownRegistry } from "../../core/CooldownRegistry.js";
 
@@ -60,6 +62,7 @@ export class PF2eAdapter extends SystemAdapter {
       ["agarre", () => registrarAgarre()],
       ["cobertura", () => registrarCobertura()],
       ["montaria", () => registrarMontaria()],
+      ["reparo de ocultação", () => repararOcultacao()],
       ["bloqueio de imunidades", () => registrarBloqueios(this)],
     ];
 
@@ -294,6 +297,15 @@ export class PF2eAdapter extends SystemAdapter {
   async dismount(ator) {
     return SocketBridge.executeAsGM("montaria.desmontar", { atorUuid: ator?.uuid });
   }
+  /**
+   * Fundir-se no Eidolon. Os argumentos vão trocados de propósito: quem fica
+   * com a token é o eidolon, e o que é escondido é o invocador.
+   */
+  async meld(invocador, eidolon) {
+    return SocketBridge.executeAsGM("montaria.montar", {
+      cavaleiroUuid: eidolon?.uuid, montariaUuid: invocador?.uuid, modo: MODO_EIDOLON,
+    });
+  }
   async askWho(par, opcoes) { return perguntarQuem(par, opcoes); }
   async rollSave(ator, tipo, opcoes) { return rolarSalvaguarda(ator, tipo, opcoes); }
 
@@ -343,18 +355,33 @@ export class PF2eAdapter extends SystemAdapter {
       const c = CooldownRegistry.consultar(id, { origem: origemAtor, alvo: alvoAtor, adaptador: this });
       if (c.ativo) return { status: "immune", detalhe: c.detalhe, endsAt: c.endsAt };
     }
-    // Imunidade nativa do sistema (IWR), se a ação declarar um efeito.
+    // A partir daqui é IMUNIDADE DA CRIATURA, e ela tem regras próprias.
+    //
+    // Pedido do Will, e é uma decisão de jogo, não de interface: *"os jogadores
+    // não podem ver a imunidade da criatura, essa informação é só para o
+    // mestre... é normal eles perderem ação tentando fazer algo em criaturas
+    // imunes, os personagens não sabem dessa imunidade"*. O esqueleto não tem
+    // placa dizendo que é imune a mental. Descobrir isso custa uma ação, e esse
+    // custo é o jogo acontecendo.
+    //
+    // Então: para quem não é Mestre, nada disso existe. Para o Mestre, o motivo
+    // aparece e NÃO bloqueia — ele precisa poder resolver a ação perdida do
+    // jogador. As recargas lá em cima seguem bloqueando para todos, porque
+    // aquilo o personagem sabe: ele lembra que acabou de tratar aquele ferido.
+    if (!game.user?.isGM) return null;
+
     if (spec?.effectUuid && this.isImmuneTo(alvoAtor, spec.effectUuid)) {
-      return { status: "immune", detalhe: null, endsAt: null };
+      return { status: "immune", detalhe: null, endsAt: null, bloqueia: false };
     }
-    // Tamanho: as cinco manobras exigem alvo no máximo um degrau maior.
-    const limite = spec?.targeting?.maxTargetSizeDiff;
+    // Tamanho: as cinco manobras exigem alvo no máximo um degrau maior — e há
+    // feats que compram degraus a mais. Ver `limiteDeTamanho`.
+    const limite = this.limiteDeTamanho(spec, origemAtor);
     if (Number.isFinite(limite)) {
       const degraus = this.sizeGap(origemAtor, alvoAtor);
       if (degraus > limite) {
         return {
           status: "not-applicable",
-          detalhe: t("Target.Reason.TooLarge", { n: degraus }),
+          detalhe: t("Target.Reason.TooLarge", { n: degraus, limite }),
           endsAt: null,
         };
       }
@@ -367,6 +394,7 @@ export class PF2eAdapter extends SystemAdapter {
         status: "immune",
         detalhe: t("Target.Reason.ImmuneTrait", { traco: porTraco.join(", ") }),
         endsAt: null,
+        bloqueia: false,
       };
     }
     return null;
@@ -432,6 +460,35 @@ export class PF2eAdapter extends SystemAdapter {
     const pos = (a) => ordem.indexOf(a?.size ?? a?.system?.traits?.size?.value ?? "med");
     const i = pos(origemAtor), j = pos(alvoAtor);
     return (i < 0 || j < 0) ? 0 : j - i;
+  }
+
+  /**
+   * Quantos degraus de tamanho acima esta ação alcança, para ESTE personagem.
+   *
+   * O limite impresso é um, e existem exceções que compram mais — o Titan
+   * Wrestler, levantado pelo Will, é o caso claro: *"You can attempt to Disarm,
+   * Grapple, Reposition, Shove, or Trip creatures up to two sizes larger than
+   * you, or up to three sizes larger if you're legendary in Athletics"*.
+   * (Conferi no compêndio: esta edição do feat INCLUI Reposicionar, que a
+   * versão anterior não tinha. Foi por isso que fui ler em vez de assumir.)
+   *
+   * Por isso o limite não é um número no JSON: é um número com exceções
+   * declaradas ao lado, avaliadas pelas mesmas condições do resto do catálogo.
+   * O próximo feat que mexer nisto entra como dado, não como código — que é a
+   * diferença entre uma regra coberta e uma regra chumbada.
+   */
+  limiteDeTamanho(spec, origemAtor) {
+    const base = spec?.targeting?.maxTargetSizeDiff;
+    if (!Number.isFinite(base)) return null;
+    const ctx = { origem: origemAtor, adaptador: this };
+    let melhor = base;
+    for (const o of spec?.targeting?.sizeDiffOverrides ?? []) {
+      const vale = Array.isArray(o.allOf) ? o.allOf.every((w) => avaliar(w, ctx))
+                 : Array.isArray(o.anyOf) ? o.anyOf.some((w) => avaliar(w, ctx))
+                 : avaliar(o.when, ctx);
+      if (vale && Number.isFinite(o.value)) melhor = Math.max(melhor, o.value);
+    }
+    return melhor;
   }
 
   /** Shield Block (pedido 4). Ver o comentário longo em reactions.js. */

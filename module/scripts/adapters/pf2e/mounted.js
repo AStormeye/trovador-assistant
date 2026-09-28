@@ -46,6 +46,94 @@ import { vinculoComPapel, donoDe, apagar } from "./bonds.js";
 /** Slug do efeito que marca "montado". É por ele que o Shapeshift escuta. */
 export const SLUG_MONTADO = "trovador-montado";
 
+/** Slug do efeito que marca "fundido no eidolon" (Summoner). */
+export const SLUG_FUNDIDO = "trovador-fundido";
+
+/**
+ * Os dois modos do par.
+ *
+ * `montaria` — cavaleiro e montaria. A token que FICA é a do cavaleiro, e cada
+ * golpe pergunta quem leva, porque os dois são alvos separados.
+ *
+ * `eidolon` — Fundir-se no Eidolon, do Invocador. A token que fica é a do
+ * EIDOLON, e não há pergunta nenhuma: *"You can't be separately targeted while
+ * you are melded into the eidolon"*. O invocador não é um alvo, é um passageiro.
+ *
+ * A máquina é a mesma e a inversão é só de papéis, o que exige ler o registro
+ * com cuidado: quem carrega a marca `montado` é sempre **quem fica com a
+ * token**, e `montariaUuid` aponta sempre para **quem foi escondido**. No modo
+ * montaria isso é o cavaleiro apontando para o bicho; no modo eidolon é o
+ * eidolon apontando para o invocador. Os nomes dos campos vieram do primeiro
+ * caso e ficaram; a regra acima é o que vale.
+ */
+export const MODO_MONTARIA = "montaria";
+export const MODO_EIDOLON = "eidolon";
+
+/**
+ * ESCONDER uma token de verdade — e por que `hidden` sozinho não esconde.
+ *
+ * `hidden: true` tira a token dos jogadores e deixa o mestre vendo um fantasma
+ * por cima da token que ficou. A queixa do Will era essa, duas versões
+ * seguidas. Medido no Foundry 14 da mesa dele: o `alpha` do documento vai
+ * direto para o `alpha` do mesh, então `alpha: 0` apaga o desenho para todo
+ * mundo, mestre incluído — o que faltava era também calar o NOME e as BARRAS,
+ * que são filhos separados do objeto e continuam aparecendo no hover.
+ *
+ * Os três valores anteriores voltam ao desfazer. Guardar e devolver é o que
+ * separa "escondi" de "estraguei": quem pinta uma token a 0.6 e mostra o nome
+ * sempre quer as duas coisas de volta.
+ */
+async function esconder(tk) {
+  const NADA = CONST.TOKEN_DISPLAY_MODES.NONE;
+  const anterior = {
+    // Um 0 aqui só pode significar "já estava escondida" — guardá-lo devolveria
+    // a token invisível para sempre, e o erro barato é devolvê-la visível.
+    alpha: (tk.document.alpha ?? 1) || 1,
+    displayName: tk.document.displayName,
+    displayBars: tk.document.displayBars,
+  };
+  await tk.document.update(
+    { hidden: true, alpha: 0, displayName: NADA, displayBars: NADA },
+    { [FLAG_SCOPE]: { bypass: true } });
+  return anterior;
+}
+
+async function revelar(tk, anterior, extra = {}) {
+  const a = anterior ?? {};
+  await tk.document.update({
+    hidden: false,
+    alpha: (a.alpha ?? 1) || 1,
+    ...(Number.isInteger(a.displayName) ? { displayName: a.displayName } : {}),
+    ...(Number.isInteger(a.displayBars) ? { displayBars: a.displayBars } : {}),
+    ...extra,
+  }, { [FLAG_SCOPE]: { bypass: true } });
+}
+
+/**
+ * Conserta pares montados por versões anteriores a esta.
+ *
+ * O par da mesa do Will foi montado antes de `esconder` existir: o registro não
+ * tem `ocultacao`, e a token do bicho está lá, visível para o mestre. Pedir que
+ * ele desmonte e monte de novo para colher o conserto é transferir para a mesa
+ * um trabalho que é do código. Isto roda uma vez, no arranque do mestre.
+ */
+export async function repararOcultacao() {
+  if (!game.user?.isGM) return 0;
+  let consertados = 0;
+  for (const ator of game.actors ?? []) {
+    const reg = ator.flags?.[FLAG_SCOPE]?.montado;
+    if (!reg || reg.ocultacao) continue;
+    const tk = canvas?.tokens?.get(reg.tokenMontariaId)
+      ?? (await fromUuid(reg.montariaUuid))?.getActiveTokens?.(false, false)?.[0] ?? null;
+    if (!tk) continue;
+    const ocultacao = await esconder(tk);
+    await ator.update({ [`flags.${FLAG_SCOPE}.montado.ocultacao`]: ocultacao });
+    consertados++;
+    log.info(`ocultação reparada no par de ${ator.name} (montado por uma versão anterior)`);
+  }
+  return consertados;
+}
+
 /** Reentrância: enquanto isto é verdade, o módulo não intercepta a si mesmo. */
 let roteando = false;
 
@@ -77,10 +165,43 @@ export function cavaleiroDe(ator) {
  */
 export function parDe(ator) {
   const montado = montariaDe(ator);
-  if (montado) return { cavaleiro: ator, montaria: montado.montaria };
+  if (montado) {
+    return { cavaleiro: ator, montaria: montado.montaria, modo: montado.modo ?? MODO_MONTARIA };
+  }
   const cav = cavaleiroDe(ator);
-  if (cav) return { cavaleiro: cav, montaria: ator };
+  if (cav) {
+    return { cavaleiro: cav, montaria: ator,
+             modo: montariaDe(cav)?.modo ?? MODO_MONTARIA };
+  }
   return null;
+}
+
+/**
+ * Este par se PERGUNTA quem leva as coisas?
+ *
+ * Montaria sim: cavalo e cavaleiro são dois alvos numa token só, e decidir qual
+ * deles leva o golpe é justamente o que o pop-up existe para fazer.
+ *
+ * Eidolon não, e a regra é explícita: *"You can't be separately targeted while
+ * you are melded into the eidolon"*. O invocador não é alvo enquanto está lá
+ * dentro — perguntar seria oferecer uma escolha que a regra não dá, e a
+ * resposta certa já é a única que existe. O dano, a salvaguarda e o efeito vão
+ * para o eidolon porque é dele a token e são dele os atributos.
+ */
+export function parPergunta(par) {
+  return !!par && par.modo !== MODO_EIDOLON;
+}
+
+/**
+ * FUNDIR-SE NO EIDOLON — a mesma máquina, com os papéis trocados.
+ *
+ * *"You Manifest your Eidolon, but instead of summoning them into an adjacent
+ * open space, you become them."* Quem fica com a token é o EIDOLON; quem some é
+ * o invocador. É por isso que a chamada abaixo parece invertida e não está: o
+ * primeiro argumento é sempre quem fica, o segundo sempre quem é escondido.
+ */
+export function fundir(invocador, eidolon) {
+  return montar(eidolon, invocador, { modo: MODO_EIDOLON });
 }
 
 // ══ montar e desmontar ════════════════════════════════════════════════════
@@ -95,14 +216,18 @@ const tokenDe = (ator) => ator?.getActiveTokens?.(true, false)?.[0] ?? null;
  * Reflex saves while mounted"* (Player Core pg. 437). Era penalidade que
  * ninguém aplicava, e agora aplica sozinha.
  */
-function efeitoMontado(montaria) {
-  const slug = setting(SETTINGS.MOUNTED_SLUG, SLUG_MONTADO) || SLUG_MONTADO;
+function efeitoMontado(montaria, modo = MODO_MONTARIA) {
+  const eidolon = modo === MODO_EIDOLON;
+  const slug = eidolon ? SLUG_FUNDIDO
+    : (setting(SETTINGS.MOUNTED_SLUG, SLUG_MONTADO) || SLUG_MONTADO);
   return {
-    name: t("Mounted.EffectName", { nome: montaria?.name ?? "?" }),
+    name: t(eidolon ? "Mounted.MeldEffectName" : "Mounted.EffectName",
+      { nome: montaria?.name ?? "?" }),
     type: "effect",
     img: montaria?.img ?? "icons/svg/mystery-man.svg",
     system: {
-      description: { value: `<p>${t("Mounted.EffectText", { nome: montaria?.name ?? "?" })}</p>` },
+      description: { value: `<p>${t(eidolon ? "Mounted.MeldEffectText" : "Mounted.EffectText",
+        { nome: montaria?.name ?? "?" })}</p>` },
       duration: { value: -1, unit: "unlimited", expiry: null, sustained: false },
       start: { value: game.time.worldTime, initiative: game.combat?.combatant?.initiative ?? null },
       tokenIcon: { show: true },
@@ -110,7 +235,9 @@ function efeitoMontado(montaria) {
       traits: { value: [], rarity: "common" },
       level: { value: 1 },
       slug,
-      rules: [
+      // −2 em Reflexos é do cavaleiro montado. Fundir-se no eidolon não tem
+      // penalidade nenhuma: quem rola já é o eidolon, com os atributos dele.
+      rules: eidolon ? [] : [
         { key: "FlatModifier", selector: "reflex", type: "circumstance", value: -2,
           label: "TROVADOR-ASSISTANT.Mounted.ReflexPenalty" },
       ],
@@ -122,7 +249,7 @@ function efeitoMontado(montaria) {
  * MONTAR. Executado pelo GM eleito — esconder token e mexer em duas fichas não
  * é coisa que um jogador possa fazer sozinho.
  */
-export async function montar(cavaleiro, montaria) {
+export async function montar(cavaleiro, montaria, { modo = MODO_MONTARIA } = {}) {
   if (!cavaleiro || !montaria) return { ok: false, motivo: t("Mounted.Missing") };
   if (cavaleiro === montaria) return { ok: false, motivo: t("Mounted.Same") };
   if (montariaDe(cavaleiro)) return { ok: false, motivo: t("Mounted.Already") };
@@ -142,18 +269,10 @@ export async function montar(cavaleiro, montaria) {
   // era exatamente a queixa do Will. `alpha: 0` apaga o desenho para todo
   // mundo, mestre incluído; a opacidade anterior fica guardada no registro e
   // volta ao desmontar, porque quem pinta uma token a 0.6 quer ela a 0.6.
-  //
-  // O `|| 1` não é paranoia: na mesa do Will a token da montaria JÁ estava com
-  // alpha 0 antes desta versão existir (contorno manual da queixa). Guardar
-  // esse 0 faria o desmontar devolver a token invisível — para sempre, e sem
-  // aviso. Um 0 aqui só pode significar "já estava escondida", e o erro barato
-  // é devolvê-la visível.
-  const alphaAnterior = (tkMon.document.alpha ?? 1) || 1;
-
   await tkCav.document.update({ ...posBicho }, { [FLAG_SCOPE]: { bypass: true } });
-  await tkMon.document.update({ hidden: true, alpha: 0 }, { [FLAG_SCOPE]: { bypass: true } });
+  const ocultacao = await esconder(tkMon);
 
-  await cavaleiro.createEmbeddedDocuments("Item", [efeitoMontado(montaria)],
+  await cavaleiro.createEmbeddedDocuments("Item", [efeitoMontado(montaria, modo)],
     { [FLAG_SCOPE]: { bypass: true } });
 
   await cavaleiro.update({
@@ -162,7 +281,10 @@ export async function montar(cavaleiro, montaria) {
       tokenMontariaId: tkMon.id,
       cenaId: canvas?.scene?.id ?? null,
       posAnterior: posCavaleiro,
-      alphaAnterior,
+      ocultacao,
+      // Mantido só para os pares montados por versões anteriores.
+      alphaAnterior: ocultacao.alpha,
+      modo,
       quando: game.time.worldTime,
     },
   });
@@ -185,7 +307,7 @@ export async function desmontar(ator) {
   const { cavaleiro, montaria } = par;
 
   const registro = montariaDe(cavaleiro);
-  const alpha = registro?.alphaAnterior ?? 1;
+  const ocultacao = registro?.ocultacao ?? { alpha: registro?.alphaAnterior ?? 1 };
 
   const tkCav = tokenDe(cavaleiro);
   const tkMon = canvas?.tokens?.get(registro?.tokenMontariaId)
@@ -193,18 +315,17 @@ export async function desmontar(ator) {
 
   if (tkMon && tkCav) {
     const passo = canvas?.grid?.size ?? 100;
-    await tkMon.document.update({
-      hidden: false, alpha, x: tkCav.document.x, y: tkCav.document.y,
-    }, { [FLAG_SCOPE]: { bypass: true } });
+    await revelar(tkMon, ocultacao, { x: tkCav.document.x, y: tkCav.document.y });
     // O cavaleiro sai para um quadrado ao lado, como manda a ação Montar
     // ("moving off the mount into a space adjacent to it").
     await tkCav.document.update({ x: tkCav.document.x + passo },
       { [FLAG_SCOPE]: { bypass: true } });
   } else if (tkMon) {
-    await tkMon.document.update({ hidden: false, alpha }, { [FLAG_SCOPE]: { bypass: true } });
+    await revelar(tkMon, ocultacao);
   }
 
-  const slug = setting(SETTINGS.MOUNTED_SLUG, SLUG_MONTADO) || SLUG_MONTADO;
+  const slug = registro?.modo === MODO_EIDOLON ? SLUG_FUNDIDO
+    : (setting(SETTINGS.MOUNTED_SLUG, SLUG_MONTADO) || SLUG_MONTADO);
   const efeitos = (cavaleiro.itemTypes?.effect ?? []).filter((e) => (e.slug ?? e.system?.slug) === slug);
   if (efeitos.length) {
     await cavaleiro.deleteEmbeddedDocuments("Item", efeitos.map((e) => e.id),
@@ -281,7 +402,8 @@ function envolverDano() {
   const desviar = async function (original, params) {
     if (roteando || !setting(SETTINGS.MOUNTED_PROMPT_DAMAGE, true)) return original(params);
     const par = parDe(this);
-    if (!par) return original(params);
+    // Fundido no eidolon não pergunta: o invocador não é alvo separado.
+    if (!parPergunta(par)) return original(params);
     // Cura não se divide: quem foi curado foi curado.
     const bruto = params?.damage;
     const negativo = typeof bruto === "number" ? bruto < 0 : (bruto?.total ?? 0) < 0;
@@ -371,11 +493,12 @@ function registrarEfeitos() {
 
     const ator = item.parent;
     const par = ator ? parDe(ator) : null;
-    if (!par) return true;
+    if (!parPergunta(par)) return true;
 
-    // O efeito que marca "montado" nunca pergunta nada sobre si mesmo.
+    // Os efeitos que marcam o próprio par nunca perguntam nada sobre si mesmos.
     const slug = setting(SETTINGS.MOUNTED_SLUG, SLUG_MONTADO) || SLUG_MONTADO;
-    if ((item.slug ?? item.system?.slug) === slug) return true;
+    const meu = item.slug ?? item.system?.slug;
+    if (meu === slug || meu === SLUG_FUNDIDO) return true;
 
     // Cancelar aqui e recriar depois é o único caminho: o gancho é síncrono e
     // a pergunta não é.
@@ -427,7 +550,7 @@ function registrarSalvaguardas() {
 
       const ator = msg.actor ?? ChatMessage.getSpeakerActor?.(msg.speaker ?? {});
       const par = ator ? parDe(ator) : null;
-      if (!par) return;
+      if (!parPergunta(par)) return;
       // Só quem controla a ficha decide; senão quatro clientes perguntam juntos.
       if (!ator.isOwner) return;
 
@@ -514,7 +637,7 @@ export function registrarMontaria() {
   SocketBridge.register("montaria.montar", async (p) => {
     const cav = await fromUuid(p.cavaleiroUuid);
     const mon = await fromUuid(p.montariaUuid);
-    return montar(cav, mon);
+    return montar(cav, mon, { modo: p.modo ?? MODO_MONTARIA });
   });
   SocketBridge.register("montaria.desmontar", async (p) => {
     const ator = await fromUuid(p.atorUuid);

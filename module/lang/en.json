@@ -142,7 +142,8 @@
     "Requirement": {
       "FreeHand": "needs at least one hand free",
       "FreeHandOrGrabbing": "needs a free hand, or to already be holding the target",
-      "FreeHandOrWeapon": "needs a free hand, or a weapon with the maneuver's trait"
+      "FreeHandOrWeapon": "needs a free hand, or a weapon with the maneuver's trait",
+      "MeldFeat": "needs the Meld into Eidolon feat"
     },
     "Target": {
       "Reason": {
@@ -151,7 +152,7 @@
         "Unwilling": "not a willing target",
         "Immune": "currently immune to this effect",
         "ImmuneTrait": "immune to {traco} — this action does nothing to them",
-        "TooLarge": "too large — at most one size larger than you, and this one is {n} larger",
+        "TooLarge": "too large — at most {limite} size(s) larger than you, and this one is {n} larger",
         "NotApplicable": "this effect would do nothing here",
         "AlreadyAffected": "already under this effect",
         "Harmful": "this action would harm this target",
@@ -187,7 +188,8 @@
       "Parry": "Parry",
       "TakeCover": "Take Cover",
       "CommandAnAnimal": "Command an Animal",
-      "Mount": "Mount"
+      "Mount": "Mount",
+      "MeldIntoEidolon": "Meld into Eidolon"
     },
     "Cooldown": {
       "TreatWounds": "Treat Wounds",
@@ -442,7 +444,8 @@
         "companion": "animal companion",
         "familiar": "familiar",
         "minion": "minion",
-        "other": "other"
+        "other": "other",
+        "eidolon": "eidolon"
       }
     },
     "Mounted": {
@@ -480,7 +483,10 @@
         "fortitude": "Fortitude",
         "reflex": "Reflex",
         "will": "Will"
-      }
+      },
+      "MeldEffectName": "Melded into {nome}",
+      "MeldEffectText": "You are melded into {nome}. You use their statistics, you can't act except to direct them to unmanifest, and you can't be separately targeted.",
+      "Melded": "Melded into {nome}."
     }
   }
 }

@@ -133,5 +133,40 @@ ok("a palavra fora do bloco Special NÃO conta",
   !temHabilidadeMount(bicho("Y", "animal-companion", [],
     "<p>Este bicho odeia quem tenta mount nele.</p><p><strong>Special</strong> ferocity</p>")));
 
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+// `fileURLToPath` e não `.pathname`: o caminho deste projeto tem espaços e
+// acentos, e `.pathname` devolve a forma percent-encoded, que o fs não abre.
+const lerArquivo = (rel, json) => {
+  const txt = fs.readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
+  return json ? JSON.parse(txt) : txt;
+};
+
+// --- Fundir-se no Eidolon ---------------------------------------------------
+// Mesma máquina da montaria com os papéis trocados. O que este teste protege é
+// a diferença que importa: a fusão NÃO pergunta quem leva o dano, porque a
+// regra diz "You can't be separately targeted while you are melded into the
+// eidolon". Se alguém um dia copiar a montaria por inteiro para cá, esta linha
+// é que vai reclamar.
+{
+  const taticas = lerArquivo("../module/data/catalog/tactics.json", true);
+  const meld = taticas["meld-into-eidolon"];
+  ok("o catálogo tem Fundir-se no Eidolon", !!meld);
+  ok("ele exige o feat", (meld?.requirements ?? []).some((r) => r.when === "feat:meld-into-eidolon"));
+  ok("ele aciona a fusão", meld?.meldAction === true);
+  ok("ele NÃO é uma ação de montaria", meld?.mountAction !== true);
+  ok("ele não limita tamanho (isso é coisa de montaria)",
+    meld?.targeting?.maxTargetSizeDiff === undefined);
+  ok("a regra registra que o par não pergunta nada",
+    /separately targeted|não pergunta/i.test(meld?.regra ?? ""));
+
+  const fonte = lerArquivo("../module/scripts/adapters/pf2e/mounted.js", false);
+  ok("existe a guarda parPergunta", /export function parPergunta/.test(fonte));
+  ok("os três interceptadores usam a guarda",
+    (fonte.match(/parPergunta\(/g) ?? []).length >= 4);
+  ok("a fusão não aplica a penalidade de Reflexos da montaria",
+    /rules: eidolon \? \[\]/.test(fonte));
+}
+
 console.log(falhas ? `\n${falhas} FALHA(S)` : "\ntudo certo");
 process.exit(falhas ? 1 : 0);

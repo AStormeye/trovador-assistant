@@ -251,7 +251,13 @@ export function resolver(origemToken, targeting = {}, opcoes = {}) {
     if (extra?.status) problemas.push(extra.status);
 
     const status = ORDEM.find((s) => problemas.includes(s)) ?? STATUS.ELEGIVEL;
-    const bloqueado = status === STATUS.FORA_DE_ALCANCE ? imporAlcance : status !== STATUS.ELEGIVEL;
+    // `bloqueia: false` é a saída para um motivo que se INFORMA sem impedir.
+    // Nasceu da imunidade da criatura: o Will foi claro — o personagem não sabe
+    // que o esqueleto é imune a mental, e perder a ação tentando é jogo. O
+    // painel do Mestre escreve o porquê; o botão continua clicável.
+    const bloqueado = status === STATUS.FORA_DE_ALCANCE ? imporAlcance
+      : (extra?.bloqueia === false && status === extra.status) ? false
+      : status !== STATUS.ELEGIVEL;
 
     candidatos.push({
       token,
