@@ -558,6 +558,22 @@ async function montarFonte(definicao, { origem, alvo, item, comeco }) {
     fonte = await fonteSintetica(definicao, comeco ?? game.time.worldTime, item);
   }
   fonte._id = null;
+
+  // A ARTE DECLARADA VALE PARA OS DOIS CAMINHOS.
+  //
+  // Achado na mesa, 1.4.5 recém-instalada: as artes só apareciam nos efeitos
+  // SINTETIZADOS. As três recargas que têm `effectUuid` — Tratar Ferimentos,
+  // Medicina de Batalha, Escudo — vêm prontas do compêndio e nunca passam pelo
+  // `iconeDe`, então continuavam com o ícone do sistema. A imunidade ao Tratar
+  // Ferimentos ficava com o desenho do saco de dormir, que é o ícone da própria
+  // ação — exatamente a confusão que as artes vieram desfazer, só que na outra
+  // metade do problema.
+  //
+  // O que se copia do compêndio é uma CÓPIA que vai para a ficha; trocar o
+  // ícone dela não toca no compêndio. E a regra é a mesma da fila do `iconeDe`:
+  // declarar um `img` é escolha deliberada de quem escreveu a definição.
+  if (definicao.img && !iconesRuins.has(definicao.img)) fonte.img = definicao.img;
+
   fonte.system.context = {
     origin: {
       actor: origem?.uuid ?? null,

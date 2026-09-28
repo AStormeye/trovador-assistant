@@ -27,6 +27,29 @@ não sabemos, porque tudo que foi testado até aqui foi testado como mestre.
 
 ## Achados / pendências
 
+- **1.4.6 (2026-09-28) — dois defeitos meus, a mesma família: código certo, no
+  lugar errado.**
+  (a) O bloco de tamanho escorregou para DEPOIS do portão `if (!isGM)` na
+  1.4.5, e o jogador parou de ver "grande demais". A fronteira ali separa
+  **o que o personagem sabe** (recarga: ele lembra que tratou; tamanho: ele vê
+  a Bulette) do **que ele não tem como saber** (imunidade da criatura). Um
+  teste estático agora tranca a ordem, porque este defeito não quebra nada,
+  não aparece no log, só some da tela.
+  (b) As artes só pegavam nos efeitos SINTETIZADOS. As três recargas com
+  `effectUuid` vêm prontas do compêndio e nunca passam pelo `iconeDe`: a
+  imunidade ao Tratar Ferimentos ficava com o ícone do saco de dormir, que é o
+  da própria ação — a mesma confusão que as artes vieram desfazer, na metade
+  do problema que eu não tinha olhado.
+- **A régua enxerga elevação, e com a diagonal do PF2e (confirmado em mesa).**
+  Manticore a 25 pés de distância e 25 de altura = **35 pés** pelo módulo
+  (5,10,5,10,5), contra 37,5 da régua genérica do Foundry. Fora do alcance de
+  30 pés do Desmoralizar, corretamente. Nunca tínhamos testado elevação.
+- **Sem falso positivo de imunidade por traço:** o Will-o'-Wisp é imune a
+  `magic` e o Desmoralizar seguiu sendo oferecido contra ele. O traço da ação é
+  mental, não mágico — a precisão do predicado se sustenta nos dois sentidos.
+- **A marca foi conferida na tela** (máscara resolvida, `currentColor`
+  aplicado). Era o único item da 1.4.5 cujo defeito seria silencioso.
+
 - **1.4.5 (2026-09-28) — as artes entraram, e a ordem de escolha do ícone
   estava contra elas.** O `img` declarado era o TERCEIRO da fila, atrás do item
   que foi usado: a imunidade ao Escudo sempre ficaria com o ícone do Escudo, e

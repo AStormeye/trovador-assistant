@@ -355,6 +355,25 @@ export class PF2eAdapter extends SystemAdapter {
       const c = CooldownRegistry.consultar(id, { origem: origemAtor, alvo: alvoAtor, adaptador: this });
       if (c.ativo) return { status: "immune", detalhe: c.detalhe, endsAt: c.endsAt };
     }
+    // TAMANHO — e esta ordem é o ponto. O bloco estava depois do portão do
+    // Mestre, então o jogador nunca via "grande demais": defeito meu, e do tipo
+    // que só aparece com um alvo enorme na cena. Tamanho NÃO é conhecimento
+    // oculto. O personagem olha para a Bulette e vê que ela é gigante; recusar
+    // a manobra sem dizer por quê seria esconder dele o que os olhos dele já
+    // sabem. A imunidade é o contrário, e é por isso que ela fica do outro lado
+    // do portão.
+    const limite = this.limiteDeTamanho(spec, origemAtor);
+    if (Number.isFinite(limite)) {
+      const degraus = this.sizeGap(origemAtor, alvoAtor);
+      if (degraus > limite) {
+        return {
+          status: "not-applicable",
+          detalhe: t("Target.Reason.TooLarge", { n: degraus, limite }),
+          endsAt: null,
+        };
+      }
+    }
+
     // A partir daqui é IMUNIDADE DA CRIATURA, e ela tem regras próprias.
     //
     // Pedido do Will, e é uma decisão de jogo, não de interface: *"os jogadores
@@ -372,19 +391,6 @@ export class PF2eAdapter extends SystemAdapter {
 
     if (spec?.effectUuid && this.isImmuneTo(alvoAtor, spec.effectUuid)) {
       return { status: "immune", detalhe: null, endsAt: null, bloqueia: false };
-    }
-    // Tamanho: as cinco manobras exigem alvo no máximo um degrau maior — e há
-    // feats que compram degraus a mais. Ver `limiteDeTamanho`.
-    const limite = this.limiteDeTamanho(spec, origemAtor);
-    if (Number.isFinite(limite)) {
-      const degraus = this.sizeGap(origemAtor, alvoAtor);
-      if (degraus > limite) {
-        return {
-          status: "not-applicable",
-          detalhe: t("Target.Reason.TooLarge", { n: degraus, limite }),
-          endsAt: null,
-        };
-      }
     }
     // Imunidade pelos TRAÇOS da ação: é o que faz Desmoralizar não pegar num
     // esqueleto. Ver o comentário longo em `imuneAosTracos`.

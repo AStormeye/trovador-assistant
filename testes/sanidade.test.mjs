@@ -156,5 +156,42 @@ ok(`as ${chaves.size} chaves de i18n do código existem nos dois idiomas`,
   }
 }
 
+// ── 9. o que o jogador pode saber, e em que ordem ─────────────────────────
+//
+// `checkApplicability` tem duas metades com regras de visibilidade OPOSTAS, e
+// a fronteira entre elas é uma linha só — `if (!game.user?.isGM) return null`.
+//
+// Antes dela: coisas que o PERSONAGEM sabe. A recarga (ele lembra que acabou de
+// tratar aquele ferido) e o TAMANHO (ele olha para a Bulette e vê que ela é
+// gigante). Depois dela: a imunidade da criatura, que ninguém tem como saber
+// sem tentar — e perder a ação tentando é o jogo acontecendo.
+//
+// Na 1.4.5 o bloco de tamanho escorregou para DEPOIS do portão e o jogador
+// parou de ver "grande demais". Não quebrou nada, não apareceu no log: só some.
+// Este teste existe porque essa é a forma do defeito aqui.
+{
+  const fonte = fs.readFileSync(
+    fileURLToPath(new URL("../module/scripts/adapters/pf2e/PF2eAdapter.js", import.meta.url)), "utf8");
+  const corpo = fonte.slice(fonte.indexOf("checkApplicability(alvoAtor"));
+  const fim = corpo.indexOf("\n  }");
+  const f = corpo.slice(0, fim);
+
+  const onde = (agulha) => f.indexOf(agulha);
+  const portao = onde("!game.user?.isGM");
+  ok("o portão do Mestre existe em checkApplicability", portao > 0);
+  ok("as recargas são avaliadas ANTES do portão (o personagem sabe delas)",
+    onde("spec?.cooldowns") > 0 && onde("spec?.cooldowns") < portao);
+  ok("o TAMANHO é avaliado antes do portão (o personagem vê o tamanho do alvo)",
+    onde("limiteDeTamanho") > 0 && onde("limiteDeTamanho") < portao);
+  ok("a imunidade por traço fica DEPOIS do portão (o personagem não sabe dela)",
+    onde("imuneAosTracos") > portao);
+  ok("a imunidade por efeito fica depois do portão",
+    onde("spec?.effectUuid") > portao);
+  ok("as imunidades da criatura não bloqueiam o alvo",
+    (f.slice(portao).match(/bloqueia: false/g) ?? []).length === 2);
+  ok("o tamanho, esse, BLOQUEIA",
+    !f.slice(onde("limiteDeTamanho"), portao).includes("bloqueia: false"));
+}
+
 console.log(falhas ? `\n${falhas} FALHA(S)` : "\ntudo certo");
 process.exit(falhas ? 1 : 0);

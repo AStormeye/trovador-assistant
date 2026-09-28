@@ -2,6 +2,46 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.4.6] — 2026-09-28
+Rodada com a 1.4.5 na mesa, combate novo, treze criaturas — uma delas a 25 pés
+de altura. Dois defeitos meus, os dois da mesma família: o código estava certo
+e no lugar errado.
+
+### Corrigido
+- **O tamanho ficou do lado errado do portão do Mestre.** Na 1.4.5 o bloco que
+  reprova alvo grande demais escorregou para DEPOIS do `if (!game.user.isGM)`,
+  e com isso o jogador parou de ver "grande demais" — a Bulette aparecia
+  apenas como fora de alcance. Tamanho **não é conhecimento oculto**: o
+  personagem olha para ela e vê que é gigante, e recusar a manobra sem dizer
+  por quê esconde dele o que os olhos dele já sabem. A imunidade é o contrário,
+  e é por isso que ela fica do outro lado. Um teste novo agora tranca a ordem
+  das duas metades, porque este defeito não quebra nada nem aparece no log —
+  a linha simplesmente some.
+- **As artes só apareciam em metade das recargas.** As três que têm
+  `effectUuid` — Tratar Ferimentos, Medicina de Batalha, Escudo — vêm prontas
+  do compêndio e nunca passam pela fila de ícones, então continuavam com o
+  desenho do sistema: a imunidade ao Tratar Ferimentos ficava com o ícone do
+  saco de dormir, que é o da própria ação. Era a mesma confusão que as artes
+  vieram desfazer, na metade do problema que eu não tinha olhado. O que se
+  copia do compêndio é uma cópia que vai para a ficha; trocar o ícone dela não
+  toca no compêndio.
+
+### Confirmado em mesa
+- **A régua enxerga elevação, e com a diagonal do Pathfinder.** A Manticore a
+  25 pés de distância e 25 de altura foi medida como **35 pés** — que é a conta
+  do PF2e (5, 10, 5, 10, 5), não os 37,5 que a régua genérica do Foundry dá.
+  Ela fica fora do alcance de 30 pés do Desmoralizar, corretamente.
+- **A marca renderiza e é tingida.** Máscara resolvida, `currentColor`
+  aplicado, o alaúde legível no cabeçalho da ficha. Era o único item da 1.4.5
+  cujo defeito seria silencioso.
+- **O painel do jogador não vazou uma imunidade sequer**, e o requisito de mão
+  livre barrou as quatro manobras com a mensagem certa.
+- **Nenhum falso positivo de imunidade por traço**: o Will-o'-Wisp é imune a
+  `magic` e o Desmoralizar continuou oferecido contra ele, que é o certo — o
+  traço da ação é mental, não mágico.
+- **"Nada em vigor" sumiu quando há selos**, e as três seções aparecem na ordem
+  alfabética pedida.
+
 ## [1.4.5] — 2026-09-28
 As artes entraram. O módulo deixa de pedir emprestado o ícone de quem causou a
 coisa e passa a ter os seus.
