@@ -13,12 +13,29 @@ próximo agente lê.
 | 2 | TimeService + Diagnostics | **concluída** | 2026-09-24 | Claude |
 | 3 | TargetResolver (pedido 1) | **concluída** | 2026-09-24 | Claude |
 | 4 | CooldownRegistry (pedidos 3 e 4) + painel | **concluída** | 2026-09-24 | Claude |
-| 5 | ActionCatalog + ResolutionEngine + AssistDialog (pedido 2) | **em andamento** (0.5.0, teste em mesa pendente) | 2026-09-24 | Claude |
-| 6 | PendingQueue + PendingPanel (pedido 6) | pendente | | |
-| 7 | Ampliação do catálogo | pendente | | |
-| 8 | Testes, polimento, empacotamento | pendente | | |
+| 5 | ActionCatalog + ResolutionEngine + AssistDialog (pedido 2) | **concluída** (fechada em mesa na 1.0.0) | 2026-09-26 | Claude |
+| 6 | PendingQueue + PendingPanel (pedido 6) | **pendente — é o próximo** | | |
+| 7 | Ampliação do catálogo | **em andamento** (28 ações, 8 arquivos) | 2026-09-28 | Claude |
+| 8 | Testes, polimento, empacotamento | **em andamento** (10 testes verdes; bateria de jogador entregue e **nunca rodada**) | 2026-09-28 | Claude |
+
+**Onde paramos (2026-09-28, 1.4.2).** Cinco dos seis pedidos originais estão de
+pé e testados em mesa. Falta a **FASE 6**: as atividades de exploração de 10
+minutos que ficam suspensas até o relógio andar — o pedido 6, o único dos seis
+que nunca foi construído. E falta **rodar a bateria de jogador**
+(`research/TESTE_JOGADOR.js`), entregue na 1.3.0: ela é a única coisa que ainda
+não sabemos, porque tudo que foi testado até aqui foi testado como mestre.
 
 ## Achados / pendências
+
+- **1.4.2 (2026-09-28) — dois ajustes de mesa na montaria.** A token do bicho
+  agora some de verdade: `hidden` tira a token dos jogadores, mas o mestre
+  continuava vendo um fantasma translúcido por cima da token montada, e a
+  correção é `alpha: 0` com a opacidade anterior guardada no registro do par
+  (desmontar devolve o valor guardado, não um `1` chutado). E o pop-up de dano
+  ganhou "Os dois": o dano assumia que todo acerto escolhe um só, o que é falso
+  para área. Com os dois escolhidos, **cada um recebe a rolagem inteira e
+  resolve o IWR dele** — que é exatamente a razão de a interceptação acontecer
+  antes do cálculo de resistências.
 
 - **1.4.1 (2026-09-28) — o defeito mais caro do projeto, e a lição estrutural.**
   Uma linha errada no registro do libWrapper (`${classe.name}` em vez de um
