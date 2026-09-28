@@ -27,6 +27,33 @@ não sabemos, porque tudo que foi testado até aqui foi testado como mestre.
 
 ## Achados / pendências
 
+- **A BATERIA DE JOGADOR FOI RODADA (2026-09-28), e passou.** Primeira vez em
+  todo o projeto que o módulo foi testado de dentro de um cliente que não é o
+  do Mestre — conta do Biel, personagem Rih'la, cena "Mar de Areia - Regional",
+  módulo 1.4.1. **Zero falhas.** O que ficou provado, e que nenhum teste de
+  Mestre conseguia provar: um jogador **aplica e remove** uma imunidade na
+  ficha de um aliado que não é dele (Dédalo Sarapau) — socketlib e GM eleito
+  funcionam de ponta a ponta; a lista de alvos **não vazou** nenhum token que
+  o jogador não enxerga; a ferramenta do Mestre **não aparece** no menu dele; e
+  o botão "Assistant" está no cabeçalho da ficha, com o nome escrito, ao lado
+  do "Shapeshift". Sem escrita sem Mestre conectado: o `activeGM` estava nulo
+  no começo e a própria bateria apontou isso como limite antes de qualquer
+  teste — o aviso funciona.
+- **Três coisas que só apareceram porque o teste rodou num cliente de jogador.**
+  (a) A token da montaria já estava com `alpha: 0` na mesa — contorno manual da
+  queixa do fantasma — e a 1.4.2, como eu a tinha escrito, **guardaria esse 0 e
+  devolveria a montaria invisível para sempre** ao desmontar. (b) A CD era
+  calculada para todos e escondida só no desenho: o número ia no contexto do
+  cliente do jogador, a um F12 de distância. (c) O caminho da exploração não
+  era testável — só o painel o alcançava, e só quando a cena não tinha token do
+  personagem, condição que nenhuma bateria monta. Os três estão corrigidos na
+  1.4.2, e o terceiro virou `api.targets.resolveInParty`, exercitado ao vivo:
+  sete membros do grupo, distância 0, todos elegíveis.
+- **O que a bateria NÃO cobriu e continua em aberto.** Resolver uma ação de
+  verdade pelo painel, como jogador, num aliado que não é dele, e ver a cura e
+  a imunidade entrarem — falta fazer com o olho. E a CD: não havia inimigo na
+  cena, então a linha "CD ?" nunca chegou a ser desenhada.
+
 - **1.4.2 (2026-09-28) — dois ajustes de mesa na montaria.** A token do bicho
   agora some de verdade: `hidden` tira a token dos jogadores, mas o mestre
   continuava vendo um fantasma translúcido por cima da token montada, e a

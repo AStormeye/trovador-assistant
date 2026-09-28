@@ -168,8 +168,12 @@ export class AssistPanel extends ApplicationV2 {
     // Lido UMA vez por alvo, aqui: `dc.value` é getter computado, e chamá-lo no
     // desenho seria refazer a soma a cada redesenho do painel.
     const cdSlug = spec?.resolution?.dc ?? null;
+    // A CD do jogador não é só escondida no desenho: ela não é CALCULADA.
+    // Esconder no HTML deixa o número no contexto do cliente, a um F12 de
+    // distância — e um segredo que viaja não é segredo. O Mestre calcula; o
+    // jogador recebe um objeto vazio e o desenho escreve "CD ?".
     const cds = {};
-    if (cdSlug && alvos) {
+    if (cdSlug && alvos && game.user.isGM) {
       for (const c of alvos.candidatos) cds[c.tokenId] = adaptador?.targetDC?.(c.actor, cdSlug) ?? null;
     }
 

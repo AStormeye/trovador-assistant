@@ -19,6 +19,21 @@ o par montado.
   **cada um recebe a rolagem inteira e resolve o IWR dele** — que é a razão de
   a interceptação acontecer antes do cálculo de resistências, e não depois. Com
   um só escolhido nada mudou.
+- **`api.targets.resolveInParty`.** O caminho da exploração só era alcançável
+  pelo painel, e o painel só entra nele quando o personagem não tem token na
+  cena — uma condição que nenhuma bateria consegue montar. Exposto na API, ele
+  passou a ser testável, e foi testado: sete membros, distância 0, elegíveis.
+
+### Corrigido (do primeiro teste rodado num cliente de JOGADOR)
+- **Guardar `alpha: 0` seria uma armadilha.** A token da montaria na mesa do
+  Will já estava com opacidade 0 antes desta versão existir — contorno manual
+  da queixa. Guardar esse 0 como "opacidade anterior" faria o desmontar
+  devolver a token **invisível para sempre**, sem aviso. Um 0 ali só pode
+  significar "já estava escondida", então ele vira 1.
+- **A CD não é mais calculada para quem não pode vê-la.** Ela era computada
+  para todo mundo e escondida só no desenho — ou seja, o número ia no contexto
+  do cliente, a um F12 de distância. Um segredo que viaja não é segredo. Agora
+  só o Mestre calcula; o jogador recebe vazio e o desenho escreve "CD ?".
 
 ## [1.4.1] — 2026-09-28
 Uma linha errada na 1.4.0 derrubou metade do módulo em silêncio. Esta versão

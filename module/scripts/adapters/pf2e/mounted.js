@@ -142,7 +142,13 @@ export async function montar(cavaleiro, montaria) {
   // era exatamente a queixa do Will. `alpha: 0` apaga o desenho para todo
   // mundo, mestre incluído; a opacidade anterior fica guardada no registro e
   // volta ao desmontar, porque quem pinta uma token a 0.6 quer ela a 0.6.
-  const alphaAnterior = tkMon.document.alpha ?? 1;
+  //
+  // O `|| 1` não é paranoia: na mesa do Will a token da montaria JÁ estava com
+  // alpha 0 antes desta versão existir (contorno manual da queixa). Guardar
+  // esse 0 faria o desmontar devolver a token invisível — para sempre, e sem
+  // aviso. Um 0 aqui só pode significar "já estava escondida", e o erro barato
+  // é devolvê-la visível.
+  const alphaAnterior = (tkMon.document.alpha ?? 1) || 1;
 
   await tkCav.document.update({ ...posBicho }, { [FLAG_SCOPE]: { bypass: true } });
   await tkMon.document.update({ hidden: true, alpha: 0 }, { [FLAG_SCOPE]: { bypass: true } });

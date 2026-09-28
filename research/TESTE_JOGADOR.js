@@ -262,8 +262,45 @@
     const membros = ad.partyMembers?.(ator) ?? [];
     ok("o grupo foi encontrado", membros.length > 0, `${membros.length} membros`);
     ok("o painel abre pelo token do grupo", !!api().open?.(ator));
+    T.exploracaoCrua();
     nota("no painel: o cabeçalho tem de mostrar SEU nome com a etiqueta de exploração, " +
          "e cada companheiro tem de aparecer como 'adjacente' em vez de uma distância.");
+    return true;
+  };
+
+  /**
+   * O caminho de exploração SEM depender da cena.
+   *
+   * `TJ.exploracao()` acima só testa o modo quando a cena colabora: o
+   * personagem não pode ter token nela. Isso é raro e não se monta de propósito
+   * — na primeira rodada desta bateria (28/09) a cena regional tinha token de
+   * todo mundo, e o modo exploração simplesmente não foi testado. Agora o
+   * resolvedor é chamado direto pela API, e a cena deixa de ter voto.
+   */
+  T.exploracaoCrua = () => {
+    const ator = meuAtor(); if (!ator) return false;
+    const ad = api().adapter;
+    const membros = ad.partyMembers?.(ator) ?? [];
+    const spec = api().catalog.paraAtor(ator, ad).find((x) => x.ok)?.spec;
+    if (!spec || !membros.length) return nota("sem grupo ou sem ação: pulei o teste cru de exploração.");
+    if (typeof api().targets.resolveInParty !== "function") {
+      return nota("este módulo é anterior à 1.4.2 e não expõe resolveInParty; pulei.");
+    }
+    try {
+      const r = api().targets.resolveInParty(ator, membros, spec.targeting ?? {}, { spec });
+      console.table(r.candidatos.map((c) => ({
+        alvo: c.name, distância: c.isSelf ? "você" : c.distance,
+        estado: c.status, bloqueado: c.blocked ? "sim" : "não",
+      })));
+      ok("o resolvedor de exploração devolveu o grupo inteiro",
+        r.candidatos.length === membros.length, `${r.candidatos.length} de ${membros.length}`);
+      ok("todos vieram como adjacentes (distância 0)",
+        r.candidatos.every((c) => c.distance === 0 && c.naParty));
+      ok("você está na lista, marcado como você mesmo",
+        r.candidatos.some((c) => c.isSelf));
+    } catch (err) {
+      ok("o resolvedor de exploração respondeu", false, err?.message ?? String(err));
+    }
     return true;
   };
 
@@ -363,7 +400,7 @@
   peças avulsas:
   TJ.ambiente()  TJ.entradas()  TJ.catalogo()
   TJ.alvos()     TJ.alvos("treat-wounds")
-  TJ.cd()        TJ.exploracao()
+  TJ.cd()        TJ.exploracao()   TJ.exploracaoCrua()
   TJ.relatorio()              imprime e COPIA o resultado para mandar ao Will
 `, "color:#b07de8");
 

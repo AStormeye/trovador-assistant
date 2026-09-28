@@ -21,7 +21,7 @@ import { checkConflicts, checkSocketlib } from "./core/conflicts.js";
 import { SocketBridge } from "./core/SocketBridge.js";
 import { TimeService } from "./core/TimeService.js";
 import { executar as executarDiagnostico, comoTexto } from "./core/Diagnostics.js";
-import { resolver as resolverAlvos, descrever, STATUS } from "./core/TargetResolver.js";
+import { resolver as resolverAlvos, resolverNaParty, descrever, STATUS } from "./core/TargetResolver.js";
 import { mostrarDiagnostico } from "./apps/DiagnosticsApp.js";
 import { ActionCatalog } from "./core/ActionCatalog.js";
 import { CooldownRegistry } from "./core/CooldownRegistry.js";
@@ -65,6 +65,14 @@ Hooks.once("setup", () => {
     targets: {
       resolve: (origemToken, targeting, opcoes) =>
         resolverAlvos(origemToken ?? canvas.tokens?.controlled?.[0], targeting, opcoes),
+      /**
+       * O caminho da EXPLORAÇÃO, exposto porque não havia como testá-lo: só o
+       * painel o alcançava, e o painel só entra nele quando o personagem não
+       * tem token na cena — uma condição que nenhuma bateria consegue montar.
+       */
+      resolveInParty: (origemAtor, membros, targeting, opcoes) =>
+        resolverNaParty(origemAtor, membros ?? registry.active?.partyMembers?.(origemAtor) ?? [],
+          targeting, { adapter: registry.active, ...(opcoes ?? {}) }),
       describe: descrever,
       STATUS,
     },
