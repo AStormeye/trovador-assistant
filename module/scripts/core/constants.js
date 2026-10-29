@@ -63,7 +63,12 @@ export const t = (key, data) => {
 export const rotulo = (chave, alternativa = "") => {
   if (!chave) return alternativa;
   const texto = game.i18n.localize(chave);
-  return texto === chave ? (alternativa || chave) : texto;
+  if (texto !== chave) return texto;
+  // Rótulo escrito por extenso no dado ("Haste", "Blessing ◆"), não chave de
+  // tradução: vale ele mesmo. Antes caía na alternativa — o id em minúsculas —
+  // e o painel mostrava "haste" (achado do Will, 2026-10-23).
+  if (!/^[A-Z0-9-]+(\.[A-Za-z0-9_-]+)+$/.test(chave)) return chave;
+  return alternativa || chave;
 };
 
 /** Lê uma setting sem explodir se ela ainda não foi registrada. */

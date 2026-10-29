@@ -25,6 +25,8 @@ import { CooldownRegistry } from "../core/CooldownRegistry.js";
 import { resolver as resolverAlvos, resolverNaParty } from "../core/TargetResolver.js";
 import { TimeService } from "../core/TimeService.js";
 import { escolherOrigens } from "./ImmunityDialog.js";
+import * as Destinos from "../core/Destinos.js";
+import * as Sustentar from "../core/Sustentar.js";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = (v) => foundry.utils.escapeHTML(String(v ?? ""));
@@ -100,6 +102,7 @@ export class AssistPanel extends ApplicationV2 {
       atualizar: AssistPanel.#atualizar,
       voltar: AssistPanel.#voltarParaLista,
       focar: AssistPanel.#focar,
+      sustentar: AssistPanel.#sustentar,
     },
   };
 
@@ -219,6 +222,7 @@ export class AssistPanel extends ApplicationV2 {
       cdSlug,
       cds,
       verCD: game.user.isGM,
+      instancias: ator && adaptador ? Sustentar.instanciasDe(ator, adaptador) : [],
     };
   }
 
@@ -537,6 +541,17 @@ export class AssistPanel extends ApplicationV2 {
         `<i class="fa-solid fa-hand-back-fist"></i> ${t("Assist.Release", { n: ctx.agarrando.length })}</button>`);
     }
 
+    // SUSTENTAR (FASE 9b): um botão por instância viva desta origem, com o
+    // motivo quando não dá ("já sustentado neste turno", "1 minuto").
+    for (const inst of ctx.instancias ?? []) {
+      const bloqueio = inst.jaNesteTurno ? t("Sustain.AlreadyThisTurnShort")
+        : inst.noTeto ? t("Sustain.MaxReachedShort") : "";
+      const quem = inst.alvos.map((a) => a.name).join(", ");
+      botoes.push(`<button type="button" data-action="sustentar" data-instancia-id="${esc(inst.id)}"` +
+        ` ${bloqueio ? "disabled" : ""} data-tooltip="${esc(bloqueio || quem)}">` +
+        `<i class="fa-solid fa-arrows-rotate"></i> ${esc(t("Sustain.Button", { nome: inst.nome, n: inst.alvos.length }))}</button>`);
+    }
+
     return `<footer class="ta-rodape">` +
       `<span class="ta-motivo">${spec ? (Number.isFinite(max) ? t("Assist.Selected", { n, max }) : t("Assist.SelectedAll", { n })) : ""}</span>` +
       `<div class="ta-botoes">${botoes.join("")}</div></footer>`;
@@ -672,6 +687,8 @@ export class AssistPanel extends ApplicationV2 {
 
     for (const id of spec.cooldowns ?? []) {
       const def = CooldownRegistry.definicao(id);
+      // Imunidade que nasce no FIM de um efeito (FASE 9): nunca no clique.
+      if (def?.anchor === "effect-end") continue;
       if (!todos && def?.applyOn?.length) {
         log.debug(`${id} não se aplica ao resolver: depende de ${def.applyOn.join(", ")}`);
         continue;
@@ -882,6 +899,13 @@ export class AssistPanel extends ApplicationV2 {
     for (const a of quem) await ad.rollSave(a, tipo);
   }
 
+  static async #sustentar(_evento, alvo) {
+    const id = alvo?.dataset?.instanciaId;
+    if (!id) return;
+    await Sustentar.sustentar(id, { origem: this.actor, origemToken: this.#token, adaptador: this.#adaptador });
+    if (this.rendered) await this.render();
+  }
+
   static async #shieldBlock() {
     const feito = await this.#adaptador?.triggerShieldBlock?.(this.actor, { manual: true });
     ui.notifications?.[feito ? "info" : "warn"](t(feito ? "Assist.ShieldDone" : "Assist.ShieldNone"));
@@ -895,7 +919,7 @@ export class AssistPanel extends ApplicationV2 {
    * queixa do Will sobre o Escudo: a imunidade existia e não impedia nada.
    */
   static async #resolver() {
-    const spec = this.#specAtual();
+    let spec = this.#specAtual();
     if (!spec) return void ui.notifications?.warn(t("Assist.PickAction"));
 
     const resultado = this.#recalcular();
@@ -937,6 +961,18 @@ export class AssistPanel extends ApplicationV2 {
     }
 
     // Carimbo do início da atividade, tirado ANTES de acionar o sistema.
+    // DESTINY (FASE 9b): só na variante que declara `destinyOf` (2 ações).
+    // Escolhida ANTES de acionar o sistema, porque a instância criada no
+    // resolver precisa saber qual Destiny vai repetir ao Sustentar.
+    let destino = null;
+    if (spec.destinyOf) {
+      destino = await Destinos.escolher(spec, {
+        origem: this.actor, origemToken: this.#token, adaptador: this.#adaptador, resultado, escolhidos,
+      });
+      if (destino === false) return;
+    }
+    if (destino) spec = { ...spec, _destino: { id: destino.id } };
+
     const inicio = TimeService.now();
 
     let saida = null;
@@ -953,6 +989,15 @@ export class AssistPanel extends ApplicationV2 {
       return void ui.notifications?.warn(t("Assist.NoResolutionPath", {
         acao: rotulo(spec.label, spec.id),
       }));
+    }
+
+    // O SISTEMA RECUSOU (1.6.1): sem espaço de magia, sem Foco, sem uso inato.
+    // O PF2e já mostrou o motivo; aqui só se confirma que nada foi aplicado —
+    // nem efeito, nem imunidade, nem Destiny.
+    if (saida.recusado) {
+      ui.notifications?.warn(t("Assist.CastRefused", { acao: rotulo(spec.label, spec.id) }));
+      if (this.rendered) await this.render();
+      return;
     }
 
     // A imunidade pode depender do resultado chegar ao chat. O carimbo de
@@ -987,6 +1032,15 @@ export class AssistPanel extends ApplicationV2 {
     }
 
     const aplicados = await this.#aplicarCooldowns(spec, escolhidos, { todos: false, inicioEm: inicio });
+
+    if (destino) {
+      await Destinos.executar(destino, {
+        origem: this.actor, origemToken: this.#token, adaptador: this.#adaptador, spec,
+        primarios: escolhidos.map((c) => c.actor).filter(Boolean),
+        secundario: destino.secundario?.actor ?? null,
+        instancia: saida.efeitos?.instancia ?? null,
+      });
+    }
     ui.notifications?.info(t("Assist.Resolved", {
       acao: rotulo(spec.label, spec.id),
       via: saida.via,

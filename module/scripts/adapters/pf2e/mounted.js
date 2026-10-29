@@ -550,6 +550,18 @@ function registrarEfeitos() {
  *
  * Também há o botão no painel, para quando a pessoa quiser os dois de saída.
  */
+/** Opção de rolagem que marca o save rolado PELA oferta do par (não oferece de volta). */
+const MARCA_PAR = "trovador-assistant:par-montado";
+/** Mensagens já tratadas (a mesma mensagem não pergunta duas vezes). */
+const vistas = new Set();
+
+/** Este cliente é quem pergunta? O jogador dono on-line; sem ele, o Mestre ativo. */
+function souQuemPergunta(ator) {
+  const jogadores = game.users.filter((u) => u.active && !u.isGM && ator.testUserPermission(u, "OWNER"));
+  if (jogadores.length) return jogadores.some((u) => u.isSelf);
+  return game.users.activeGM?.isSelf ?? false;
+}
+
 function registrarSalvaguardas() {
   Hooks.on("createChatMessage", async (msg) => {
     try {
@@ -557,11 +569,20 @@ function registrarSalvaguardas() {
       const ctx = msg?.flags?.pf2e?.context ?? {};
       if (ctx.type !== "saving-throw") return;
 
+      // A rolagem que ESTA oferta disparou não oferece de volta. Era o laço da
+      // mesa de 2026-10-22: Rih'la rolava → perguntava pelo Kesh → o save do
+      // Kesh perguntava pela Rih'la → e assim por diante.
+      if ((ctx.options ?? []).includes(MARCA_PAR)) return;
+      if (vistas.has(msg.id)) return;
+      vistas.add(msg.id);
+
       const ator = msg.actor ?? ChatMessage.getSpeakerActor?.(msg.speaker ?? {});
       const par = ator ? parDe(ator) : null;
       if (!parPergunta(par)) return;
-      // Só quem controla a ficha decide; senão quatro clientes perguntam juntos.
-      if (!ator.isOwner) return;
+      // UM cliente pergunta: o jogador dono que está on-line; sem ele, o Mestre
+      // ativo. `isOwner` sozinho fazia o Mestre E o jogador (e cada janela de
+      // Mestre aberta) perguntarem juntos.
+      if (!souQuemPergunta(ator)) return;
 
       const outro = ator === par.cavaleiro ? par.montaria : par.cavaleiro;
       const tipo = (ctx.domains ?? []).find((d) => ["fortitude", "reflex", "will"].includes(d))
@@ -578,7 +599,7 @@ function registrarSalvaguardas() {
       }).catch(() => false);
       if (!querer) return;
 
-      await rolarSalvaguarda(outro, tipo, { dc: ctx.dc ?? null });
+      await rolarSalvaguarda(outro, tipo, { dc: ctx.dc ?? null, marcar: true });
     } catch (err) {
       log.debug("oferta de salvaguarda do par falhou:", err?.message ?? err);
     }
@@ -586,11 +607,11 @@ function registrarSalvaguardas() {
 }
 
 /** Rola uma salvaguarda nominal deste ator. Usado pela oferta e pelo painel. */
-export async function rolarSalvaguarda(ator, tipo, { dc = null } = {}) {
+export async function rolarSalvaguarda(ator, tipo, { dc = null, marcar = true } = {}) {
   try {
     const stat = ator?.saves?.[tipo] ?? ator?.getStatistic?.(tipo) ?? null;
     if (!stat?.roll) { log.warn(`${ator?.name} não tem a salvaguarda "${tipo}"`); return null; }
-    return await stat.roll(dc ? { dc } : {});
+    return await stat.roll({ ...(dc ? { dc } : {}), ...(marcar ? { extraRollOptions: [MARCA_PAR] } : {}) });
   } catch (err) {
     log.error(`salvaguarda ${tipo} de ${ator?.name}:`, err?.message ?? err);
     return null;

@@ -14,9 +14,9 @@ import { membros, tokensDe, universo, ehAliado, ehDisposto, reachDesarmado, alca
 import { procurarCooldown, aplicarCooldown, limparCooldown, temFeat, imuneA, imuneAosTracos,
          detalharGrupo, efeitoAgrupado, aplicarUuid } from "./effects.js";
 import { registrarVigias, dispararShieldBlock, temCantripShieldAtivo, escudoAtivo } from "./reactions.js";
-import { possuiAcao, temMagia, temItemFisico, temQualquerItem } from "./actions.js";
+import { possuiAcao, temMagia, temItemFisico, temQualquerItem, slugDoItem } from "./actions.js";
 import { registrarBloqueios } from "./enforcement.js";
-import { resolverAcao, sondar, itemDaAcao } from "./resolve.js";
+import { resolverAcao, sondar, itemDaAcao, registrarExclusivo, usoPeloAssistente } from "./resolve.js";
 import { registrarCuraAutomatica } from "./healing.js";
 import { registrarAplicacaoPorGrau } from "./outcomes.js";
 import { registrarAgarre, agarresNaCena } from "./grapple.js";
@@ -28,6 +28,9 @@ import { registrarMontaria, montar, desmontar, panoramaMontaria, parDe,
          perguntarQuem, rolarSalvaguarda, repararOcultacao,
          MODO_EIDOLON } from "./mounted.js";
 import { SocketBridge } from "../../core/SocketBridge.js";
+import { temEfeitoDaOrigem, mesmaDeidade, temTraco, valorDeCondicao, removerDaOrigem,
+         registrarFimDeEfeito } from "./origem.js";
+import { efeitosDeInstancia, aplicarEfeito, abrirStrike, aplicarGrau, registrarInstancias } from "./instancias.js";
 import { CooldownRegistry } from "../../core/CooldownRegistry.js";
 
 export class PF2eAdapter extends SystemAdapter {
@@ -64,6 +67,8 @@ export class PF2eAdapter extends SystemAdapter {
       ["montaria", () => registrarMontaria()],
       ["reparo de ocultação", () => repararOcultacao()],
       ["bloqueio de imunidades", () => registrarBloqueios(this)],
+      ["efeito exclusivo por origem", () => registrarExclusivo()],
+      ["instâncias sustentáveis", () => registrarInstancias()],
     ];
 
     const caidas = [];
@@ -210,6 +215,27 @@ export class PF2eAdapter extends SystemAdapter {
   // --- efeitos e cooldowns (FASE 4) -----------------------------------------
 
   hasFeat(ator, slug) { return temFeat(ator, slug); }
+  // FASE 9 — estados que dependem de QUEM AGE (ver origem.js).
+  hasEffectFromOrigin(alvo, slug, origem) { return temEfeitoDaOrigem(alvo, slug, origem); }
+  sameDeity(a, b) { return mesmaDeidade(a, b); }
+  hasTrait(ator, traco) { return temTraco(ator, traco); }
+  conditionValue(ator, slug) { return valorDeCondicao(ator, slug); }
+  removeFromOrigin(uuid, origem, opcoes) { return removerDaOrigem(uuid, origem, opcoes); }
+  onEffectEnded(vigiados, aoAcabar) { return registrarFimDeEfeito(vigiados, aoAcabar); }
+  // FASE 9b — Sustentar e Destiny (ver instancias.js).
+  instanceEffects(origem) { return efeitosDeInstancia(origem); }
+  applyEffect(uuid, atores, opcoes) { return aplicarEfeito(uuid, atores, opcoes); }
+  openStrike(origem, alvo, opcoes) { return abrirStrike(origem, alvo, opcoes); }
+  applyByDegree(ator, specLike, alvos, msg) { return aplicarGrau(ator, specLike, alvos, msg); }
+  /** Avalia uma fórmula com os dados de rolagem do ator (`@actor.abilities.cha.mod`). */
+  evalFormula(formula, ator) {
+    try {
+      const dados = ator?.getRollData?.() ?? {};
+      const texto = Roll.replaceFormulaData(String(formula), { ...dados, actor: dados.actor ?? ator }, { missing: "0" });
+      const n = Roll.safeEval(texto);
+      return Number.isFinite(n) ? n : null;
+    } catch { return null; }
+  }
   /** Só para a etiqueta "na ficha" do painel; o casamento real é FASE 5. */
   hasAction(ator, spec) { return possuiAcao(ator, spec); }
   hasSpell(ator, slug) { return temMagia(ator, slug); }
@@ -338,7 +364,11 @@ export class PF2eAdapter extends SystemAdapter {
 
   // --- resolução (pedido 2) -------------------------------------------------
 
-  async resolve(ator, spec, alvos) { return resolverAcao(ator, spec, alvos); }
+  async resolve(ator, spec, alvos, opcoes) { return resolverAcao(ator, spec, alvos, opcoes); }
+  /** O Assistant está postando este card (não é uso pela ficha)? */
+  /** Slug do item, derivado do nome quando falta (homebrew). */
+  itemSlug(item) { return slugDoItem(item); }
+  usedByAssistant(ator) { return usoPeloAssistente.has(ator?.id); }
   /** O item da ficha por trás desta ação — usado como fonte de ícone e de contexto. */
   actionItem(ator, spec) { return itemDaAcao(ator, spec?.match); }
   probeResolution(ator, spec) { return sondar(ator, spec); }

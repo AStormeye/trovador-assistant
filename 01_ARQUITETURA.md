@@ -154,6 +154,27 @@ Regras do formato:
 
 ---
 
+### 2.1 Campos acrescentados na FASE 9a (1.5.0)
+
+| Campo | Onde | Para quê |
+|---|---|---|
+| `targeting.filters` | `[{when\|anyOf\|allOf, label}]` | o alvo precisa cumprir; falha = `not-applicable` com o `label` como motivo |
+| `targeting.rangeScaling` | `[{when, value}]` | alcance aumentado por feat |
+| `maxTargets.formula` | string `@actor…` | número de alvos lido da ficha (mín. 1) |
+| `variants[].*` | qualquer campo | a variante sobrescreve tudo que declarar; `targeting` é mesclado |
+| `effectTo` | `"origin"` | o efeito vai para quem age, não para o alvo |
+| `effectValueFrom` | `"target-condition:<slug>"` | valor do efeito (badge) vindo do alvo |
+| `effectPerOrigin` | bool | "já tem o efeito" só conta se for desta origem |
+| `effectExclusive` | `"per-origin"` | remove o mesmo efeito desta origem dos outros antes de aplicar |
+| `resolution.via: "check"` | `statistic`, `dc` | teste de perícia contra CD do alvo |
+| cooldown `anchor: "effect-end"` | + `watchEffect` | nasce quando o efeito vigiado sai do portador |
+| cooldown `basis: "turn"` | | dura até o fim do turno (sistema mede) |
+
+Outros módulos registram catálogo e cooldowns pela API (`catalog.registrar`,
+`cooldowns.registrar`) no hook `trovador-assistant.ready` (D1, D6).
+
+---
+
 ## 3. `TargetResolver` — pedido 1 do Will
 
 Entrada: token de origem + `targeting` do `ActionSpec`. Saída: lista de

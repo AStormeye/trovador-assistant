@@ -193,5 +193,40 @@ ok(`as ${chaves.size} chaves de i18n do código existem nos dois idiomas`,
     !f.slice(onde("limiteDeTamanho"), portao).includes("bloqueia: false"));
 }
 
+// ── 10. a interceptação do clique direito não pode depender do painel ─────
+//
+// Mesa de 28/10: o PF2e 8.6.1 passou a desenhar o painel de efeitos num
+// elemento novo (`#pf2e-effects-panel`) e deixou o antigo (`#effects-panel`)
+// no lugar, vazio. Nosso ouvinte, que se prendia à raiz entregue pelo gancho
+// `renderEffectsPanel`, ficou preso ao elemento velho. Nada quebrou e nada
+// apareceu no log — a interceptação apenas parou de acontecer, e o clique
+// direito voltou a apagar a imunidade direto.
+//
+// A forma que não tem esse modo de falhar é uma só: ouvir no DOCUMENTO, em
+// captura. Aí a escuta chega antes de qualquer descendente por regra do DOM,
+// e deixa de importar onde o sistema desenha o painel.
+{
+  const fonte = fs.readFileSync(
+    fileURLToPath(new URL("../module/scripts/apps/entrypoints.js", import.meta.url)), "utf8");
+
+  ok("o clique direito é ouvido no documento, não numa raiz de painel",
+    /document\.addEventListener\(\s*["']contextmenu["']/.test(fonte));
+  // O `true` final é o que põe a escuta em captura. Recorto do
+  // `addEventListener` até o fecho dele para não depender do tamanho do corpo.
+  const escuta = fonte.slice(fonte.indexOf('document.addEventListener("contextmenu"'));
+  ok("…e em captura", /\},\s*true\s*\);/.test(escuta.slice(0, escuta.indexOf("\n}"))));
+  // Só o gancho importa; a palavra pode (e deve) seguir no comentário que
+  // explica por que ele saiu.
+  ok("não sobrou gancho de render do painel de efeitos",
+    !/Hooks\.on\(\s*\[?\s*["']renderEffectsPanel/.test(fonte)
+    && !/"renderEffectsPanel"/.test(fonte.replace(/\/\/[^\n]*/g, "")));
+
+  // Cancelar tem de poder cancelar. O pop-up só aparece quando a exclusão foi
+  // barrada; com uma entrada só não há o que desempatar e o efeito segue o
+  // caminho normal de qualquer efeito do Pathfinder.
+  ok("grupo de uma entrada não abre o pop-up",
+    /entradas\?\.length \?\? 0\) < 2\)\s*return/.test(fonte));
+}
+
 console.log(falhas ? `\n${falhas} FALHA(S)` : "\ntudo certo");
 process.exit(falhas ? 1 : 0);

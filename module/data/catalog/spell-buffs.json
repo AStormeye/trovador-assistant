@@ -1,0 +1,1979 @@
+{
+  "_leia-me": "FASE 10 — magias de buff do Player Core 1 e 2 que têm 'Spell Effect' oficial. Gerado por research/ferramentas/build_buffs_magias.py. NENHUMA gera imunidade, exceto Guidance (1 h) e Bit of Luck (24 h), ambas GLOBAIS: o texto não tem possessivo. Bless e Incendiary Aura são AURA no conjurador: o efeito vai só em quem conjura e a aura do sistema distribui. Magias que ganham alvos ao subir de rank (Haste 7º, Fly 7º...) usam o número BASE: escolha menos alvos ou ajuste à mão.",
+  "guidance": {
+    "label": "Guidance",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "guidance"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:guidance",
+        "label": "Spell: Guidance"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 30,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.3qHKBDF7lrHw8jFK",
+    "cooldowns": [
+      "guidance-immunity"
+    ],
+    "regra": "PC1 cantrip 1. Duração: until the start of your next turn. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "courageous-anthem": {
+    "label": "Courageous Anthem",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "courageous-anthem"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:courageous-anthem",
+        "label": "Spell: Courageous Anthem"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "emanation",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 60,
+      "maxTargets": {
+        "all": true
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.beReeFroAx24hj83",
+    "cooldowns": [],
+    "regra": "PC1 composition cantrip 1. Duração: 1 round. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "song-of-strength": {
+    "label": "Song of Strength",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "song-of-strength"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:song-of-strength",
+        "label": "Spell: Song of Strength"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "emanation",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 60,
+      "maxTargets": {
+        "all": true
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.8adLKKzJy49USYJt",
+    "cooldowns": [],
+    "regra": "PC1 composition cantrip 1. Duração: 1 round. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "rallying-anthem": {
+    "label": "Rallying Anthem",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "rallying-anthem"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:rallying-anthem",
+        "label": "Spell: Rallying Anthem"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "emanation",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 60,
+      "maxTargets": {
+        "all": true
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.DLwTvjjnqs2sNGuG",
+    "cooldowns": [],
+    "regra": "PC1 composition cantrip 2. Duração: 1 round. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "triple-time": {
+    "label": "Triple Time",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "triple-time"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:triple-time",
+        "label": "Spell: Triple Time"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "emanation",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 60,
+      "maxTargets": {
+        "all": true
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.HtaDbgTIzdiTiKLX",
+    "cooldowns": [],
+    "regra": "PC1 composition cantrip 2. Duração: 1 round. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "uplifting-overture": {
+    "label": "Uplifting Overture",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "uplifting-overture"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:uplifting-overture",
+        "label": "Spell: Uplifting Overture"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": false,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 60,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.ITErgFRfydm1xmnW",
+    "cooldowns": [],
+    "regra": "PC1 composition cantrip 1. Duração: 1 round. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "stoke-the-heart": {
+    "label": "Stoke the Heart",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "stoke-the-heart"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:stoke-the-heart",
+        "label": "Spell: Stoke the Heart"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 30,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.TpVkVALUBrBQjULn",
+    "cooldowns": [],
+    "regra": "PC1 cantrip 1. Duração: 1 minute (sustained). Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "bless": {
+    "label": "Bless",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "bless"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:bless",
+        "label": "Spell: Bless"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "self",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.Gqy7K6FnbLtwGpud",
+    "cooldowns": [],
+    "regra": "PC1 rank 1. Duração: 1 minute — aura no conjurador. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "bit-of-luck": {
+    "label": "Bit of Luck",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "bit-of-luck"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:bit-of-luck",
+        "label": "Spell: Bit of Luck"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 30,
+      "maxTargets": {
+        "base": 1
+      },
+      "requiresWilling": true
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.C9IBDViaUxVq0Jzn",
+    "cooldowns": [
+      "bit-of-luck-immunity"
+    ],
+    "effectExclusive": "per-origin",
+    "effectPerOrigin": true,
+    "regra": "PC1 focus 1. Duração: 1 minute. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "ant-haul": {
+    "label": "Ant Haul",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "ant-haul"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:ant-haul",
+        "label": "Spell: Ant Haul"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.5yCL7InrJDHpaQjz",
+    "cooldowns": [],
+    "regra": "PC1 rank 1. Duração: 8 hours. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "infuse-vitality": {
+    "label": "Infuse Vitality",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "infuse-vitality"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:infuse-vitality",
+        "label": "Spell: Infuse Vitality"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 30,
+      "maxTargets": {
+        "base": 3
+      },
+      "requiresWilling": true
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.X7RD0JRxhJV9u2LC",
+    "cooldowns": [],
+    "regra": "PC1 rank 1. Duração: 1 minute (1 a 3 alvos conforme as ações). Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "protection": {
+    "label": "Protection",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "protection"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:protection",
+        "label": "Spell: Protection"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "maxTargets": {
+        "base": 1
+      },
+      "requiresWilling": true
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.RawLEPwyT5CtCZ4D",
+    "cooldowns": [],
+    "regra": "PC1 rank 1. Duração: 1 minute. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "runic-body": {
+    "label": "Runic Body",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "runic-body"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:runic-body",
+        "label": "Spell: Runic Body"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "maxTargets": {
+        "base": 1
+      },
+      "requiresWilling": true
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.MqZ6FScbfGtXB8tt",
+    "cooldowns": [],
+    "regra": "PC1 rank 1. Duração: 1 minute. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "illusory-disguise": {
+    "label": "Illusory Disguise",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "illusory-disguise"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:illusory-disguise",
+        "label": "Spell: Illusory Disguise"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 30,
+      "maxTargets": {
+        "base": 1
+      },
+      "requiresWilling": true
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.3Ktyd5F9lOPo4myk",
+    "cooldowns": [],
+    "regra": "PC1 rank 1. Duração: 1 hour. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "healers-blessing": {
+    "label": "Healer's Blessing",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "healers-blessing"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:healers-blessing",
+        "label": "Spell: Healer's Blessing"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 30,
+      "maxTargets": {
+        "base": 1
+      },
+      "requiresWilling": true
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.IjoYgBgEYSTZKmab",
+    "cooldowns": [],
+    "regra": "PC1 focus 1. Duração: 1 minute. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "hymn-of-healing": {
+    "label": "Hymn of Healing",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "hymn-of-healing"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:hymn-of-healing",
+        "label": "Spell: Hymn of Healing"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 30,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.C1GAlZ6Gmmw0QIJN",
+    "cooldowns": [],
+    "regra": "PC1 focus 1. Duração: 4 rounds (sustained). Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "life-boost": {
+    "label": "Life Boost",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "life-boost"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:life-boost",
+        "label": "Spell: Life Boost"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 30,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.NQZ88IoKeMBsfjp7",
+    "cooldowns": [],
+    "regra": "PC1 focus 1. Duração: 4 rounds. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "soothing-words": {
+    "label": "Soothing Words",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "soothing-words"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:soothing-words",
+        "label": "Spell: Soothing Words"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": false,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 30,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.an4yZ6dyIDOFa1wa",
+    "cooldowns": [],
+    "regra": "PC1 focus 1. Duração: 1 minute. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "blood-ward": {
+    "label": "Blood Ward",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "blood-ward"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:blood-ward",
+        "label": "Spell: Blood Ward"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 30,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.aDOL3OAEWf3ka9oT",
+    "cooldowns": [],
+    "regra": "PC1 focus 1. Duração: 1 minute (sustained). Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "magics-vessel": {
+    "label": "Magic's Vessel",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "magics-vessel"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:magics-vessel",
+        "label": "Spell: Magic's Vessel"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.zpxIwEjnLUSO1B4z",
+    "cooldowns": [],
+    "regra": "PC1 focus 1. Duração: 1 minute (sustained). Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "protective-wards": {
+    "label": "Protective Wards",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "protective-wards"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:protective-wards",
+        "label": "Spell: Protective Wards"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "emanation",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 5,
+      "maxTargets": {
+        "all": true
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.dWbg2gACxMkSnZag",
+    "cooldowns": [],
+    "regra": "PC1 focus 1. Duração: 1 minute (sustained). Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "incendiary-aura": {
+    "label": "Incendiary Aura",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "incendiary-aura"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:incendiary-aura",
+        "label": "Spell: Incendiary Aura"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "self",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.pE2TWhG97XbhgAdH",
+    "cooldowns": [],
+    "regra": "PC2 focus 1. Duração: 1 minute — aura no conjurador. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "enlarge": {
+    "label": "Enlarge",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "enlarge"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:enlarge",
+        "label": "Spell: Enlarge"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 30,
+      "maxTargets": {
+        "base": 1
+      },
+      "requiresWilling": true
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.sPCWrhUHqlbGhYSD",
+    "cooldowns": [],
+    "regra": "PC1 rank 2. Duração: 5 minutes. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "shrink": {
+    "label": "Shrink",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "shrink"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:shrink",
+        "label": "Spell: Shrink"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 30,
+      "maxTargets": {
+        "base": 1
+      },
+      "requiresWilling": true
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.LXf1Cqi1zyo4DaLv",
+    "cooldowns": [],
+    "regra": "PC1 rank 2. Duração: 5 minutes. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "gecko-grip": {
+    "label": "Gecko Grip",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "gecko-grip"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:gecko-grip",
+        "label": "Spell: Gecko Grip"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.qn7uO5Ih01yLJot7",
+    "cooldowns": [],
+    "regra": "PC1 rank 2. Duração: 10 minutes. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "oaken-resilience": {
+    "label": "Oaken Resilience",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "oaken-resilience"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:oaken-resilience",
+        "label": "Spell: Oaken Resilience"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "maxTargets": {
+        "base": 1
+      },
+      "requiresWilling": true
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.HoOujAdQWCN4E6sQ",
+    "cooldowns": [],
+    "regra": "PC1 rank 2. Duração: 10 minutes. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "resist-energy": {
+    "label": "Resist Energy",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "resist-energy"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:resist-energy",
+        "label": "Spell: Resist Energy"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.con2Hzt47JjpuUej",
+    "cooldowns": [],
+    "regra": "PC1 rank 2. Duração: 10 minutes. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "silence": {
+    "label": "Silence",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "silence"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:silence",
+        "label": "Spell: Silence"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "maxTargets": {
+        "base": 1
+      },
+      "requiresWilling": true
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.mmJNE57hC7G3SPae",
+    "cooldowns": [],
+    "regra": "PC1 rank 2. Duração: 1 minute. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "haste": {
+    "label": "Haste",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "haste"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:haste",
+        "label": "Spell: Haste"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 30,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.ElkXovNrHB0Doi6O",
+    "cooldowns": [],
+    "regra": "PC1 rank 3. Duração: 1 minute. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "levitate": {
+    "label": "Levitate",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "levitate"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:levitate",
+        "label": "Spell: Levitate"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "maxTargets": {
+        "base": 1
+      },
+      "requiresWilling": true
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.JqrTrvwV7pYStMXz",
+    "cooldowns": [],
+    "regra": "PC1 rank 3. Duração: 5 minutes. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "fly": {
+    "label": "Fly",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "fly"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:fly",
+        "label": "Spell: Fly"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.MuRBCiZn5IKeaoxi",
+    "cooldowns": [],
+    "regra": "PC1 rank 4. Duração: 5 minutes. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "countless-eyes": {
+    "label": "Countless Eyes",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "countless-eyes"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:countless-eyes",
+        "label": "Spell: Countless Eyes"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.BfaFe1cI9IkpvmmY",
+    "cooldowns": [],
+    "regra": "PC2 rank 4. Duração: 1 minute. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "mountain-resilience": {
+    "label": "Mountain Resilience",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "mountain-resilience"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:mountain-resilience",
+        "label": "Spell: Mountain Resilience"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.JHpYudY14g0H4VWU",
+    "cooldowns": [],
+    "regra": "PC1 rank 4. Duração: 20 minutes. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "unfettered-movement": {
+    "label": "Unfettered Movement",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "unfettered-movement"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:unfettered-movement",
+        "label": "Spell: Unfettered Movement"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.CdAyAiMGESvgNQtz",
+    "cooldowns": [],
+    "regra": "PC1 rank 4. Duração: 10 minutes. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "vapor-form": {
+    "label": "Vapor Form",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "vapor-form"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:vapor-form",
+        "label": "Spell: Vapor Form"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "maxTargets": {
+        "base": 1
+      },
+      "requiresWilling": true
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.sILRkGTwoBywy0BU",
+    "cooldowns": [],
+    "regra": "PC1 rank 4. Duração: 5 minutes. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "moon-frenzy": {
+    "label": "Moon Frenzy",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "moon-frenzy"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:moon-frenzy",
+        "label": "Spell: Moon Frenzy"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 30,
+      "maxTargets": {
+        "base": 5
+      },
+      "requiresWilling": true
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.zRKw95WMezr6TgiT",
+    "cooldowns": [],
+    "regra": "PC1 rank 5. Duração: 1 minute. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "zealous-conviction": {
+    "label": "Zealous Conviction",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "zealous-conviction"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:zealous-conviction",
+        "label": "Spell: Zealous Conviction"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 30,
+      "maxTargets": {
+        "base": 10
+      },
+      "requiresWilling": true
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.nemThuhp3praALY6",
+    "cooldowns": [],
+    "regra": "PC1 rank 6. Duração: 10 minutes. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "energy-aegis": {
+    "label": "Energy Aegis",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "energy-aegis"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:energy-aegis",
+        "label": "Spell: Energy Aegis"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.4Lo2qb5PmavSsLNk",
+    "cooldowns": [],
+    "regra": "PC1 rank 7. Duração: until your next daily preparations. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "regenerate": {
+    "label": "Regenerate",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "regenerate"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:regenerate",
+        "label": "Spell: Regenerate"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "maxTargets": {
+        "base": 1
+      },
+      "requiresWilling": true
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.dXq7z633ve4E0nlX",
+    "cooldowns": [],
+    "regra": "PC1 rank 7. Duração: 1 minute. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "true-target": {
+    "label": "True Target",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "true-target"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:true-target",
+        "label": "Spell: True Target"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 60,
+      "maxTargets": {
+        "base": 4
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.HuvucQ5nfpuVWNrw",
+    "cooldowns": [],
+    "regra": "PC1 rank 7. Duração: until the start of your next turn. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "foresight": {
+    "label": "Foresight",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "foresight"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:foresight",
+        "label": "Spell: Foresight"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.X9Na6IK8FSPcTuoc",
+    "cooldowns": [],
+    "regra": "PC1 rank 9. Duração: 1 hour. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "magic-hide": {
+    "label": "Magic Hide",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "magic-hide"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:magic-hide",
+        "label": "Spell: Magic Hide"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": false,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 30,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.qhNUfwpkD8BRw4zj",
+    "cooldowns": [],
+    "regra": "PC1 focus 1 (animal companion). Duração: 1 minute. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "enlarge-companion": {
+    "label": "Enlarge Companion",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "enlarge-companion"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:enlarge-companion",
+        "label": "Spell: Enlarge Companion"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": false,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 30,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.r3SWKHCXxahSV54y",
+    "cooldowns": [],
+    "regra": "PC1 focus 2 (animal companion). Duração: 1 minute. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "diabolic-edict": {
+    "label": "Diabolic Edict",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "diabolic-edict"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:diabolic-edict",
+        "label": "Spell: Diabolic Edict"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "rangeFeet": 30,
+      "maxTargets": {
+        "base": 1
+      },
+      "requiresWilling": true
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.1kelGCsoXyGRqMd9",
+    "cooldowns": [],
+    "regra": "PC2 focus 1. Duração: 1 round. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  },
+  "touch-of-the-moon": {
+    "label": "Touch of the Moon",
+    "enabled": true,
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "touch-of-the-moon"
+      ],
+      "itemTypes": [
+        "spell"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "spell:touch-of-the-moon",
+        "label": "Spell: Touch of the Moon"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "touch",
+      "allyOnly": true,
+      "enemyOnly": false,
+      "allowSelf": true,
+      "requiresLineOfEffect": true,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "spell",
+        "item"
+      ]
+    },
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.3hDKcbhn0j6DsRgm",
+    "cooldowns": [],
+    "regra": "PC1 focus 4. Duração: 1 minute. Efeito oficial do sistema; o rank da conjuração é carimbado no efeito. Conferido no compêndio PF2e 8.6.1."
+  }
+}

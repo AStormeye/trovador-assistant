@@ -32,6 +32,39 @@ export function avaliar(when, contexto = {}) {
   if (!when || typeof when !== "string") return false;
   const { origem = null, alvo = null, adaptador = null } = contexto;
 
+  /**
+   * `!qualquer-forma` — a negação. Nasceu do Anoint: "a creature that is
+   * already sanctified can't be anointed" é `!target-trait:holy`. Sem ela, cada
+   * regra negativa pediria uma forma nova de `when`.
+   */
+  if (when.startsWith("!")) return !avaliar(when.slice(1), contexto);
+
+  /**
+   * As formas `target-…` da FASE 9. Todas olham o ALVO, e as que dizem
+   * "origin" comparam com QUEM AGE — é o que torna possível "Anointed by YOU".
+   *
+   *   target-is-origin                 → o alvo é quem age
+   *   target-effect-from-origin:<slug> → o alvo tem esse efeito, vivo, posto por quem age
+   *   target-same-deity                → alvo e origem têm a mesma deidade
+   *   target-trait:<trait>             → o alvo tem esse trait
+   *   target-condition:<slug>          → o alvo está sob essa condição
+   */
+  if (when === "target-is-origin") {
+    return !!alvo && !!origem && (alvo === origem || alvo.uuid === origem.uuid);
+  }
+  if (when.startsWith("target-effect-from-origin:")) {
+    return adaptador?.hasEffectFromOrigin?.(alvo, when.slice("target-effect-from-origin:".length), origem) ?? false;
+  }
+  if (when === "target-same-deity") {
+    return adaptador?.sameDeity?.(alvo, origem) ?? false;
+  }
+  if (when.startsWith("target-trait:")) {
+    return adaptador?.hasTrait?.(alvo, when.slice("target-trait:".length)) ?? false;
+  }
+  if (when.startsWith("target-condition:")) {
+    return (adaptador?.conditionValue?.(alvo, when.slice("target-condition:".length)) ?? 0) > 0;
+  }
+
   if (when.startsWith("proficiency:")) {
     const [, estatistica, exigido] = when.split(":");
     const atual = adaptador?.getProficiencyRank?.(origem, estatistica) ?? "untrained";

@@ -1,0 +1,232 @@
+{
+  "_leia-me": "FASE 10 — ações de perícia contra a CD de Vontade de um alvo, com imunidade. Mesmo formato das manobras (outcomes por grau). Regras conferidas no compêndio PF2e 8.6.1.",
+  "scare-to-death": {
+    "label": "Scare to Death",
+    "enabled": true,
+    "traits": [
+      "emotion",
+      "fear",
+      "incapacitation"
+    ],
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "scare-to-death"
+      ],
+      "itemTypes": [
+        "feat",
+        "action"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "feat:scare-to-death",
+        "label": "Requires Scare to Death"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "rangeFeet": 30,
+      "allyOnly": false,
+      "enemyOnly": true,
+      "allowSelf": false,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "check"
+      ],
+      "statistic": "intimidation",
+      "dc": "will",
+      "cooldownOn": "result",
+      "resultTimeout": 120
+    },
+    "cooldowns": [
+      "scare-to-death-immunity"
+    ],
+    "outcomes": {
+      "criticalSuccess": {
+        "apply": [
+          {
+            "uuid": "Compendium.pf2e.conditionitems.Item.TBSHQspnbcqxsmjL",
+            "to": "target",
+            "value": 2
+          },
+          {
+            "uuid": "Compendium.pf2e.conditionitems.Item.sDPxOjQ9kx2RZE8D",
+            "to": "target"
+          }
+        ],
+        "note": "Scare to Death: the target attempts a Fortitude save against your Intimidation DC; on a critical failure it dies. Fleeing lasts 1 round: remove it at the end of the target's next turn."
+      },
+      "success": {
+        "apply": [
+          {
+            "uuid": "Compendium.pf2e.conditionitems.Item.TBSHQspnbcqxsmjL",
+            "to": "target",
+            "value": 2
+          }
+        ]
+      },
+      "failure": {
+        "apply": [
+          {
+            "uuid": "Compendium.pf2e.conditionitems.Item.TBSHQspnbcqxsmjL",
+            "to": "target",
+            "value": 1
+          }
+        ]
+      }
+    },
+    "regra": "Feat de perícia 15 (Player Core). Intimidation contra a Vontade, 30 pés, criatura viva. 'The creature is temporarily immune for 1 minute.' Sem possessivo → global. A morte no crítico depende do save de Fortitude: fica no chat."
+  },
+  "pointed-question": {
+    "label": "Pointed Question",
+    "enabled": true,
+    "traits": [
+      "auditory",
+      "concentrate",
+      "linguistic",
+      "mental"
+    ],
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "pointed-question"
+      ],
+      "itemTypes": [
+        "action",
+        "feat"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "has:pointed-question",
+        "label": "Requires Pointed Question"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "unlimited",
+      "allyOnly": false,
+      "enemyOnly": true,
+      "allowSelf": false,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "check"
+      ],
+      "statistic": "diplomacy",
+      "dc": "will",
+      "cooldownOn": "result",
+      "resultTimeout": 120
+    },
+    "cooldowns": [
+      "pointed-question-immunity"
+    ],
+    "outcomes": {
+      "criticalSuccess": {
+        "apply": [
+          {
+            "uuid": "Compendium.pf2e.feat-effects.Item.SScln8qRQgVC6Brz",
+            "to": "origin"
+          }
+        ]
+      },
+      "success": {
+        "apply": [
+          {
+            "uuid": "Compendium.pf2e.feat-effects.Item.SScln8qRQgVC6Brz",
+            "to": "origin"
+          }
+        ]
+      }
+    },
+    "regra": "Investigator (Player Core 2). Diplomacy contra a Vontade de uma criatura não aliada que você vê. 'The creature is then temporarily immune for 1 hour.' Global. Sem alcance impresso → unlimited. O efeito do sistema vai para o investigador (bônus contra Lie e off-guard no Devise a Stratagem)."
+  },
+  "goblin-song": {
+    "label": "Goblin Song",
+    "enabled": true,
+    "traits": [
+      "goblin",
+      "auditory"
+    ],
+    "match": {
+      "system": "pf2e",
+      "slugs": [
+        "goblin-song"
+      ],
+      "itemTypes": [
+        "feat",
+        "action"
+      ]
+    },
+    "requirements": [
+      {
+        "when": "feat:goblin-song",
+        "label": "Requires Goblin Song"
+      }
+    ],
+    "activity": {
+      "mode": "encounter",
+      "durationSeconds": 0,
+      "pending": false
+    },
+    "targeting": {
+      "rangeType": "ranged",
+      "rangeFeet": 30,
+      "allyOnly": false,
+      "enemyOnly": true,
+      "allowSelf": false,
+      "maxTargets": {
+        "base": 1
+      }
+    },
+    "resolution": {
+      "via": [
+        "check"
+      ],
+      "statistic": "performance",
+      "dc": "will",
+      "cooldownOn": "result",
+      "resultTimeout": 120
+    },
+    "cooldowns": [],
+    "outcomes": {
+      "criticalSuccess": {
+        "apply": [
+          {
+            "uuid": "Compendium.pf2e.feat-effects.Item.bIRIS6mnynr72RDw",
+            "to": "target"
+          }
+        ]
+      },
+      "success": {
+        "apply": [
+          {
+            "uuid": "Compendium.pf2e.feat-effects.Item.5veOBmMYQxywTudd",
+            "to": "target"
+          }
+        ]
+      },
+      "criticalFailure": {
+        "note": "Goblin Song: the target is temporarily immune to Goblin Song for 1 hour."
+      }
+    },
+    "regra": "Feat ancestral de goblin 1 (Player Core). Performance contra a Vontade, 30 pés. Um alvo por uso (o expert/master/legendary afeta 2/4/8: use de novo). A imunidade de 1 h só nasce na FALHA CRÍTICA; o motor ainda não aplica cooldown por grau, então ela vai como aviso no chat."
+  }
+}

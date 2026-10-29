@@ -2,6 +2,136 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.6.2] — 2026-10-29
+Mesa de 28/10. O log da sessão mostrou que a remoção da imunidade **não partiu
+do módulo** — e a investigação achou por quê.
+
+### Corrigido
+- **O clique direito na imunidade deixou de ser interceptado no PF2e 8.6.1.**
+  O sistema passou a desenhar o painel de efeitos num elemento novo
+  (`#pf2e-effects-panel`, no meio da tela) e deixou o antigo (`#effects-panel`,
+  na coluna direita) no lugar, vazio. Nosso ouvinte se prendia à raiz que o
+  gancho `renderEffectsPanel` entregava, e ficou preso ao elemento velho.
+  Conferido na mesa: o antigo tinha a marca `taLigado`, o vivo não tinha
+  ouvinte nenhum. **Nada quebrou e nada apareceu no log** — a interceptação só
+  parou de acontecer, e o clique direito voltou a apagar a imunidade direto.
+  Agora a escuta é no DOCUMENTO, em captura: chega antes de qualquer
+  descendente por regra do DOM, não por ordem de registro, e deixa de importar
+  onde o sistema desenha o painel. De quebra passa a cobrir a aba de efeitos da
+  ficha e o HUD do token, que nunca estiveram cobertos.
+- **Cancelar passou a cancelar.** O pop-up existe para desempatar entre
+  curandeiros; com um só não há empate, e abrir uma janela cuja resposta não
+  muda nada é pior que não abrir — foi o que o Will viu, cancelando enquanto a
+  imunidade sumia. Grupo de uma entrada agora segue o caminho de qualquer
+  efeito do Pathfinder (o clique direito apaga, como em todos os outros).
+  Acima de uma, a exclusão é barrada e quem decide é a janela.
+- **De quem é o efeito** era procurado só no token selecionado e no personagem
+  do usuário. O Mestre costuma não ter personagem nem token selecionado ao
+  olhar a ficha de alguém, e aí a busca voltava vazia e o clique escapava.
+  Agora procura também nas fichas abertas e, por último, no diretório.
+
+### Compatibilidade
+- `verified` do PF2e passou de 8.5.0 para **8.6.1**, que é a versão da mesa.
+
+### Testes
+- Um teste novo tranca a forma: a escuta tem de ser no documento e em captura,
+  sem gancho de render de painel. É um defeito que não quebra nada e não
+  aparece no log, então o que o protege não pode ser a próxima sessão de jogo.
+
+## [1.6.1] — 2026-10-23
+Pendência A1 da síntese de 23/10.
+
+### Corrigido
+- **Magia conjurada pelo Assistant sem gastar o espaço** (Haste na mesa de
+  22/10). Quando a entrada de conjuração do PF2e recusava (sem espaço, sem
+  Ponto de Foco, sem uso inato), a cascata seguia para a via `item`, que
+  postava o card da magia de graça e aplicava o efeito. Agora a recusa do
+  sistema é final: nada entra (nem efeito, nem imunidade, nem Destiny) e o
+  painel avisa. A via `item` também não serve mais de atalho para magia com
+  entrada de conjuração.
+- Com a mesma magia em mais de uma entrada (ou preparada duas vezes), conjura
+  primeiro a cópia que ainda tem espaço/uso.
+
+### Testes
+- `testes/conjuracao.test.mjs` (novo): com espaço gasta, sem espaço recusa e
+  não posta card.
+- Testes de catálogo, efeitos e manobras atualizados para a regra de rótulo da
+  1.6.0 (nome escrito vale como rótulo). Goblin Song fica como pendência da
+  FASE 10b (recarga por grau).
+
+## [1.6.0] — 2026-10-23
+Correções da mesa de 2026-10-22 (FASE 11).
+
+### Adicionado
+- **Uso pela ficha** (`promptOnUse`): usar a ação na ficha abre a caixa de
+  escolhas — variante, alvos, Destiny — e aplica sem repostar o card.
+- **Pergunta de Sustentar no início do turno**: lista os pronunciamentos vivos;
+  habilidades de Sustentar grátis (`sustain.free`) e "sustenta todos"
+  (`sustain.all`) aparecem quando o personagem as tem.
+
+### Corrigido
+- Efeito sem origem gravada (arrastado do chat) não gera mais duplicata com o
+  aplicado pelo Assistant.
+- **Oferta de salvaguarda do par montado disparava várias vezes**: o save que a
+  oferta rolava oferecia de volta (Rih'la → Kesh → Rih'la...), e o Mestre e o
+  jogador perguntavam juntos. Agora a rolagem da oferta é marcada e não oferece
+  de novo, cada mensagem pergunta uma vez só, e só UM cliente pergunta (o
+  jogador dono on-line; sem ele, o Mestre ativo).
+- **Nomes em minúscula ("haste")**: rótulo escrito por extenso no catálogo caía
+  no id. Agora vale o próprio rótulo.
+- **Coesão dos nomes**: termos de jogo em inglês nas duas línguas (regra do
+  projeto), a interface segue em português. "imune a Immune to Guidance" e
+  "imune a Imunidade ao Desmoralizar" viraram "imune a Guidance" / "imune a
+  Demoralize" (campo `short` nas recargas: nome da ação × nome do efeito).
+
+## [1.5.0] — 2026-10-21
+FASES 9a e 9b — o motor aprende o que o Hieromancer (Eion) pedia, sem saber que o
+Hieromancer existe. Tudo genérico; o catálogo da classe mora no `eion-homebrew`.
+
+### Adicionado
+- **Catálogo de outros módulos.** `api.catalog.registrar(fonte, dados)` e
+  `api.cooldowns.registrar(fonte, dados)`, no mesmo formato dos arquivos de
+  `data/`. O hook `trovador-assistant.ready` avisa quando registrar; `api.ready`
+  diz se já passou.
+- **`targeting.filters`**: condições que o alvo precisa cumprir, com o motivo
+  escrito no dado ("não é Anointed por você"). Formas novas de `when`:
+  `!` (negação), `target-is-origin`, `target-effect-from-origin:<slug>`,
+  `target-same-deity`, `target-trait:<t>`, `target-condition:<slug>`.
+- **`targeting.rangeScaling`** (alcance que um feat aumenta) e
+  **`maxTargets.formula`** (o número sai da ficha).
+- **Variantes trocam mais que o alvo**: efeito, cooldowns e o que mais
+  declararem (Blessing × Malediction).
+- **Imunidade que nasce no FIM de um efeito** (`anchor: "effect-end"` +
+  `watchEffect`). Ouve o efeito apagado e o vencido-não-apagado; só o GM eleito
+  escreve.
+- **`basis: "turn"`**: recarga até o fim do turno, medida pelo próprio sistema
+  (efeito de duração 0, `turn-end`).
+- **Efeito da ação**: `effectTo: "origin"`, `effectValueFrom`,
+  `effectPerOrigin`, `effectExclusive: "per-origin"`.
+- **Via `check`**: teste de perícia contra uma CD do alvo pela estatística do
+  sistema, com `outcomes` por grau.
+
+### Adicionado (9b — Destiny e Sustentar)
+- **Destiny** (`destinies` no ActionSpec + `destinyOf` na variante): ao
+  resolver, o painel pergunta qual Destiny (ou nenhuma) e, se ela pede, o
+  aliado. Passos: `apply` (primary/secondary/origin, `follow` para seguir a
+  instância), `join` (o aliado entra na ação principal), `strike` (abre a
+  Strike do sistema com a arma favorita; o grau aplica `outcomes`), `note`.
+- **Sustentar** (`sustain.maxSeconds`): cada efeito aplicado leva a marca da
+  instância; o rodapé do painel mostra um botão por instância viva. Sustentar
+  reescreve o `start` dos efeitos (o sistema continua dono da expiração),
+  recusa o mesmo turno do Pronounce, uma vez por turno e além do teto, e repete
+  a Destiny com nova escolha de aliado.
+
+### Adicionado (FASE 10 — catálogo comum)
+- **45 magias de buff** do Player Core 1 e 2 (`spell-buffs.json`), com o efeito
+  oficial do sistema: Guidance (imunidade de 1 h), composições do Bard, Bless,
+  Bit of Luck (imunidade de 24 h), Haste, Enlarge, Fly, Resist Energy...
+- **Scare to Death, Pointed Question, Goblin Song** (`skill-actions.json`).
+
+### Corrigido
+- Item sem `system.slug` (homebrew) agora casa pelo slug do nome.
+
 ## [1.4.6] — 2026-09-28
 Rodada com a 1.4.5 na mesa, combate novo, treze criaturas — uma delas a 25 pés
 de altura. Dois defeitos meus, os dois da mesma família: o código estava certo

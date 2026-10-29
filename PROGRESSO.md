@@ -17,6 +17,12 @@ próximo agente lê.
 | 6 | PendingQueue + PendingPanel (pedido 6) | **pendente — é o próximo** | | |
 | 7 | Ampliação do catálogo | **em andamento** (28 ações, 8 arquivos) | 2026-09-28 | Claude |
 | 8 | Testes, polimento, empacotamento | **em andamento** (10 testes verdes; bateria de jogador entregue e **nunca rodada**) | 2026-09-28 | Claude |
+| 9a | Hieromancer: Anoint, Pronounce sem Destiny, imunidade no fim, reações manuais (E1–E4, E7, E8) | **código pronto (1.5.0), falta teste em mesa** | 2026-10-21 | Claude |
+| 9b | Hieromancer: Destiny e Sustentar (E5, E6, E9) | **código pronto (1.5.0), falta teste em mesa** | 2026-10-21 | Claude |
+| 10 | Catálogo comum: 45 magias de buff + 3 ações de perícia (só JSON) | **dados prontos (1.5.0), falta teste em mesa** | 2026-10-22 | Claude |
+| 10b | Treat Poison/Disease, First Aid, No Cause for Alarm, Aid, cooldown por grau | pendente | | |
+| 11 | Correções da mesa: uso pela ficha (caixa de escolhas), pergunta de Sustentar no início do turno, Blessing em dobro | **código pronto (1.6.0), falta teste** | 2026-10-23 | Claude |
+| — | Pendência A1: conjuração pelo Assistant gasta o espaço; recusa do sistema é final | **código pronto (1.6.1), 11 testes verdes, falta teste em mesa** | 2026-10-23 | Claude (Eion Foundry — Desenvolvimento I) |
 
 **Onde paramos (2026-09-28, 1.4.2).** Cinco dos seis pedidos originais estão de
 pé e testados em mesa. Falta a **FASE 6**: as atividades de exploração de 10
@@ -26,6 +32,29 @@ que nunca foi construído. E falta **rodar a bateria de jogador**
 não sabemos, porque tudo que foi testado até aqui foi testado como mestre.
 
 ## Achados / pendências
+
+- **1.6.1 (2026-10-23) — o Haste "pela via item" era um furo, não um detalhe.**
+  O `cast()` do PF2e 8.6.1 recusa direito (avisa e não posta card) quando não
+  há espaço, Foco ou uso inato. A cascata tratava essa recusa como "via
+  indisponível" e seguia para `item`, que posta o card sem gastar nada — o
+  efeito entrava de graça. Agora a via `spell` devolve `RECUSADO` e a cascata
+  para; a via `item` recusa magias com entrada. Lição, a mesma da 0.9.0 por
+  outro lado: **"não existe aqui" e "o sistema disse não" são respostas
+  diferentes, e só a primeira autoriza tentar outra via.**
+  Em aberto: o rank da conjuração espontânea é sempre o BASE da magia (não há
+  escolha de rank no painel) — conjurar Haste no 7º continua sendo pela ficha.
+  Os testes de catálogo/efeitos/manobras estavam vermelhos desde a 1.5.0/1.6.0
+  (rótulo escrito, Scare to Death etc.) e foram alinhados; Goblin Song aparece
+  como `pend` até a FASE 10b.
+- **Trovador Shapeshift 1.1.1:** `"socket": true` no `module.json` (pendência A3).
+
+- **2026-10-23 — síntese geral para as próximas conversas:** `research/14_sintese_2026-10-23.md` (cópia de `Core Rules/Eion_Sintese_Estado_2026-10-23.md`): versões, guia de instalação da 1.6.0, testes que faltam e pendências.
+
+- **1.5.0 (2026-10-21) — FASE 9a, antes da 6 por decisão do Will.** 9b entrou junto (Destiny e Sustentar), a pedido do Will. O motor
+  ganhou catálogo externo, filtros de alvo com contexto de origem, imunidade no
+  fim do efeito e recarga por turno, tudo genérico. O Hieromancer vem do
+  `eion-homebrew` 1.6.0. **Nada disto rodou em mesa ainda.** Ver o handoff da
+  FASE 9a.
 
 - **1.4.6 (2026-09-28) — dois defeitos meus, a mesma família: código certo, no
   lugar errado.**

@@ -11,8 +11,8 @@
  * de efeito vêm do adaptador (R3).
  */
 
-import { log, SETTINGS, setting, t } from "./constants.js";
-import { avaliar } from "./condicoes.js";
+import { log, SETTINGS, setting, t, rotulo } from "./constants.js";
+import { avaliar, atende } from "./condicoes.js";
 
 /** Fonte de verdade dos estados. A UI e o CSS seguem esta lista. */
 export const STATUS = {
@@ -84,6 +84,20 @@ const PADRAO = {
  * 5 fixo quebraria um ogro aliado curando alguém a 10 pés.
  */
 function alcanceEfetivo(spec, origemToken, adaptador) {
+  const base = alcanceBase(spec, origemToken, adaptador);
+  /**
+   * `rangeScaling` — o alcance que um feat aumenta (Far-Reaching Voice: as
+   * pronouncements vão de 60 para 90 pés). Mesma forma do `maxTargets.scaling`
+   * do Ward Medic: o maior valor cujo `when` casa.
+   */
+  let n = base;
+  for (const regra of spec.rangeScaling ?? []) {
+    if ((regra.value ?? 0) > n && avaliarCondicao(regra.when, origemToken?.actor, adaptador)) n = regra.value;
+  }
+  return n;
+}
+
+function alcanceBase(spec, origemToken, adaptador) {
   switch (spec.rangeType) {
     case "self": return 0;
     /**
@@ -140,6 +154,14 @@ export function maxAlvos(spec, origemAtor, adaptador) {
   // teto: quem está dentro, está dentro.
   if (cfg.all === true) return Number.POSITIVE_INFINITY;
   let n = cfg.base ?? 1;
+  /**
+   * `formula` — o número sai da ficha. Anoint: "equal to your Charisma
+   * modifier (minimum 1)" é `max(1, @actor.abilities.cha.mod)`.
+   */
+  if (cfg.formula) {
+    const v = adaptador?.evalFormula?.(cfg.formula, origemAtor);
+    if (Number.isFinite(v)) n = Math.max(1, Math.floor(v));
+  }
   for (const regra of cfg.scaling ?? []) {
     if ((regra.value ?? 0) > n && avaliarCondicao(regra.when, origemAtor, adaptador)) {
       n = regra.value;
@@ -245,6 +267,18 @@ export function resolver(origemToken, targeting = {}, opcoes = {}) {
 
     // Imunidade e aplicabilidade dependem do ActionSpec completo; o
     // CooldownRegistry entra aqui na FASE 4.
+    // `filters` (FASE 9): condições que o ALVO precisa cumprir, lidas do dado.
+    // Falhar vira "não se aplica" com o motivo escrito no próprio filtro —
+    // "não é Anointed por você", e não um genérico "inelegível".
+    let detalheFiltro = null;
+    if (spec.filters?.length) {
+      const { faltando } = atende(spec.filters, { origem: origemAtor, alvo: ator, adaptador });
+      if (faltando.length) {
+        problemas.push(STATUS.NAO_APLICAVEL);
+        detalheFiltro = rotulo(faltando[0].label, faltando[0].label ?? "");
+      }
+    }
+
     const extra = opcoes.spec
       ? (adaptador.checkApplicability?.(ator, opcoes.spec, origemAtor) ?? null)
       : null;
@@ -274,7 +308,9 @@ export function resolver(origemToken, targeting = {}, opcoes = {}) {
         distancia: Number.isFinite(distancia) ? distancia : "?",
         alcance,
         unidade: canvas?.grid?.units ?? "ft",
-        detalhe: status === STATUS.PREJUDICIAL ? detalheNatureza : extra?.detalhe,
+        detalhe: status === STATUS.PREJUDICIAL ? detalheNatureza
+          : (status === STATUS.NAO_APLICAVEL && detalheFiltro && extra?.status !== STATUS.NAO_APLICAVEL) ? detalheFiltro
+          : extra?.detalhe,
       }),
       cooldownEndsAt: extra?.endsAt ?? null,
       isSelf: ehOrigem,
@@ -358,6 +394,18 @@ export function resolverNaParty(origemAtor, membros, targeting = {}, opcoes = {}
       }
     }
 
+    // `filters` (FASE 9): condições que o ALVO precisa cumprir, lidas do dado.
+    // Falhar vira "não se aplica" com o motivo escrito no próprio filtro —
+    // "não é Anointed por você", e não um genérico "inelegível".
+    let detalheFiltro = null;
+    if (spec.filters?.length) {
+      const { faltando } = atende(spec.filters, { origem: origemAtor, alvo: ator, adaptador });
+      if (faltando.length) {
+        problemas.push(STATUS.NAO_APLICAVEL);
+        detalheFiltro = rotulo(faltando[0].label, faltando[0].label ?? "");
+      }
+    }
+
     const extra = opcoes.spec
       ? (adaptador.checkApplicability?.(ator, opcoes.spec, origemAtor) ?? null)
       : null;
@@ -377,7 +425,9 @@ export function resolverNaParty(origemAtor, membros, targeting = {}, opcoes = {}
       distance: 0,
       status,
       blocked: status !== STATUS.ELEGIVEL,
-      reason: motivo(status, { detalhe: status === STATUS.PREJUDICIAL ? detalheNatureza : extra?.detalhe }),
+      reason: motivo(status, { detalhe: status === STATUS.PREJUDICIAL ? detalheNatureza
+          : (status === STATUS.NAO_APLICAVEL && detalheFiltro && extra?.status !== STATUS.NAO_APLICAVEL) ? detalheFiltro
+          : extra?.detalhe }),
       cooldownEndsAt: extra?.endsAt ?? null,
       isSelf: ehOrigem,
       /** Marca que esta linha veio do token do grupo, não de um token na cena. */

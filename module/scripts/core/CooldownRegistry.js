@@ -28,6 +28,8 @@ import { TimeService } from "./TimeService.js";
 import { SocketBridge } from "./SocketBridge.js";
 
 let definicoes = {};
+/** Definições registradas por outros módulos (FASE 9). Ver ActionCatalog.registrar. */
+const externas = new Map();
 
 export const CooldownRegistry = {
   /** Carrega `data/cooldowns.json`. Chamado no `ready`. */
@@ -37,11 +39,47 @@ export const CooldownRegistry = {
       const dados = await foundry.utils.fetchJsonWithTimeout(url);
       definicoes = Object.fromEntries(
         Object.entries(dados).filter(([k]) => !k.startsWith("_")));
+      for (const [, extra] of externas) Object.assign(definicoes, extra);
       log.info(`${Object.keys(definicoes).length} definições de cooldown carregadas`);
     } catch (err) {
       log.error("não consegui carregar cooldowns.json:", err?.message ?? err);
       definicoes = {};
     }
+    return this;
+  },
+
+  /** Outro módulo registra definições de cooldown (mesmo formato de `cooldowns.json`). */
+  registrar(fonte, dados) {
+    const limpas = Object.fromEntries(Object.entries(dados ?? {}).filter(([k]) => !k.startsWith("_")));
+    externas.set(fonte, limpas);
+    Object.assign(definicoes, limpas);
+    log.info(`cooldowns de "${fonte}": ${Object.keys(limpas).length}`);
+    return this;
+  },
+
+  /**
+   * Imunidades que nascem quando um efeito ACABA (`anchor: "effect-end"`).
+   * "When a Blessing ends, each creature it affected becomes immune to your
+   * Blessing for 10 minutes." Aplicar no clique seria errado duas vezes: a
+   * imunidade bloquearia o Sustain, e nasceria antes do benefício acabar.
+   * Chamado no `ready`; o adaptador ouve o fim, o dado diz o que nasce.
+   */
+  vigiarFins(adaptador) {
+    if (!adaptador?.onEffectEnded) return this;
+    const vigiados = () => new Set(Object.values(definicoes)
+      .filter((d) => d.anchor === "effect-end" && d.watchEffect).map((d) => d.watchEffect));
+    adaptador.onEffectEnded(vigiados, async ({ portador, origem, sourceId }) => {
+      for (const [id, def] of Object.entries(definicoes)) {
+        if (def.anchor !== "effect-end" || def.watchEffect !== sourceId) continue;
+        try {
+          const efetiva = this.efetiva(id, { origem, alvo: portador, adaptador });
+          await adaptador.applyCooldown(portador, efetiva, { origem, alvo: portador, item: null, comeco: null });
+          log.info(`${id}: nasceu em ${portador.name} no fim do efeito (origem ${origem?.name ?? "?"})`);
+        } catch (err) {
+          log.error(`${id} no fim do efeito:`, err?.message ?? err);
+        }
+      }
+    });
     return this;
   },
 
@@ -92,7 +130,10 @@ export const CooldownRegistry = {
    * eu tratar, ou só o outro é que não pode?".
    */
   descrever(def, achado, restante) {
-    const nome = rotulo(def.label, def.id);
+    // `short` é o nome da AÇÃO ("Guidance"); `label` é o nome do EFEITO
+    // ("Immune to Guidance"). A frase "imune a {nome}" quer o primeiro — com o
+    // label saía "imune a Immune to Guidance" (revisão de 2026-10-23).
+    const nome = rotulo(def.short ?? def.label, def.id);
     const origens = achado.origens ?? [];
     const de = origens.length ? origens.join(", ") : null;
 

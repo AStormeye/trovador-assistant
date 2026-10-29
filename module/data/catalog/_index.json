@@ -8,6 +8,8 @@
     "vital",
     "kineticist",
     "maneuvers",
-    "tactics"
+    "tactics",
+    "spell-buffs",
+    "skill-actions"
   ]
 }

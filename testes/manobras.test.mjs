@@ -302,7 +302,9 @@ for (const [, a] of acoes) {
   for (const r of a.requirements ?? []) if (r.label) chaves.push(r.label);
 }
 chaves.push(recargas["demoralize-immunity"].label);
-for (const chave of [...new Set(chaves)]) {
+// Só CHAVES precisam existir nos idiomas; nome escrito ("Demoralize Immunity",
+// 1.6.0) é termo de jogo e vale igual nas duas línguas.
+for (const chave of [...new Set(chaves)].filter((c) => c.startsWith("TROVADOR-ASSISTANT."))) {
   ok(`chave "${chave.replace("TROVADOR-ASSISTANT.", "")}" existe nos dois idiomas`,
     existeChave(ptBR, chave) && existeChave(en, chave),
     `pt-BR ${existeChave(ptBR, chave)}, en ${existeChave(en, chave)}`);

@@ -124,23 +124,50 @@ function injetarNaFicha(app, html) {
  * Botão direito no ícone de uma imunidade agrupada → o pop-up que pergunta de
  * qual curandeiro remover. Em captura, para chegar antes do menu do sistema.
  */
-function ligarPainelDeEfeitos(raiz, adaptador) {
-  if (!raiz || raiz.dataset.taLigado === "1") return;
-  raiz.dataset.taLigado = "1";
+function ligarPainelDeEfeitos(adaptador) {
+  if (globalThis.__taMenuDeEfeitos__) return;
+  globalThis.__taMenuDeEfeitos__ = true;
 
-  raiz.addEventListener("contextmenu", async (ev) => {
+  document.addEventListener("contextmenu", async (ev) => {
     const alvo = ev.target?.closest?.("[data-item-id]");
     if (!alvo) return;
 
-    const candidatos = [canvas?.tokens?.controlled?.[0]?.actor, game.user?.character].filter(Boolean);
-    const efeito = candidatos.map((a) => a.items?.get(alvo.dataset.itemId)).find(Boolean);
-    if (!efeito || !adaptador?.groupOf?.(efeito)) return;
+    // O pop-up existe para DESEMPATAR entre curandeiros. Com um só não há
+    // empate, e abrir uma janela cuja resposta não muda nada é pior do que não
+    // abrir: na mesa de 28/10 o Will cancelou e a imunidade sumiu assim mesmo.
+    // Um grupo de uma entrada segue o caminho de qualquer efeito — o clique
+    // direito apaga, como o Pathfinder faz com todos os outros. Acima de uma, a
+    // exclusão é barrada aqui e quem decide é a janela, onde cancelar cancela.
+    const dono = atorDoEfeito(alvo.dataset.itemId);
+    const efeito = dono?.items?.get(alvo.dataset.itemId);
+    const grupo = efeito ? adaptador?.groupOf?.(efeito) : null;
+    if (!grupo || (grupo.entradas?.length ?? 0) < 2) return;
 
     ev.preventDefault();
     ev.stopPropagation();
     ev.stopImmediatePropagation();
     await abrirPorEfeito(efeito, adaptador);
   }, true);
+}
+
+/**
+ * De quem é este efeito? Procura mais largo do que a versão anterior, que
+ * olhava só o token selecionado e o personagem do usuário.
+ *
+ * O Mestre costuma não ter personagem e não precisa ter token selecionado para
+ * ver a ficha de alguém, e era justamente nesse caso que a busca voltava vazia
+ * e o clique seguia para o sistema.
+ */
+function atorDoEfeito(itemId) {
+  if (!itemId) return null;
+  const perto = [canvas?.tokens?.controlled?.[0]?.actor, game.user?.character].filter(Boolean);
+  for (const a of perto) if (a.items?.get(itemId)) return a;
+  // Fichas abertas agora, e por último o diretório inteiro.
+  for (const janela of foundry.applications?.instances?.values?.() ?? []) {
+    const a = janela?.document ?? janela?.actor;
+    if (a?.items?.get?.(itemId)) return a;
+  }
+  return game.actors?.find?.((a) => a.items.get(itemId)) ?? null;
 }
 
 function injetarNoHud(hud, html) {
@@ -257,9 +284,21 @@ export function registrarEntradas(adaptador) {
   for (const gancho of ganchosDeFicha()) Hooks.on(gancho, injetarNaFicha);
   Hooks.on("renderTokenHUD", injetarNoHud);
 
-  for (const gancho of ["renderEffectsPanel", "renderEffectsPanelPF2e"]) {
-    Hooks.on(gancho, (app, html) => ligarPainelDeEfeitos(raizDe(app, html), adaptador));
-  }
+  // UM OUVINTE NO DOCUMENTO, EM CAPTURA — e não um por painel renderizado.
+  //
+  // A versão anterior se prendia à raiz que o gancho `renderEffectsPanel`
+  // entregava. Funcionou até o PF2e 8.6.1, que passou a desenhar o painel num
+  // elemento NOVO (`#pf2e-effects-panel`, no meio da tela) e deixou o antigo
+  // (`#effects-panel`, na coluna direita) no lugar, vazio. O ouvinte ficou
+  // preso ao elemento velho — conferido na mesa de 28/10: o antigo tinha a
+  // marca `taLigado`, o vivo não tinha ouvinte nenhum. Nada quebrou, nada
+  // apareceu no log; a interceptação só parou de acontecer.
+  //
+  // No documento e em captura, a escuta chega antes de qualquer ouvinte de
+  // qualquer descendente — por regra do DOM, não por ordem de registro. Deixa
+  // de importar onde o sistema desenha o painel, e também passa a cobrir a aba
+  // de efeitos da ficha e o HUD do token, que nunca estiveram cobertos.
+  ligarPainelDeEfeitos(adaptador);
 
   registrarAtualizacoesGM();
   registrarAtualizacoesDoPainel();

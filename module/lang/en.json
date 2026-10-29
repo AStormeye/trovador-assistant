@@ -209,7 +209,7 @@
       "RebirthInLivingStone": "Rebirth in Living Stone",
       "ActiveBy": "immune to {nome} until {ate} ({falta} left) — applied by {de}",
       "ActiveNoTimeBy": "immune to {nome} — applied by {de}",
-      "Demoralize": "Demoralize immunity"
+      "Demoralize": "Demoralize"
     },
     "Assist": {
       "Button": "Trovador Assistant",
@@ -256,6 +256,7 @@
       "ManageImmunity": "Click to remove one healer's immunity",
       "Resolved": "{acao} resolved ({via}); {efeitos} effect(s) and {n} immunity(ies) applied.",
       "NoResolutionPath": "I couldn't find a way to resolve {acao} in this install. Run TrovadorAssistant.probe() in the console and show me the result.",
+      "CastRefused": "{acao}: the system refused the cast (no spell slot, Focus Point or use left). Nothing was applied.",
       "BlockedTargets": "Can't resolve: {nomes} is/are blocked.",
       "Missing": "missing",
       "ShowUnavailable": "show {n} unavailable",
@@ -487,6 +488,39 @@
       "MeldEffectName": "Melded into {nome}",
       "MeldEffectText": "You are melded into {nome}. You use their statistics, you can't act except to direct them to unmanifest, and you can't be separately targeted.",
       "Melded": "Melded into {nome}."
+    },
+    "Destiny": {
+      "Pick": "Destiny",
+      "None": "No Destiny",
+      "Confirm": "Confirm",
+      "Cancel": "Cancel",
+      "PickAlly": "Choose the ally",
+      "NoSecondary": "{destino}: no valid ally for this Destiny.",
+      "Strike": "Strike",
+      "StrikeHint": "Choose the Strike against {alvo}. Use the attack that matches your multiple attack penalty.",
+      "NoFavoredWeapon": "{nome} has no Strike with the deity's favored weapon."
+    },
+    "Sustain": {
+      "Button": "Sustain: {nome} ({n})",
+      "Done": "{nome} sustained ({n} effect(s) renewed).",
+      "Gone": "This pronouncement has already ended.",
+      "AlreadyThisTurn": "{nome} was already sustained (or pronounced) this turn.",
+      "AlreadyThisTurnShort": "Already this turn",
+      "MaxReached": "{nome} reached its maximum duration and can't be sustained.",
+      "MaxReachedShort": "Maximum duration reached",
+      "PromptTitle": "{nome} — start of turn",
+      "PromptHint": "Which pronouncements do you Sustain this turn? Each costs 1 action and repeats its Destiny. Anything you don't Sustain ends at the end of this turn.",
+      "FreeHeader": "Free Sustain (no Destiny)",
+      "PromptOk": "Sustain",
+      "PromptNone": "Sustain nothing",
+      "WillEnd": "Not sustained — ends at the end of this turn: {nomes}"
+    },
+    "Quick": {
+      "PickVariant": "How do you use it?",
+      "PickTargets": "Choose up to {n} target(s).",
+      "PickTargetsAll": "Choose the targets.",
+      "NoToken": "{nome} has no token on this scene.",
+      "Applied": "{acao}: applied to {n} target(s)."
     }
   }
 }

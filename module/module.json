@@ -2,7 +2,7 @@
   "id": "trovador-assistant",
   "title": "Trovador Assistant",
   "description": "Agiliza habilidades, magias e atividades que os personagens usam em si mesmos ou em aliados no Pathfinder 2e: quem esta no alcance, quem esta imune, pop-up de resolucao, aplicacao do efeito e da imunidade, e atividades de exploracao que so concluem quando o relogio avanca. Nucleo agnostico de sistema via adaptadores.",
-  "version": "1.4.6",
+  "version": "1.6.2",
   "authors": [
     {
       "name": "O Trovador",
@@ -39,7 +39,7 @@
         "type": "system",
         "compatibility": {
           "minimum": "8.0.0",
-          "verified": "8.5.0"
+          "verified": "8.6.1"
         }
       }
     ],

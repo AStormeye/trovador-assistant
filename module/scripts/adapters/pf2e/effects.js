@@ -31,6 +31,7 @@
 
 import { FLAG_SCOPE, log, rotulo } from "../../core/constants.js";
 import { apagar } from "./bonds.js";
+import { slugDoItem } from "./actions.js";
 
 const UNIDADES = { rounds: 6, minutes: 60, hours: 3600, days: 86400 };
 
@@ -151,7 +152,11 @@ export function procurarCooldown(ator, definicao, origemAtor) {
       // Escudo — "faltam 0s" e ainda bloqueado. Na fronteira, o `isExpired` do
       // sistema ainda é falso até o EffectTracker passar. O relógio decide.
       const fim = fimDoEfeito(e);
-      if (fim != null && fim <= agora) return false;
+      // Duração ZERO com expiry de turno ("até o fim do seu turno", FASE 9):
+      // o relógio não anda dentro de um turno, então quem decide é o
+      // `isExpired` do sistema, que compara a iniciativa (research/11 §4).
+      const deTurno = (e.system?.duration?.value ?? 1) === 0;
+      if (!deTurno && fim != null && fim <= agora) return false;
       if (definicao.scope !== "per-origin") return true;
       return e.system?.context?.origin?.actor === origemAtor?.uuid;
     });
@@ -235,7 +240,7 @@ export async function aplicarCooldown(portador, definicao, { origem, alvo, item,
   }
 
   const fonte = await montarFonte(definicao, { origem, alvo, item, comeco: inicio });
-  ajustarDuracao(fonte, definicao.durationSeconds);
+  if (definicao.basis !== "turn") ajustarDuracao(fonte, definicao.durationSeconds);
   const [criado] = await portador.createEmbeddedDocuments("Item", [fonte], NOSSO);
   log.info(`cooldown ${definicao.id} aplicado em ${portador.name}`);
   return { tipo: "effect", id: criado?.id ?? null };
@@ -256,10 +261,10 @@ export async function aplicarCooldown(portador, definicao, { origem, alvo, item,
  * usa esse número para decidir se a imunidade nasce — imunidade sem benefício
  * é o pior dos dois mundos.
  */
-export async function aplicarEfeitoDaAcao(spec, alvos, { origem, item = null } = {}) {
+export async function aplicarEfeitoDaAcao(spec, alvos, { origem, item = null, valor = null, porOrigem = false, marcas = null } = {}) {
   if (!spec?.effectUuid) return { aplicados: 0, pulados: 0, total: 0 };
   return aplicarUuid(spec.effectUuid, alvos, {
-    origem, item, etiqueta: spec.id, nivel: nivelDeConjuracao(item),
+    origem, item, etiqueta: spec.id, nivel: nivelDeConjuracao(item), valor, porOrigem, marcas,
   });
 }
 
@@ -315,7 +320,7 @@ export function nivelDeConjuracao(item) {
  */
 export async function aplicarUuid(uuid, alvos, {
   origem, item = null, valor = null, selecoes = null, repetir = false, etiqueta = "?",
-  marcas = null, nivel = null,
+  marcas = null, nivel = null, porOrigem = false,
 } = {}) {
   if (!uuid) return { aplicados: 0, pulados: 0, total: 0 };
   const doc = await fromUuid(uuid);
@@ -330,11 +335,16 @@ export async function aplicarUuid(uuid, alvos, {
     if (!ator) continue;
 
     const existente = (ator.itemTypes?.effect ?? []).concat(ator.itemTypes?.condition ?? [])
-      .find((e) => e.sourceId === uuid && !e.isExpired);
+      .find((e) => e.sourceId === uuid && !e.isExpired &&
+        // `porOrigem` (FASE 9): duas Maledictions de DOIS Hieromancers no mesmo
+        // inimigo não são duplicata — cada uma é de alguém.
+        // Efeito SEM origem gravada (arrastado do chat à mão) conta como o mesmo:
+        // foi assim que o Hieromancer de teste ficou com duas Blessings (2026-10-22).
+        (!porOrigem || !e.system?.context?.origin?.actor || e.system?.context?.origin?.actor === origem?.uuid));
 
     // Condição com valor já presente: o Pathfinder manda ficar com o MAIOR
     // ("if you would gain a condition you already have, use the higher value").
-    if (existente && valor != null) {
+    if (existente && valor != null && existente.type === "condition") {
       const atual = existente.system?.value?.value ?? 0;
       if (atual >= valor) {
         pulados++;
@@ -372,7 +382,15 @@ export async function aplicarUuid(uuid, alvos, {
         initiative: game.combat?.combatant?.initiative ?? null,
       };
     }
-    if (valor != null) foundry.utils.setProperty(fonte, "system.value.value", valor);
+    if (valor != null) {
+      // Condição guarda o número em `value`; efeito, no contador do `badge`
+      // (Harvest of Dread: o valor de frightened entra na fórmula dos PV temp).
+      if (fonte.type === "effect" && fonte.system?.badge) {
+        fonte.system.badge = { ...fonte.system.badge, value: valor };
+      } else {
+        foundry.utils.setProperty(fonte, "system.value.value", valor);
+      }
+    }
     // O rank da conjuração. Ver `nivelDeConjuracao`: sem isto, todo efeito que
     // escala entra como rank 1, em silêncio.
     if (nivel != null && fonte.system?.level) fonte.system.level.value = nivel;
@@ -531,7 +549,9 @@ async function fonteSintetica(definicao, comeco, item = null) {
     img: await iconeDe(definicao, item),
     system: {
       description: { value: `<p>${definicao.regra ?? nome}</p>` },
-      duration: { value: d.value, unit: d.unit, expiry: "turn-start", sustained: false },
+      duration: definicao.basis === "turn"
+        ? { value: 0, unit: "rounds", expiry: "turn-end", sustained: false }
+        : { value: d.value, unit: d.unit, expiry: "turn-start", sustained: false },
       start: { value: comeco, initiative: null },
       tokenIcon: { show: true },
       unidentified: false,
@@ -588,6 +608,11 @@ async function montarFonte(definicao, { origem, alvo, item, comeco }) {
   // O carimbo de início é o que faz a janela do Treat Wounds cobrir os 10 min
   // de tratamento em vez de começar depois deles.
   fonte.system.start = { value: comeco ?? game.time.worldTime, initiative: null };
+  // `basis: "turn"` — "um por turno". A iniciativa do combatente atual é o que
+  // o sistema compara para saber que o turno acabou (research/11 §4).
+  if (definicao.basis === "turn") {
+    fonte.system.start = { value: game.time.worldTime, initiative: game.combat?.combatant?.initiative ?? null };
+  }
   return fonte;
 }
 
@@ -647,7 +672,7 @@ export async function limparCooldown(portador, definicao, origemAtor, { origens 
 export function temFeat(ator, slug) {
   if (!ator || !slug) return false;
   try {
-    return ator.itemTypes?.feat?.some((f) => f.slug === slug) ?? false;
+    return ator.itemTypes?.feat?.some((f) => slugDoItem(f) === slug) ?? false;
   } catch { return false; }
 }
 

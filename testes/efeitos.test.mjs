@@ -100,6 +100,9 @@ const SEM_EFEITO_DE_PROPOSITO = [
   // UUID de compêndio para apontar. Declarar um aqui seria apontar para algo que
   // não existe.
   "meld-into-eidolon",
+  // FASE 10 — perícia contra a Vontade do alvo: como as manobras, o efeito
+  // vem do GRAU (`outcomes`), não de um `effectUuid`.
+  "scare-to-death", "pointed-question", "goblin-song",
 ];
 const semEfeito = Object.entries(acoes).filter(([, a]) => !a.effectUuid).map(([id]) => id);
 const inesperadas = semEfeito.filter((id) => !SEM_EFEITO_DE_PROPOSITO.includes(id));

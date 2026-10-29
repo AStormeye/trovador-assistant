@@ -19,6 +19,19 @@
  *   não declara `match` — e aí a etiqueta simplesmente não aparece, em vez de
  *   mentir "não está na ficha").
  */
+
+/**
+ * O slug do item, ou o do NOME quando o item não tem um (FASE 9).
+ * Item homebrew — o Hieromancer do Eion, importado antes de ganhar slug —
+ * chega com `system.slug` vazio, e o Pathfinder não o deriva do nome. Sem
+ * esta rede, a ação existe na ficha e o painel diz que não existe.
+ */
+export function slugDoItem(i) {
+  if (!i) return null;
+  if (i.slug) return i.slug;
+  try { return game.pf2e?.system?.sluggify?.(i.name ?? "") || null; } catch { return null; }
+}
+
 export function possuiAcao(ator, spec) {
   const match = spec?.match;
   if (!ator || !match) return null;
@@ -35,7 +48,7 @@ export function possuiAcao(ator, spec) {
   const tipos = match.itemTypes?.length ? match.itemTypes : ["action", "feat", "spell"];
   for (const tipo of tipos) {
     const itens = ator.itemTypes?.[tipo] ?? [];
-    if (itens.some((i) => slugs.includes(i.slug))) return true;
+    if (itens.some((i) => slugs.includes(slugDoItem(i)))) return true;
   }
 
   // As ações básicas (Tratar Ferimentos entre elas) não ficam na ficha como
@@ -52,7 +65,7 @@ export function possuiAcao(ator, spec) {
  */
 export function temMagia(ator, slug) {
   if (!ator || !slug) return false;
-  try { return (ator.itemTypes?.spell ?? []).some((s) => s.slug === slug); }
+  try { return (ator.itemTypes?.spell ?? []).some((s) => slugDoItem(s) === slug); }
   catch { return false; }
 }
 
@@ -81,6 +94,6 @@ export function temItemFisico(ator, slug) {
 /** Rede larga: um item com este slug, de qualquer tipo. */
 export function temQualquerItem(ator, slug) {
   if (!ator || !slug) return false;
-  try { return (ator.items ?? []).some((i) => i.slug === slug); }
+  try { return (ator.items ?? []).some((i) => slugDoItem(i) === slug); }
   catch { return false; }
 }

@@ -27,6 +27,8 @@ import { ActionCatalog } from "./core/ActionCatalog.js";
 import { CooldownRegistry } from "./core/CooldownRegistry.js";
 import { abrirPara } from "./apps/AssistPanel.js";
 import { abrirPainelGM } from "./apps/GMTokenPanel.js";
+import { registrarUsoPelaFicha } from "./apps/QuickUse.js";
+import { registrarPerguntaDeSustentar } from "./apps/SustainPrompt.js";
 import { registrarEntradas, registrarControles } from "./apps/entrypoints.js";
 import { PF2eAdapter } from "./adapters/pf2e/PF2eAdapter.js";
 import { auditarIcones } from "./adapters/pf2e/effects.js";
@@ -120,8 +122,16 @@ Hooks.once("ready", async () => {
   // eleito, mas quem chama pode ser qualquer um (R7).
   if (!registry.inert) {
     CooldownRegistry.registrarHandlers(registry.active);
+    CooldownRegistry.vigiarFins(registry.active);
+    registrarUsoPelaFicha();          // FASE 11: caixa de escolhas ao usar pela ficha
+    registrarPerguntaDeSustentar();   // FASE 11: pergunta de Sustentar no início do turno
     registrarEntradas(registry.active);
   }
+
+  // FASE 9: a deixa para outros módulos registrarem catálogo e cooldowns.
+  // Quem chega depois do `ready` pode chamar a API direto (`api.ready` = true).
+  game.modules.get(MODULE_ID).api.ready = true;
+  Hooks.callAll("trovador-assistant.ready", game.modules.get(MODULE_ID).api);
 
   log.info(`${MODULE_TITLE} ${game.modules.get(MODULE_ID).version} pronto`,
            registry.inert ? "(inerte)" : `(${registry.active.systemId})`);

@@ -148,7 +148,7 @@
     "img": "modules/trovador-assistant/assets/recarga.webp"
   },
   "demoralize-immunity": {
-    "label": "TROVADOR-ASSISTANT.Cooldown.Demoralize",
+    "label": "Demoralize Immunity",
     "scope": "per-origin",
     "basis": "worldTime",
     "durationSeconds": 600,
@@ -157,7 +157,55 @@
     "effectUuid": null,
     "imgFrom": "Compendium.pf2e.actionspf2e.Item.2u915NdUyQan6uKF",
     "regra": "'Regardless of your result, the target is temporarily immune to YOUR attempts to Demoralize it for 10 minutes.' O POSSESSIVO é a exceção prevista pela regra de Temporary Immunity (Player Core pg. 408): sem ele o escopo seria global, com ele é POR ORIGEM — outro personagem ainda pode desmoralizar o mesmo alvo no mesmo minuto. Mesma forma da Medicina de Batalha, e por isso `group: true`: vários intimidadores sobre o mesmo inimigo viram UM ícone com uma entrada por intimidador, em vez de encher a ficha. Nasce em QUALQUER resultado, inclusive na falha — e é por isso que ela mora aqui, em `cooldowns`, e não em `outcomes`, que olha o grau. O sistema PF2e não rastreia nada disto: não há efeito, nem regra, nem flag. Lacuna real, conferida no código 8.5.1.",
-    "img": "modules/trovador-assistant/assets/imunidade.webp"
+    "img": "modules/trovador-assistant/assets/imunidade.webp",
+    "short": "Demoralize"
+  },
+  "guidance-immunity": {
+    "label": "Immune to Guidance",
+    "scope": "global",
+    "basis": "worldTime",
+    "durationSeconds": 3600,
+    "anchor": "resolution",
+    "group": true,
+    "effectUuid": "Compendium.pf2e.spell-effects.Item.3LyOkV25p7wA181H",
+    "regra": "Guidance (Player Core): 'The target is then temporarily immune for 1 hour.' Sem possessivo → GLOBAL: nenhum conjurador pode dar Guidance de novo a esse alvo por 1 hora. Efeito oficial do sistema 'Effect: Guidance Immunity'.",
+    "short": "Guidance"
+  },
+  "bit-of-luck-immunity": {
+    "label": "Immune to Bit of Luck",
+    "scope": "global",
+    "basis": "worldTime",
+    "durationSeconds": 86400,
+    "anchor": "resolution",
+    "group": true,
+    "effectUuid": null,
+    "img": "modules/trovador-assistant/assets/imunidade.webp",
+    "regra": "Bit of Luck (Player Core): 'After a creature has been targeted with bit of luck, it becomes temporarily immune for 24 hours.' Sem possessivo → global. O sistema não publica efeito de imunidade, então é sintetizado.",
+    "short": "Bit of Luck"
+  },
+  "scare-to-death-immunity": {
+    "label": "Immune to Scare to Death",
+    "scope": "global",
+    "basis": "worldTime",
+    "durationSeconds": 60,
+    "anchor": "resolution",
+    "group": true,
+    "effectUuid": null,
+    "img": "modules/trovador-assistant/assets/imunidade.webp",
+    "regra": "'The creature is temporarily immune for 1 minute.' Global; nasce em qualquer resultado.",
+    "short": "Scare to Death"
+  },
+  "pointed-question-immunity": {
+    "label": "Immune to Pointed Question",
+    "scope": "global",
+    "basis": "worldTime",
+    "durationSeconds": 3600,
+    "anchor": "resolution",
+    "group": true,
+    "effectUuid": null,
+    "img": "modules/trovador-assistant/assets/imunidade.webp",
+    "regra": "'The creature is then temporarily immune for 1 hour.' Global; nasce em qualquer resultado.",
+    "short": "Pointed Question"
   },
   "_icones": "Repare que quase nenhuma entrada declara `img`. É deliberado, e é uma lição: eu escrevia caminhos de ícone do núcleo do Foundry DE CABEÇA, e o log do Will vinha cheio de 404. Não tenho como conferir a árvore de ícones da instalação dele daqui. O ícone agora vem, em ordem: de `imgFrom` (um documento do compêndio do próprio sistema, que sempre existe), do ITEM que a personagem realmente usou (idem, e é o ícone que o jogador já reconhece), e por fim de `icons/svg/aura.svg`, do núcleo desde sempre. Só declare `img` se tiver CONFERIDO que o arquivo existe."
 }

@@ -15,6 +15,9 @@
  */
 
 import { log, t, setting, SETTINGS } from "../../core/constants.js";
+import { SocketBridge } from "../../core/SocketBridge.js";
+import { removerDaOrigem } from "./origem.js";
+import { slugDoItem } from "./actions.js";
 import { aplicarEfeitoDaAcao } from "./effects.js";
 import { aguardarCura, cancelarCura } from "./healing.js";
 import { aplicarPorGrau } from "./outcomes.js";
@@ -47,7 +50,7 @@ export function itemDaAcao(ator, match) {
   if (!ator || !slugs.length) return null;
   const tipos = match.itemTypes?.length ? match.itemTypes : ["action", "feat", "spell"];
   for (const tipo of tipos) {
-    const achado = (ator.itemTypes?.[tipo] ?? []).find((i) => slugs.includes(i.slug));
+    const achado = (ator.itemTypes?.[tipo] ?? []).find((i) => slugs.includes(slugDoItem(i)));
     if (achado) return achado;
   }
   return null;
@@ -68,6 +71,19 @@ async function comCard(fn) {
   const saida = await fn();
   if (saida === undefined && (game.messages?.size ?? 0) === antes) return undefined;
   return saida ?? true;
+}
+
+/**
+ * O sistema DISSE NÃO. Diferente de `undefined` ("esta via não existe aqui"):
+ * quando a entrada de conjuração recusa (sem espaço, sem Foco, sem uso inato),
+ * a cascata PARA. Ver a via `spell`.
+ */
+export const RECUSADO = Symbol("trovador-assistant.recusado");
+
+/** A magia tem entrada de conjuração capaz de gastar o recurso? */
+function entradaDe(magia) {
+  const entrada = magia?.spellcasting ?? null;
+  return entrada && typeof entrada.cast === "function" ? entrada : null;
 }
 
 const VIAS = {
@@ -112,6 +128,12 @@ const VIAS = {
   item: async (ator, spec) => {
     const item = itemDaAcao(ator, spec.match);
     if (!item) return undefined;
+    // Magia com entrada de conjuração NUNCA passa por aqui: o card do item não
+    // gasta espaço nenhum. Era o furo do Haste na mesa de 22/10 — a via
+    // `spell` foi recusada (ou nem tentada) e esta postou o card de graça.
+    if (item.type === "spell" && entradaDe(item)) return undefined;
+    usoPeloAssistente.add(ator.id);
+    setTimeout(() => usoPeloAssistente.delete(ator.id), 3000);
     return comCard(async () => {
       if (typeof item.use === "function") return item.use();
       if (typeof item.toMessage === "function") return item.toMessage();
@@ -119,19 +141,37 @@ const VIAS = {
     });
   },
 
-  /** Magia: passa pela entrada de conjuração, para gastar slot e rank certos. */
+  /**
+   * Magia: passa pela entrada de conjuração, para gastar slot e rank certos.
+   *
+   * A RECUSA É FINAL. O `cast()` do PF2e (8.6.1) chama `consume()`: preparada
+   * marca o espaço como gasto, espontânea desconta do rank, inata gasta o uso,
+   * de foco gasta o Ponto de Foco — e, se não houver, avisa ("slot expended" /
+   * "not enough slots") e NÃO posta card. Antes da 1.6.1 eu tratava essa
+   * recusa como "via indisponível" e a cascata seguia para `item`, que postava
+   * o card sem gastar nada: o Haste da mesa de 22/10 entrou assim. Agora,
+   * sem card, devolve RECUSADO e ninguém tenta outra via.
+   *
+   * Várias cópias da mesma magia na ficha (duas entradas, ou preparada duas
+   * vezes): tenta primeiro a que tem espaço/uso livre.
+   */
   spell: async (ator, spec, res) => {
-    const magia = (ator.itemTypes?.spell ?? [])
-      .find((s) => (spec.match?.slugs ?? []).includes(s.slug));
-    if (!magia) return undefined;
-    const entrada = magia.spellcasting ?? magia.parentItem ?? null;
-    return comCard(async () => {
-      if (entrada && typeof entrada.cast === "function") {
-        return entrada.cast(magia, { message: true, ...(res.options ?? {}) });
-      }
-      if (typeof magia.toMessage === "function") return magia.toMessage();
-      return undefined;
-    });
+    const slugs = spec.match?.slugs ?? [];
+    const magias = (ator.itemTypes?.spell ?? []).filter((s) => slugs.includes(s.slug));
+    if (!magias.length) return undefined;
+    const comEntrada = magias.filter((m) => entradaDe(m));
+    if (!comEntrada.length) {
+      // Sem entrada (magia solta na ficha): não há o que gastar; só o card.
+      return comCard(async () => magias[0].toMessage?.());
+    }
+    const magia = comEntrada.find((m) => temRecurso(m)) ?? comEntrada[0];
+    const saida = await comCard(async () =>
+      entradaDe(magia).cast(magia, { message: true, ...(res.options ?? {}) }));
+    if (saida === undefined) {
+      log.info(`${spec.id}: o sistema recusou a conjuração de ${magia.name} — nada aplicado`);
+      return RECUSADO;
+    }
+    return saida;
   },
 
   /**
@@ -170,6 +210,28 @@ const VIAS = {
   },
 
   /** Macro de compêndio — como várias ações do PF2e ainda são distribuídas. */
+  /**
+   * `check` (FASE 9): um teste de perícia contra uma CD do ALVO, rolado pela
+   * própria estatística do sistema (R5) — Distracting Sermon é Deception
+   * contra a Percepção. A opção `action:<slug>` vai junto para o ouvinte de
+   * resultado reconhecer o card e aplicar `outcomes` pelo grau.
+   */
+  check: async (ator, spec, res, alvos) => {
+    const est = ator?.getStatistic?.(res.statistic) ?? ator?.skills?.[res.statistic] ?? null;
+    if (!est?.roll) return undefined;
+    const alvo = alvos?.[0]?.actor ?? null;
+    const cd = alvo && res.dc ? alvo.getStatistic?.(res.dc)?.dc?.value ?? null : null;
+    const slug = spec.match?.slugs?.[0] ?? spec.id;
+    await est.roll({
+      ...(cd != null ? { dc: { value: cd, label: res.dcLabel ?? undefined } } : {}),
+      ...(alvo ? { target: alvo } : {}),
+      extraRollOptions: [`action:${slug}`, ...(spec.traits ?? []).map((t) => `self:action:trait:${t}`)],
+      label: spec.label && !spec.label.includes(".") ? spec.label : undefined,
+      traits: spec.traits ?? [],
+    });
+    return true;
+  },
+
   macro: async (ator, spec, res, alvos) => {
     if (!res.macroUuid) return undefined;
     const macro = await fromUuid(res.macroUuid);
@@ -179,6 +241,27 @@ const VIAS = {
 };
 
 export const VIAS_CONHECIDAS = Object.keys(VIAS);
+
+/**
+ * Palpite barato de "esta cópia ainda pode ser conjurada", só para ESCOLHER
+ * entre cópias. Quem decide de verdade é o `consume()` do sistema.
+ */
+function temRecurso(magia) {
+  try {
+    const e = entradaDe(magia);
+    if (!e) return false;
+    if (magia.atWill || magia.isCantrip) return true;
+    if (magia.isFocusSpell) return (magia.actor?.system?.resources?.focus?.value ?? 0) > 0;
+    if (e.isInnate) return (magia.system?.location?.uses?.value ?? 0) > 0;
+    const chave = `slot${magia.rank}`;
+    const slot = e.system?.slots?.[chave];
+    if (!slot) return true;
+    if (e.isPrepared && !e.isFlexible) {
+      return (slot.prepared ?? []).some((p) => p?.id === magia.id && !p.expended);
+    }
+    return (slot.value ?? 0) > 0;
+  } catch { return true; }
+}
 
 /**
  * Espera o CARD DE RESULTADO da ação chegar ao chat.
@@ -302,9 +385,24 @@ function marcarAlvos(alvos) {
  * a ação caiu, e um passo seguinte feito à mão (aplicar dano, rolar de novo)
  * encontra a mesma seleção.
  */
-export async function resolverAcao(ator, spec, alvos = []) {
+/**
+ * Atores cujo card de item está sendo postado PELO PRÓPRIO Assistant (via
+ * "item"). O gatilho "ao usar pela ficha" (FASE 11) ignora esses cards, senão
+ * o Assistant reabriria a própria caixa de escolhas num laço.
+ */
+export const usoPeloAssistente = new Set();
+
+export async function resolverAcao(ator, spec, alvos = [], opcoes = {}) {
   const res = spec?.resolution ?? {};
   if (res.mode === "manual") return { via: "manual", resultado: null };
+
+  // FASE 11 — a ação já foi usada pela ficha (o card já está no chat): só
+  // aplicar o efeito, sem acionar o sistema de novo.
+  if (opcoes.semVia) {
+    if (alvos.length) marcarAlvos(alvos);
+    const efeitos = await aplicarEfeitos(ator, spec, alvos, res);
+    return { via: "ficha", resultado: true, aguardando: null, efeitos };
+  }
 
   if (alvos.length) marcarAlvos(alvos);
 
@@ -348,6 +446,10 @@ export async function resolverAcao(ator, spec, alvos = []) {
     if (!fn) { log.warn(`via "${via}" não existe (ação ${spec.id})`); continue; }
     try {
       const resultado = await fn(ator, spec, res, alvos);
+      if (resultado === RECUSADO) {
+        desarmar();
+        return { via, recusado: true, resultado: null, aguardando: null, efeitos: null };
+      }
       if (resultado !== undefined) {
         log.info(`${spec.id} resolvido pela via "${via}"`);
         const efeitos = await aplicarEfeitos(ator, spec, alvos, res);
@@ -416,15 +518,54 @@ export async function resolverAcao(ator, spec, alvos = []) {
  */
 async function aplicarEfeitos(ator, spec, alvos, res) {
   if (!spec.effectUuid || res.applyEffect === false) return null;
-  const destinos = (spec.targeting?.rangeType === "self" || !alvos.length)
+  // `effectTo: "origin"` (FASE 9): o alvo é o gatilho, mas quem ganha é quem
+  // age — Harvest of Dread escolhe o inimigo amedrontado e dá os PV a você.
+  const destinos = (spec.effectTo === "origin" || spec.targeting?.rangeType === "self" || !alvos.length)
     ? [ator]
     : alvos.map((a) => a.actor).filter(Boolean);
+
+  // `effectValueFrom: "target-condition:frightened"` — o número do efeito vem
+  // do primeiro alvo. Gravado no contador do efeito (ver aplicarUuid).
+  let valor = null;
+  if (spec.effectValueFrom?.startsWith("target-condition:") && alvos[0]?.actor) {
+    const slug = spec.effectValueFrom.slice("target-condition:".length);
+    const c = alvos[0].actor.conditions?.bySlug?.(slug)?.[0];
+    valor = c?.value ?? (c ? 1 : 0);
+  }
+
+  // `effectExclusive: "per-origin"` — "When you anoint new allies, any
+  // previous anointings you made end." Remove os anteriores DESTA origem
+  // antes de aplicar, poupando quem continua na lista.
+  if (spec.effectExclusive === "per-origin") {
+    await SocketBridge.executeAsGM("origem.exclusivo", {
+      uuid: spec.effectUuid, origemUuid: ator.uuid, manter: destinos.map((a) => a.uuid),
+    });
+  }
 
   // O ITEM viaja junto porque ele carrega o RANK, e o rank decide o número.
   // Sem ele, o Escudo de uma personagem de nível 10 entrava com dureza 5 e o
   // Rousing Splash dava 1d4 — ver `nivelDeConjuracao` em effects.js.
   const item = itemDaAcao(ator, spec.match);
-  const r = await aplicarEfeitoDaAcao(spec, destinos, { origem: ator, item });
+  // `sustain` (FASE 9b): cada efeito leva a marca da INSTÂNCIA, que é o que
+  // o botão Sustentar procura depois. Ver core/Sustentar.js.
+  let instancia = null;
+  if (spec.sustain) {
+    const agora = game.time.worldTime;
+    const c = game.combat;
+    instancia = {
+      id: foundry.utils.randomID(), acao: spec.id, variante: spec.varianteAtiva ?? null,
+      origem: ator.uuid, inicio: agora,
+      teto: spec.sustain.maxSeconds != null ? agora + spec.sustain.maxSeconds : null,
+      destino: spec._destino?.id ?? null, papel: "primario",
+      // não se sustenta no mesmo turno em que se pronunciou
+      inicioTurno: c?.started ? `${c.id}:${c.round}:${c.turn}` : `t:${agora}`,
+    };
+  }
+  const r = await aplicarEfeitoDaAcao(spec, destinos, {
+    origem: ator, item, valor, porOrigem: spec.effectPerOrigin === true,
+    marcas: instancia ? { instancia } : null,
+  });
+  r.instancia = instancia;
   log.info(`${spec.id}: efeito aplicado em ${r.aplicados}/${r.total} (${r.pulados} já tinham)` +
            (item?.type === "spell" ? `, rank ${item.rank ?? "?"}` : ""));
   return r;
@@ -453,4 +594,15 @@ export function sondar(ator, spec) {
     ordem: ordem.join(" → "),
     disponiveis: disponiveis.join(", ") || "NENHUMA",
   };
+}
+
+
+/** Handler do exclusivo por origem (roda no GM eleito). Chamado por `registrarExclusivo`. */
+export function registrarExclusivo() {
+  SocketBridge.register("origem.exclusivo", async (p) => {
+    const origem = p.origemUuid ? await fromUuid(p.origemUuid).catch(() => null) : null;
+    const manter = [];
+    for (const u of p.manter ?? []) { const a = await fromUuid(u).catch(() => null); if (a) manter.push(a); }
+    return removerDaOrigem(p.uuid, origem, { manter });
+  });
 }
