@@ -20,6 +20,9 @@ const WORLD_SETTINGS = [
   { key: SETTINGS.MOUNTED_PROMPT_SAVES, default: true },
   { key: SETTINGS.MOUNTED_PROMPT_EFFECTS, default: true },
   { key: SETTINGS.AUTO_DISMOUNT, default: true },
+  { key: SETTINGS.COMPANIONS_EAT, default: false },
+  { key: SETTINGS.OPEN_DAY_NOTES, default: true },
+  { key: SETTINGS.ADVANCE_ON_END, default: true },
 ];
 
 const CLIENT_SETTINGS = [
@@ -77,6 +80,18 @@ export function registerSettings() {
     default: "trovador-montado",
   });
 
+  // Fim de dia: hora da manhã seguinte e descanso exigido (horas).
+  game.settings.register(MODULE_ID, SETTINGS.MORNING_HOUR, {
+    name: t(`Settings.${SETTINGS.MORNING_HOUR}.Name`),
+    hint: t(`Settings.${SETTINGS.MORNING_HOUR}.Hint`),
+    scope: "world", config: true, type: String, default: "07:00",
+  });
+  game.settings.register(MODULE_ID, SETTINGS.REST_HOURS, {
+    name: t(`Settings.${SETTINGS.REST_HOURS}.Name`),
+    hint: t(`Settings.${SETTINGS.REST_HOURS}.Hint`),
+    scope: "world", config: true, type: Number, default: 8,
+  });
+
   // --- estado interno (não aparece na UI) -----------------------------------
   // FASE 6: a fila de atividades pendentes vive aqui, com timestamps ABSOLUTOS.
   game.settings.register(MODULE_ID, SETTINGS.PENDING_QUEUE, {
@@ -86,5 +101,10 @@ export function registerSettings() {
   // FASE 7: o Will pode desligar entradas do catálogo ou sobrescrever valores.
   game.settings.register(MODULE_ID, SETTINGS.CATALOG_OVERRIDES, {
     scope: "world", config: false, type: Object, default: {},
+  });
+
+  // Fim de dia: alimentos extra (nome/slug/trait -> dias que sacia).
+  game.settings.register(MODULE_ID, SETTINGS.FOOD_EXTRA, {
+    scope: "world", config: false, type: Array, default: [],
   });
 }

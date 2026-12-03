@@ -33,6 +33,37 @@ não sabemos, porque tudo que foi testado até aqui foi testado como mestre.
 
 ## Achados / pendências
 
+- **PENDENTE (17/11/2026) — o botão do HUD do token está sem a caixa.**
+  Reportado pelo Will: o botão aparece no HUD, à esquerda da token, mas **sem
+  a moldura** que os outros ícones de controle têm — só o ícone solto.
+  *Nada foi alterado; isto é só o registro.*
+
+  **Onde:** `module/scripts/apps/entrypoints.js`, `injetarNoHud()` (~linha 174).
+  O botão é criado como `<button class="control-icon trovador-assistant-hud">`
+  e inserido em `.col.left`.
+
+  **Por que isto é plausível:** a nossa folha de estilo **não desenha caixa
+  nenhuma** — `trovador-assistant.css` só tem `.trovador-assistant-hud i`
+  (cor do ícone) e `:hover`. A moldura sempre veio emprestada do
+  `.control-icon` do próprio Foundry. Então o sintoma é consistente com o
+  Foundry ter mudado o HUD do token: outra classe, outra estrutura, ou um
+  seletor mais específico (algo como `#token-hud .col > div.control-icon`)
+  que o nosso `<button>` deixou de casar.
+
+  **É a mesma família de defeito do clique direito da 1.6.2**: depender da
+  marcação do sistema, que muda de versão sem avisar. Lá a cura foi parar de
+  depender; aqui a dependência é só visual, então talvez a cura certa seja
+  **desenhar a caixa na nossa folha** em vez de herdá-la — aí o botão fica
+  igual com qualquer versão.
+
+  **Um dado que reforça a hipótese:** conferido hoje, **nem o `injetarNoHud`
+  nem as regras de HUD da folha de estilo mudaram desde o último commit** — o
+  nosso lado está igual ao que funcionava. O que mudou foi o ambiente.
+
+  **Como confirmar antes de mexer** (console, com um token selecionado):
+  comparar `getComputedStyle` do nosso botão com o de um ícone nativo do HUD,
+  e conferir que elemento e que classes o Foundry usa hoje para eles.
+
 - **1.6.1 (2026-10-23) — o Haste "pela via item" era um furo, não um detalhe.**
   O `cast()` do PF2e 8.6.1 recusa direito (avisa e não posta card) quando não
   há espaço, Foco ou uso inato. A cascata tratava essa recusa como "via
@@ -980,3 +1011,52 @@ não sabemos, porque tudo que foi testado até aqui foi testado como mestre.
   e per-curandeiro só com Continual Recovery); Battle Medicine = imunidade
   **por curandeiro** de 1 dia (1 hora se o paciente tem Godless Healing). Sem
   variante de mesa. Ver A3 e `research/02_regras_pf2e.md` §1–2.
+
+
+---
+
+## 2026-11-13 — Encerrar o Dia (nova rotina)
+
+Spec e plano no projeto Eion (`Eion_Spec_Rotina_Fim_de_Dia_2026-11-13.md`,
+`Eion_Plano_Impl_EncerrarDia_MVP1_2026-11-13.md`). Só o Mestre inicia; MVP-1
+resolve central (sem socket).
+
+- **1.7.0-a FEITO:** esqueleto — botão no menu do Mestre, `api.encerrarDia`,
+  painel `EncerrarDiaPanel` (Tela 1: party + membros), settings + i18n. Novos
+  `core/FimDeDia.js` e `apps/EncerrarDiaPanel.js`. Suíte 11 verde.
+- **1.7.0-b FEITO:** Tela 2 (comida) — Rations/itens marcados, consumir, efeito
+  dedicado "Faminto" (fatigued via GrantItem) + contador `dias_sem_comer`,
+  permissão do Mestre = alimentado. `comida.js` + métodos no PF2eAdapter.
+  Suíte 11 verde. Teste de mesa pendente (forma do Effect/GrantItem).
+- **1.7.0-c FEITO:** fecho — descanso nativo (`restForTheNight`, confirmado que
+  não avança o relógio), avanço p/ a manhã (`TimeService`), `openDayNotes`
+  defensivo e resumo no chat. `core/FimDeDia.js`.
+- **1.7.0-d FEITO:** dano de inanição 1/dia após `mod.Con+1` dias, devolvido ao
+  comer. **MVP-1 código-completo** (1.7.0, suíte 11 verde).
+- **Pendências:** (1) fork precisa de `openDayNotes`; (2) teste de mesa:
+  Faminto/GrantItem, applyDamage, restForTheNight, avanço do relógio;
+  (3) empacotar+instalar. **MVP seguinte:** vigília & barra de descanso.
+
+- **1.8.0 FEITO (vigília & descanso / MVP-3):** Tela 3 do painel — marcar vigias,
+  cálculo da noite mínima (R·W/(W−1)), barra de preenchimento reordenável,
+  "não recupera" abaixo de 8h, e o fecho avançando pela duração da noite +
+  restForTheNight só para quem recupera + resumo com a escala. CSS da barra.
+  Suíte 11 verde. Pendências seguem: openDayNotes no fork, teste de mesa,
+  instalar/commitar.
+
+- **1.8.1 FEITO (teste ao vivo + 2 correções):** rodei a rotina no mundo do Will
+  (navegador do Claude). PASS em tudo que importava: painel renderiza a Tela 1
+  (party "Grupo do Mar de Areia", 7 membros); round-trip Faminto→fatigued (UUID
+  resolve, aplica e reverte ao comer, contador de dias); openDayNotes abre o
+  CalendarDayViewer. Dois bugs achados e corrigidos:
+    1. **Provedor de calendário.** `calendars.js` detectava `EionDayNight` (sem
+       `.calendar`) e caía no gregoriano (`0118-07-18`). Agora usa
+       `PhilsDayNightCycle.calendar.formatDate(getDate(wt))` → `12. Nestbarda 120`.
+       Corrigido e repackado (1.8.1, suíte 11 verde).
+    2. **Corrida do openDayNotes no fork.** O init original reatribui
+       `window.EionDayNight = api` no ready async, apagando o openDayNotes v1.
+       Entregue `eion-open-day-notes.js` v2 (reanexo pós-ready). Falta o Will
+       colar no fork (está em Z:\, fora do meu alcance de escrita).
+  NÃO rodei o "Concluir" destrutivo (avançaria o relógio do mundo + descansaria
+  a party inteira) — aguarda OK do Will. Pendências: instalar 1.8.1, colar o
+  openDayNotes v2, teste de mesa do fluxo completo, commitar.

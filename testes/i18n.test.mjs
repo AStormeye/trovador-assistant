@@ -95,7 +95,7 @@ for (const arq of arquivos(join(raiz, "module/data"), [".json"])) {
 const settings = readFileSync(join(raiz, "module/scripts/core/constants.js"), "utf8");
 for (const m of settings.matchAll(/^\s+[A-Z_]+:\s*"([a-zA-Z]+)",/gm)) {
   const chave = m[1];
-  if (["pendingQueue", "catalogOverrides"].includes(chave)) continue; // estado interno, sem UI
+  if (["pendingQueue", "catalogOverrides", "foodExtra"].includes(chave)) continue; // estado interno, sem UI
   for (const sufixo of ["Name", "Hint"]) usadas.set(`Settings.${chave}.${sufixo}`, "constants.js");
 }
 

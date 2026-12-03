@@ -22,6 +22,7 @@ import { MODULE_ID, log, t } from "../core/constants.js";
 import { abrirPainel, abrirPara, registrarAtualizacoesDoPainel } from "./AssistPanel.js";
 import { abrirPainelGM, registrarAtualizacoesGM } from "./GMTokenPanel.js";
 import { abrirPorEfeito } from "./ImmunityDialog.js";
+import { encerrarDia } from "../core/FimDeDia.js";
 
 /**
  * A marca do módulo, e por que ela é uma CLASSE e não uma tag `<img>`.
@@ -217,6 +218,19 @@ function injetarNosControles(controls) {
     onClick: () => abrirPainelGM({ alternar: true }),
   };
 
+  // Segundo botão, no mesmo grupo: a rotina de fim de dia (só Mestre).
+  const ferramentaFim = {
+    name: "trovador-encerrar-dia",
+    title: "TROVADOR-ASSISTANT.FimDeDia.Control",
+    icon: "fa-solid fa-campground",
+    order: 91,
+    button: true,
+    visible: true,
+    toggle: false,
+    onChange: () => encerrarDia(),
+    onClick: () => encerrarDia(),
+  };
+
   // O Foundry mudou a forma de `controls` entre versões (array até a v12,
   // objeto a partir da v13) E os nomes do grupo de tokens. Em vez de apostar
   // num, procuramos por qualquer sinal de "este é o grupo dos tokens" — nome,
@@ -242,8 +256,9 @@ function injetarNosControles(controls) {
     return;
   }
 
-  if (Array.isArray(grupo.tools)) grupo.tools.push(ferramenta);
-  else if (grupo.tools && typeof grupo.tools === "object") grupo.tools[ferramenta.name] = ferramenta;
+  const ferramentas = [ferramenta, ferramentaFim];
+  if (Array.isArray(grupo.tools)) grupo.tools.push(...ferramentas);
+  else if (grupo.tools && typeof grupo.tools === "object") for (const f of ferramentas) grupo.tools[f.name] = f;
   else { log.warn("o grupo de token não tem lista de ferramentas reconhecível"); return; }
 
   log.info(`painel do Mestre instalado no menu de controles, grupo "${grupo.name ?? "?"}" ` +

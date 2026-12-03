@@ -2,6 +2,112 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.9.4] — 2026-11-23
+### Corrigido
+- Botão do Assistant na barra de controles da cena (o ícone sem contorno ao lado do campo de Region): a máscara da marca recortava o botão inteiro. Ele volta a ter 32×32, fundo escuro e contorno laranja, como o "End the Day".
+
+## [1.9.3] — 2026-11-23
+### Corrigido
+- Botão do HUD do token: medido no Foundry v14, o tamanho vem do `.control-icon` nativo (igual aos vizinhos) e o contorno laranja passou a 2 px com anel escuro, bem visível.
+
+## [1.9.2] — 2026-11-23
+Botão do cabeçalho da ficha.
+
+### Alterado
+- O botão "Assistant" no cabeçalho das fichas agora herda cor e tamanho de fonte dos demais botões do cabeçalho (antes era laranja e menor).
+
+## [1.9.1] — 2026-11-23
+Correção visual do botão do HUD do token.
+
+### Corrigido
+- O botão do Trovador Assistant no HUD do token aparecia sem borda e vazando do anel de ícones. Ele agora tem tamanho (36 px), fundo e borda próprios, na identidade do Shapeshift e do Fast Maps, em vez de depender do estilo nativo de `.control-icon`.
+
+## [1.9.0] — 2026-11-23
+Ícones próprios para os efeitos do Encerrar o Dia e para a reserva do módulo.
+
+### Adicionado
+- Arte própria em `assets/` para Faminto, Alimentado, Permissão do Mestre, Descanso insuficiente, Vigília, Reserva e os dois marcadores do painel do Mestre.
+
+### Alterado
+- O efeito Faminto passa a usar `faminto.webp` no lugar de `icons/svg/degen.svg`, e o ícone de reserva usa `reserva.webp` no lugar de `icons/svg/aura.svg`.
+
+## [1.8.1] — 2026-11-13
+Correção: a data de Eion agora aparece no resumo/formatação (antes caía no
+calendário gregoriano nativo).
+
+### Corrigido
+- **Provedor de calendário `eion-day-night`.** Ele detectava `EionDayNight`
+  (a API de timelines/luas, que NÃO tem `.calendar`) e chamava um
+  `calendar.format()` inexistente, então `formatar()` caía no fallback nativo
+  (gregoriano, ex.: `0118-07-18`). Agora detecta `PhilsDayNightCycle` /
+  `dayNightCycle` (a UI do relógio, que TEM `.calendar`) e escreve a data com
+  `calendar.formatDate(calendar.getDate(worldTime))` → ex.: `12. Nestbarda 120`,
+  igual ao widget. Verificado ao vivo no mundo do Will.
+
+### Notas
+- A corrida do `openDayNotes` no fork (Eion Day&Night Cycle) tem correção
+  permanente separada: `eion-open-day-notes.js` v2 (reanexo pós-ready).
+
+## [1.8.0] — 2026-11-13
+Vigília & descanso na Rotina de Fim de Dia (o MVP-3 da spec).
+
+### Adicionado
+- **Tela 3 — vigília & descanso.** Depois da ceia, o Mestre marca quem fica de
+  guarda; o painel calcula a NOITE mínima para todos descansarem 8h
+  (`noite = R·W/(W−1)`, `turno = R/(W−1)`) e desenha a BARRA de preenchimento,
+  reordenável (↑/↓, auto-escala na ordem da party). Com 1 vigia só, ele não
+  recupera (aviso); sem vigília, noite de 8h. Ao **Concluir**: avança o tempo
+  pela duração da noite, roda o `restForTheNight` só para quem recuperou, abre
+  as anotações e sussurra o resumo (ceia + escala + quem não recuperou).
+  Decisões do Will: 8h para todos (mortos-vivos inclusive), e abaixo de 8h não
+  recupera.
+
+### Testes
+- Suíte 11 verde.
+
+## [1.7.0] — 2026-11-13
+Rotina de **Encerrar o Dia** (ceia + descanso), pedida pelo Will. Fatiada em
+sub-etapas; esta seção cresce a cada fatia.
+
+### Adicionado
+- **1.7.0-a — esqueleto.** Botão "Encerrar o Dia" no menu de controles do
+  Mestre (segundo botão, ao lado do painel do Mestre) e `api.encerrarDia` para
+  o calendário chamar depois. Painel `EncerrarDiaPanel` (Tela 1): escolher a
+  party operante e marcar quais personagens entram na rotina. Settings novas:
+  hora da manhã seguinte, horas de descanso (8), companheiros comem, abrir
+  anotações do dia, avançar o tempo ao encerrar; e a lista interna de alimentos
+  extra. Só o Mestre inicia.
+- **1.7.0-b — comida.** Tela 2 do painel: por personagem, gastar Rations (ou
+  item marcado como alimento na lista configurável), ou o Mestre declarar
+  **alimentado** (permissão = comeu no dia), ou assumir a **penalidade** — que
+  aplica o efeito DEDICADO **"Faminto"** (concede *fatigued* via GrantItem
+  resolvido em runtime) e incrementa `dias_sem_comer`. Comer e permissão zeram
+  o contador e removem o Faminto. Novo `adapters/pf2e/comida.js`; métodos finos
+  no `PF2eAdapter`. O dano de inanição (1/dia após mod.Con+1) fica na 1.7.0-d;
+  avançar o tempo + "Rest for the Night" + anotações, na 1.7.0-c.
+  *Teste de mesa pendente:* a forma do Effect e o GrantItem da condição.
+- **1.7.0-c — fecho da rotina.** Ao concluir a ceia: **descanso** pela rotina
+  nativa `game.pf2e.actions.restForTheNight` (confirmado na fonte do pf2e:
+  recupera PV/condições/magias e NÃO mexe no relógio); **avanço do tempo** para
+  a próxima manhã (hora configurável, unidades lidas do calendário via
+  `TimeService`); abertura das **anotações do dia** (`EionDayNight.openDayNotes`,
+  defensivo) e **resumo** sussurrado ao Mestre. Orquestrado em `core/FimDeDia.js`.
+- **1.7.0-d — inanição.** `marcarSemComer` passou a aplicar **1 de dano por dia**
+  depois de `mod. Con + 1` dias sem comer (AoN), acumulado em `dano_fome` e
+  **devolvido ao comer** (modela o "não cura até comer"). Fecha o **MVP-1**
+  (resolução central pelo Mestre; vigília & barra de descanso ficam para um
+  MVP seguinte). *Teste de mesa pendente:* `applyDamage`, `restForTheNight` e o
+  avanço do relógio em mesa.
+
+### Dependências (pendente)
+- Para as anotações abrirem, o fork **Eion Day&Night** precisa expor
+  `window.EionDayNight.openDayNotes(worldTime?)`. Sem isso, o resto da rotina
+  funciona e só as anotações não abrem.
+
+### Testes
+- `i18n.test.mjs`: `foodExtra` entra na lista de estado interno (sem UI), como
+  `pendingQueue` e `catalogOverrides`. Suíte: 11 verdes.
+
 ## [1.6.2] — 2026-10-29
 Mesa de 28/10. O log da sessão mostrou que a remoção da imunidade **não partiu
 do módulo** — e a investigação achou por quê.

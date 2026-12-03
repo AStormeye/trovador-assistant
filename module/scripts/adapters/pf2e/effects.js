@@ -489,7 +489,7 @@ export function slugSintetizado(definicao) {
  * no disco sem nunca aparecer. Declarar um `img` é uma escolha deliberada de
  * quem escreveu a definição; herdar do item é o que se faz na falta dela.
  */
-const ICONE_RESERVA = "icons/svg/aura.svg";
+const ICONE_RESERVA = "modules/trovador-assistant/assets/reserva.webp";
 const iconesRuins = new Set();
 
 async function iconeDe(definicao, item) {

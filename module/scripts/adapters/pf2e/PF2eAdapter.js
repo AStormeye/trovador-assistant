@@ -11,6 +11,8 @@ import { log, t, setting, SETTINGS } from "../../core/constants.js";
 import { medir, temLinhaDeEfeito } from "./distance.js";
 import { membros, tokensDe, universo, ehAliado, ehDisposto, reachDesarmado, alcanceDeManobra,
          partyDe, tokenDaParty, membrosDaPartyDe } from "./party.js";
+import { alimentosDe as _alimentosDe, consumir as _consumir, declararAlimentado as _declararAlimentado,
+         marcarSemComer as _marcarSemComer, estadoDeComida as _estadoDeComida } from "./comida.js";
 import { procurarCooldown, aplicarCooldown, limparCooldown, temFeat, imuneA, imuneAosTracos,
          detalharGrupo, efeitoAgrupado, aplicarUuid } from "./effects.js";
 import { registrarVigias, dispararShieldBlock, temCantripShieldAtivo, escudoAtivo } from "./reactions.js";
@@ -158,6 +160,13 @@ export class PF2eAdapter extends SystemAdapter {
   partyToken(ator) { return tokenDaParty(ator); }
   /** Os companheiros de grupo, que em exploração contam como adjacentes. */
   partyMembers(ator, opcoes) { return membrosDaPartyDe(ator, opcoes); }
+
+  // --- fim de dia: comida -----------------------------------------------------
+  alimentosDe(ator) { return _alimentosDe(ator); }
+  consumirAlimento(ator, item) { return _consumir(ator, item); }
+  declararAlimentado(ator) { return _declararAlimentado(ator); }
+  marcarSemComer(ator) { return _marcarSemComer(ator); }
+  estadoDeComida(ator) { return _estadoDeComida(ator); }
 
   getUnarmedReach(token) { return reachDesarmado(token); }
   /** Alcance de uma manobra: o seu, ou o da arma com o trait dela. Ver party.js. */

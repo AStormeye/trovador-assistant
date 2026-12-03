@@ -423,19 +423,29 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--ta-laranja-sub);
+  color: inherit;
+  font-size: inherit;
+  font-family: inherit;
+  white-space: nowrap;
 }
 
-.trovador-assistant-open span { font-size: 12px; }
-
-.trovador-assistant-open:hover {
-  color: var(--ta-laranja);
-  text-shadow: 0 0 8px var(--ta-laranja);
-}
+.trovador-assistant-open span { font-size: inherit; }
 
 /* Botão no HUD do token (anel de ícones) */
-.trovador-assistant-hud i { line-height: inherit; color: var(--ta-laranja-sub); }
-.trovador-assistant-hud:hover { color: var(--ta-laranja); }
+/* 1.9.1: moldura PROPRIA. Antes o botao dependia do estilo nativo de `.control-icon`, que nao
+   chegava nele (ficava sem borda e "vazando" do anel). Agora tem tamanho, fundo e borda explicitos,
+   na identidade do Shapeshift/Fast Maps (gradiente roxo-vinho e borda laranja). */
+.trovador-assistant-hud {
+  /* tamanho, padding e raio vem do .control-icon nativo (igual aos vizinhos); aqui so o contorno e a cor */
+  background: var(--ta-grad) !important;
+  border: 2px solid var(--ta-laranja) !important;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .65), 0 0 6px rgba(240, 96, 0, .45);
+  color: var(--ta-tinta);
+  cursor: pointer;
+}
+.trovador-assistant-hud i { color: var(--ta-laranja-sub); }
+.trovador-assistant-hud:hover { border-color: var(--ta-laranja-sub) !important; box-shadow: 0 0 0 1px rgba(0, 0, 0, .65), 0 0 9px rgba(240, 96, 0, .75); }
+.trovador-assistant-hud:hover i { color: var(--ta-laranja); }
 
 /* --- 1.1.0: grupos do painel do Mestre ---------------------------------- */
 
@@ -765,3 +775,55 @@
   -webkit-mask: url("../assets/marca.svg") no-repeat center / contain;
   mask: url("../assets/marca.svg") no-repeat center / contain;
 }
+
+/* ---- Encerrar o Dia (rotina de fim de dia) ---- */
+.ta-fim-de-dia .ta-motivo { opacity:.8; margin:.2rem 0 .5rem; }
+.ta-fim-membros, .ta-fim-comida, .ta-fim-vigias { list-style:none; margin:0; padding:0; max-height:46vh; overflow:auto; }
+.ta-fim-membro label, .ta-fim-vcheck { display:inline-flex; align-items:center; gap:.4rem; cursor:pointer; }
+.ta-fim-membro img, .ta-fim-linha img, .ta-fim-vlinha img { width:28px; height:28px; object-fit:cover; border:none; border-radius:4px; }
+.ta-fim-linha, .ta-fim-vlinha { display:flex; align-items:center; gap:.5rem; padding:.25rem .15rem; border-bottom:1px solid rgba(0,0,0,.08); }
+.ta-fim-nome { flex:1; }
+.ta-fim-acoes, .ta-fim-mover { display:flex; align-items:center; gap:.25rem; }
+.ta-fim-estado { color:#b23; font-size:.85em; }
+.ta-fim-res, .ta-fim-rec { font-size:.82em; padding:.05rem .4rem; border-radius:.6rem; background:rgba(0,0,0,.1); }
+.ta-fim-res[data-res="penalidade"], .ta-fim-rec[data-recupera="false"] { background:#b23; color:#fff; }
+.ta-fim-res[data-res="comeu"] { background:#2a7; color:#fff; }
+.ta-fim-rec[data-recupera="true"] { background:transparent; color:#2a7; }
+.ta-fim-resumo-noite { font-weight:600; margin:.3rem 0; }
+.ta-fim-barra { display:flex; height:34px; border:1px solid rgba(0,0,0,.3); border-radius:6px; overflow:hidden; margin:.3rem 0 .5rem; }
+.ta-fim-barra.sono { align-items:center; justify-content:center; background:repeating-linear-gradient(45deg,rgba(0,0,0,.06),rgba(0,0,0,.06) 8px,transparent 8px,transparent 16px); font-size:.9em; }
+.ta-fim-turno { display:flex; flex-direction:column; align-items:center; justify-content:center; border-right:1px solid rgba(0,0,0,.25); font-size:.8em; line-height:1.1; padding:2px; min-width:0; }
+.ta-fim-turno:last-child { border-right:none; }
+.ta-fim-turno:nth-child(odd) { background:rgba(70,110,160,.22); }
+.ta-fim-turno:nth-child(even) { background:rgba(70,110,160,.12); }
+.ta-fim-turno small { opacity:.75; }
+.ta-aviso { color:#b23; font-size:.85em; }
+.ta-rodape { display:flex; justify-content:space-between; gap:.5rem; margin-top:.6rem; }
+
+
+/* --- 1.9.4: ferramenta na barra de controles da cena ------------------------
+   O Foundry poe a classe do icone NO PROPRIO BOTAO. Como `.ta-marca` e uma mascara, ela recortava o
+   botao inteiro (ficava 18x32, sem contorno e com fundo claro). Aqui o botao volta a ser um botao nativo
+   (32x32, fundo escuro, contorno laranja como o End the Day) e a marca e desenhada por um ::before. */
+#scene-controls-tools button.tool.ta-marca {
+  -webkit-mask: none;
+  mask: none;
+  width: 32px;
+  height: 32px;
+  vertical-align: baseline;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(11, 10, 19, 0.75);
+  border: 1px solid var(--ta-laranja-sub);
+  color: var(--ta-laranja-sub);
+}
+#scene-controls-tools button.tool.ta-marca::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background-color: currentColor;
+  -webkit-mask: url("../assets/marca.svg") no-repeat center / contain;
+  mask: url("../assets/marca.svg") no-repeat center / contain;
+}
+#scene-controls-tools button.tool.ta-marca:hover { color: var(--ta-laranja); border-color: var(--ta-laranja); }

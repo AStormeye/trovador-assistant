@@ -76,6 +76,26 @@
       "mountedSlug": {
         "Name": "Slug of the \"mounted\" effect",
         "Hint": "The ONLY point of contact between this module and Trovador Shapeshift. This module applies an effect with this slug when you mount; configure a Shapeshift form triggered by it, with the mount’s art and size. Neither module calls the other — change it here and change the trigger there."
+      },
+      "morningHour": {
+        "Name": "Next-morning time",
+        "Hint": "Where the clock advances to when ending the day (HH:MM)."
+      },
+      "restHours": {
+        "Name": "Rest hours",
+        "Hint": "Rest required per character for the night's recovery."
+      },
+      "companionsEat": {
+        "Name": "Companions eat",
+        "Hint": "Whether companions, familiars and summons also consume food at day's end."
+      },
+      "openDayNotes": {
+        "Name": "Open day notes",
+        "Hint": "When ending the day, open the calendar on the notes tab (if Eion Day&Night is active)."
+      },
+      "advanceOnEnd": {
+        "Name": "Advance time on end",
+        "Hint": "When ending the day, advance the clock to the next morning."
       }
     },
     "Conflict": {
@@ -521,6 +541,49 @@
       "PickTargetsAll": "Choose the targets.",
       "NoToken": "{nome} has no token on this scene.",
       "Applied": "{acao}: applied to {n} target(s)."
+    },
+    "FimDeDia": {
+      "Control": "End the Day",
+      "Title": "End the Day",
+      "SoMestre": "Only the GM can start the end-of-day routine.",
+      "Passo1": "Step 1 — choose the party and mark who takes part.",
+      "Party": "Party:",
+      "SemParty": "No party found in this world. Create a Party actor in pf2e.",
+      "SemMembros": "This party has no members.",
+      "Proceder": "Continue",
+      "EmConstrucao": "Selection confirmed: {n} character(s). The food step lands in the next version.",
+      "Passo2": "Step 2 — supper: each one spends a ration, or you waive/penalize.",
+      "SemAdaptador": "System not supported for the food routine (requires PF2e).",
+      "SemComida": "no food",
+      "Comer": "Eat (spend 1)",
+      "Permissao": "Fed (GM waiver)",
+      "Penalidade": "Didn't eat (penalty)",
+      "Voltar": "Back",
+      "Concluir": "Finish",
+      "ComidaConcluida": "Supper resolved: {n} character(s). (Time advance and rest land in the next version.)",
+      "FalhaResolver": "Couldn't apply that choice; see the console.",
+      "DiasSemComer": "{n} day(s) without food",
+      "FamintoNome": "Starving",
+      "FamintoDesc": "Not enough food: fatigued until fed. (Trovador Assistant)",
+      "Res": {
+        "comeu": "ate",
+        "permissao": "waived",
+        "penalidade": "starving"
+      },
+      "ResumoTitulo": "End of day — supper",
+      "ResumoManha": "Morning: {data}.",
+      "FalhaConcluir": "Couldn't finish the routine; see the console.",
+      "Continuar": "Continue",
+      "Passo3": "Step 3 — watch and rest: mark who stands guard.",
+      "NoiteResumo": "Night: {t} h · shift: {s} h · {w} watcher(s).",
+      "SemVigia": "No watch — a {t} h night.",
+      "AvisoUmVigia": "With a single watcher, they get no rest (no recovery). Add a second watcher or use magic like Keep Watch.",
+      "Recupera": "rests",
+      "NaoRecupera": "no recovery",
+      "Subir": "Move up",
+      "Descer": "Move down",
+      "ResumoVigilia": "Watch: {escala}.",
+      "ResumoSemRecuperacao": "No recovery (insufficient rest): {quem}."
     }
   }
 }

@@ -76,6 +76,26 @@
       "mountedSlug": {
         "Name": "Slug do efeito \"montado\"",
         "Hint": "O ÚNICO ponto de contato entre este módulo e o Trovador Shapeshift. Este módulo aplica um efeito com este slug ao montar; configure no Shapeshift uma forma disparada por ele, com a arte e o tamanho da montaria. Nenhum dos dois chama o outro — se mudar aqui, mude o gatilho lá."
+      },
+      "morningHour": {
+        "Name": "Hora da manhã seguinte",
+        "Hint": "Para onde o relógio avança ao encerrar o dia (HH:MM)."
+      },
+      "restHours": {
+        "Name": "Horas de descanso",
+        "Hint": "Descanso exigido por personagem para a recuperação da noite."
+      },
+      "companionsEat": {
+        "Name": "Companheiros comem",
+        "Hint": "Se companheiros, famílias e invocados também gastam comida no fim do dia."
+      },
+      "openDayNotes": {
+        "Name": "Abrir anotações do dia",
+        "Hint": "Ao encerrar, abre o calendário na aba de anotações (se o Eion Day&Night estiver ativo)."
+      },
+      "advanceOnEnd": {
+        "Name": "Avançar o tempo ao encerrar",
+        "Hint": "Ao encerrar o dia, avança o relógio para a manhã seguinte."
       }
     },
     "Conflict": {
@@ -521,6 +541,49 @@
       "PickTargetsAll": "Escolha os alvos.",
       "NoToken": "{nome} não tem token nesta cena.",
       "Applied": "{acao}: aplicado em {n} alvo(s)."
+    },
+    "FimDeDia": {
+      "Control": "Encerrar o Dia",
+      "Title": "Encerrar o Dia",
+      "SoMestre": "Só o Mestre pode iniciar a rotina de fim de dia.",
+      "Passo1": "Passo 1 — escolha a party e marque quem entra na rotina.",
+      "Party": "Party:",
+      "SemParty": "Nenhuma party encontrada no mundo. Crie um ator do tipo Party no pf2e.",
+      "SemMembros": "Esta party não tem membros.",
+      "Proceder": "Continuar",
+      "EmConstrucao": "Seleção confirmada: {n} personagem(ns). A etapa de comida entra na próxima versão.",
+      "Passo2": "Passo 2 — ceia: cada um gasta uma ração, ou você libera/pune.",
+      "SemAdaptador": "Sistema não suportado para a rotina de comida (requer PF2e).",
+      "SemComida": "sem alimento",
+      "Comer": "Comer (gasta 1)",
+      "Permissao": "Alimentado (permissão do Mestre)",
+      "Penalidade": "Não comeu (penalidade)",
+      "Voltar": "Voltar",
+      "Concluir": "Concluir",
+      "ComidaConcluida": "Ceia resolvida: {n} personagem(ns). (Avanço de tempo e descanso entram na próxima versão.)",
+      "FalhaResolver": "Não consegui aplicar essa escolha; veja o console.",
+      "DiasSemComer": "{n} dia(s) sem comer",
+      "FamintoNome": "Faminto",
+      "FamintoDesc": "Sem alimento suficiente: fatigado até se alimentar. (Trovador Assistant)",
+      "Res": {
+        "comeu": "comeu",
+        "permissao": "liberado",
+        "penalidade": "faminto"
+      },
+      "ResumoTitulo": "Fim do dia — ceia",
+      "ResumoManha": "Amanheceu: {data}.",
+      "FalhaConcluir": "Não consegui concluir a rotina; veja o console.",
+      "Continuar": "Continuar",
+      "Passo3": "Passo 3 — vigília e descanso: marque quem fica de guarda.",
+      "NoiteResumo": "Noite: {t} h · turno: {s} h · {w} vigia(s).",
+      "SemVigia": "Sem vigília — noite de {t} h.",
+      "AvisoUmVigia": "Com um único vigia, ele não descansa (não recupera). Adicione um segundo vigia ou use magia tipo Keep Watch.",
+      "Recupera": "descansa",
+      "NaoRecupera": "não recupera",
+      "Subir": "Subir na escala",
+      "Descer": "Descer na escala",
+      "ResumoVigilia": "Vigília: {escala}.",
+      "ResumoSemRecuperacao": "Sem recuperação (vigília insuficiente): {quem}."
     }
   }
 }

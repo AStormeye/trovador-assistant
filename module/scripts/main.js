@@ -30,6 +30,7 @@ import { abrirPainelGM } from "./apps/GMTokenPanel.js";
 import { registrarUsoPelaFicha } from "./apps/QuickUse.js";
 import { registrarPerguntaDeSustentar } from "./apps/SustainPrompt.js";
 import { registrarEntradas, registrarControles } from "./apps/entrypoints.js";
+import { encerrarDia } from "./core/FimDeDia.js";
 import { PF2eAdapter } from "./adapters/pf2e/PF2eAdapter.js";
 import { auditarIcones } from "./adapters/pf2e/effects.js";
 import { Dnd5eAdapter } from "./adapters/dnd5e/Dnd5eAdapter.js";
@@ -84,6 +85,8 @@ Hooks.once("setup", () => {
     open: abrirPara,
     /** Lista de tokens do Mestre (a mesma do botão no menu à esquerda). */
     openGM: abrirPainelGM,
+    /** Inicia a rotina de fim de dia (só Mestre); usada pelo botão e pelo calendário. */
+    encerrarDia,
     /**
      * Quais vias de resolução existem NESTA instalação, por ação do catálogo.
      * O PF2e já mudou a casa das ações três vezes; em vez de adivinhar, isto

@@ -22,8 +22,19 @@ import { log } from "./constants.js";
 const PROVEDORES = [
   {
     id: "eion-day-night",
-    detect: () => globalThis.EionDayNight ?? globalThis.PhilsDayNightCycle,
-    format: (api, worldTime) => api?.calendar?.format?.(worldTime),
+    // O fork expoe DOIS globais: `EionDayNight` (API de timelines/luas, SEM
+    // calendario) e `PhilsDayNightCycle`/`dayNightCycle` (a UI do relogio, COM
+    // `.calendar`). So o segundo sabe escrever a data. O calendario tem
+    // getDate(worldTime) -> {year,month,day,monthName,...} e
+    // formatDate(date) -> "12. Nestbarda 120".
+    detect: () => {
+      const g = globalThis.PhilsDayNightCycle ?? globalThis.dayNightCycle;
+      return g?.calendar ? g : null;
+    },
+    format: (api, worldTime) => {
+      const cal = api.calendar;
+      return cal?.formatDate?.(cal.getDate(Number(worldTime) || 0));
+    },
   },
   {
     id: "seasons-and-stars",

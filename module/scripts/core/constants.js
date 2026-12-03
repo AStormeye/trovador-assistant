@@ -23,6 +23,13 @@ export const SETTINGS = {
   MOUNTED_PROMPT_SAVES: "mountedPromptSaves",
   MOUNTED_PROMPT_EFFECTS: "mountedPromptEffects",
   AUTO_DISMOUNT: "autoDismount",
+  /** Fim de dia: rotina de ceia + descanso. */
+  MORNING_HOUR: "morningHour",
+  REST_HOURS: "restHours",
+  FOOD_EXTRA: "foodExtra",
+  COMPANIONS_EAT: "companionsEat",
+  OPEN_DAY_NOTES: "openDayNotes",
+  ADVANCE_ON_END: "advanceOnEnd",
   /** Texto, não interruptor: o slug que o Shapeshift escuta. */
   MOUNTED_SLUG: "mountedSlug",
   SHOW_INELIGIBLE_TARGETS: "showIneligibleTargets",
